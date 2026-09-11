@@ -1,0 +1,271 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Movie {
+  id             String       @id @default(cuid())
+  slug           String       @unique
+  titleHy        String
+  titleRu        String
+  titleEn        String
+  originalTitle  String?
+  descriptionHy  String?
+  descriptionRu  String?
+  descriptionEn  String?
+  year           Int
+  runtime        Int?
+  ageRating      String?
+  rating         Float        @default(0)
+  popularity     Float        @default(0)
+  posterUrl      String?
+  backdropUrl    String?
+  trailerUrl     String?
+  featured       Boolean      @default(false)
+  published      Boolean      @default(false)
+  seo             SeoMetadata?
+  genres         MovieGenre[]
+  countries      MovieCountry[]
+  people         MoviePerson[]
+  media          Media[]
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@index([published, createdAt])
+  @@index([published, rating])
+  @@index([published, popularity])
+  @@index([year])
+}
+
+model Series {
+  id             String        @id @default(cuid())
+  slug           String        @unique
+  titleHy        String
+  titleRu        String
+  titleEn        String
+  originalTitle  String?
+  descriptionHy  String?
+  descriptionRu  String?
+  descriptionEn  String?
+  year           Int
+  ageRating      String?
+  rating         Float         @default(0)
+  popularity     Float         @default(0)
+  posterUrl      String?
+  backdropUrl    String?
+  trailerUrl     String?
+  featured       Boolean       @default(false)
+  published      Boolean       @default(false)
+  seo             SeoMetadata?
+  genres         SeriesGenre[]
+  countries      SeriesCountry[]
+  people         SeriesPerson[]
+  seasons        Season[]
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  @@index([published, createdAt])
+  @@index([published, rating])
+  @@index([published, popularity])
+  @@index([year])
+}
+
+model Season {
+  id        String    @id @default(cuid())
+  seriesId  String
+  number    Int
+  titleHy   String?
+  titleRu   String?
+  titleEn   String?
+  series    Series    @relation(fields: [seriesId], references: [id], onDelete: Cascade)
+  episodes  Episode[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@unique([seriesId, number])
+  @@index([seriesId])
+}
+
+model Episode {
+  id           String    @id @default(cuid())
+  seasonId     String
+  number       Int
+  slug         String
+  titleHy      String
+  titleRu      String
+  titleEn      String
+  descriptionHy String?
+  descriptionRu String?
+  descriptionEn String?
+  thumbnailUrl String?
+  runtime      Int?
+  releaseDate  DateTime?
+  published    Boolean   @default(false)
+  season       Season    @relation(fields: [seasonId], references: [id], onDelete: Cascade)
+  media        Media[]
+  seo          SeoMetadata?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@unique([seasonId, number])
+  @@unique([seasonId, slug])
+  @@index([published, releaseDate])
+}
+
+model Genre {
+  id        String        @id @default(cuid())
+  slug      String        @unique
+  nameHy    String
+  nameRu    String
+  nameEn    String
+  imageUrl  String?
+  movies    MovieGenre[]
+  series    SeriesGenre[]
+}
+
+model Country {
+  id        String          @id @default(cuid())
+  code      String          @unique
+  nameHy    String
+  nameRu    String
+  nameEn    String
+  movies    MovieCountry[]
+  series    SeriesCountry[]
+}
+
+model Person {
+  id          String         @id @default(cuid())
+  slug        String         @unique
+  name        String
+  biographyHy String?
+  biographyRu String?
+  biographyEn String?
+  photoUrl    String?
+  birthDate   DateTime?
+  movies      MoviePerson[]
+  series      SeriesPerson[]
+}
+
+model MovieGenre {
+  movieId String
+  genreId String
+  movie   Movie @relation(fields: [movieId], references: [id], onDelete: Cascade)
+  genre   Genre @relation(fields: [genreId], references: [id], onDelete: Cascade)
+  @@id([movieId, genreId])
+}
+
+model SeriesGenre {
+  seriesId String
+  genreId  String
+  series   Series @relation(fields: [seriesId], references: [id], onDelete: Cascade)
+  genre   Genre  @relation(fields: [genreId], references: [id], onDelete: Cascade)
+  @@id([seriesId, genreId])
+}
+
+model MovieCountry {
+  movieId   String
+  countryId String
+  movie     Movie   @relation(fields: [movieId], references: [id], onDelete: Cascade)
+  country   Country @relation(fields: [countryId], references: [id], onDelete: Cascade)
+  @@id([movieId, countryId])
+}
+
+model SeriesCountry {
+  seriesId  String
+  countryId String
+  series    Series  @relation(fields: [seriesId], references: [id], onDelete: Cascade)
+  country   Country @relation(fields: [countryId], references: [id], onDelete: Cascade)
+  @@id([seriesId, countryId])
+}
+
+model MoviePerson {
+  movieId  String
+  personId String
+  role     String
+  movie    Movie  @relation(fields: [movieId], references: [id], onDelete: Cascade)
+  person   Person @relation(fields: [personId], references: [id], onDelete: Cascade)
+  @@id([movieId, personId, role])
+}
+
+model SeriesPerson {
+  seriesId String
+  personId String
+  role     String
+  series   Series @relation(fields: [seriesId], references: [id], onDelete: Cascade)
+  person   Person @relation(fields: [personId], references: [id], onDelete: Cascade)
+  @@id([seriesId, personId, role])
+}
+
+model Media {
+  id        String   @id @default(cuid())
+  movieId   String?
+  episodeId String?
+  type      String
+  provider  String
+  url       String
+  quality   String?
+  language  String?
+  sortOrder Int      @default(0)
+  movie     Movie?   @relation(fields: [movieId], references: [id], onDelete: Cascade)
+  episode   Episode? @relation(fields: [episodeId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@index([movieId, sortOrder])
+  @@index([episodeId, sortOrder])
+}
+
+model SeoMetadata {
+  id              String   @id @default(cuid())
+  title           String
+  description     String
+  keywords        String
+  canonical       String?
+  ogTitle         String?
+  ogDescription   String?
+  ogImage         String?
+  robots          String   @default("index,follow")
+  movieId         String?  @unique
+  seriesId        String?  @unique
+  episodeId       String?  @unique
+  movie           Movie?   @relation(fields: [movieId], references: [id], onDelete: Cascade)
+  series          Series?  @relation(fields: [seriesId], references: [id], onDelete: Cascade)
+  episode         Episode? @relation(fields: [episodeId], references: [id], onDelete: Cascade)
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  name         String?
+  role         String   @default("USER")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  sessions     Session[]
+
+  @@index([role])
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
+  userId    String
+  expiresAt DateTime
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@index([userId, expiresAt])
+}
+
+model Redirect {
+  id        String   @id @default(cuid())
+  fromPath  String   @unique
+  toPath    String
+  status    Int      @default(301)
+  createdAt DateTime @default(now())
+
+  @@index([toPath])
+}
