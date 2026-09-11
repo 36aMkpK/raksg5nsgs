@@ -1,0 +1,2 @@
+import Link from 'next/link';import {catalog} from '@/lib/catalog';
+export default function YearsPage(){const years=[...new Set(catalog.map(x=>x.year))].sort((a,b)=>b-a);return <main className="section"><div className="container"><Link href="/">← HDFilms</Link><h1>Տարիներ</h1><div className="actions" style={{flexWrap:'wrap'}}>{years.map(y=><Link className="btn btn-secondary" href={`/search?q=${y}`} key={y}>{y}</Link>)}</div></div></main>}
