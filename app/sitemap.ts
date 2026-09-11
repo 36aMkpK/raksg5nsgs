@@ -1,3 +1,3 @@
 import type { MetadataRoute } from 'next';
 import { catalog } from '@/lib/catalog';
-export default function sitemap():MetadataRoute.Sitemap{const base='https://hdfilms.example';return [{url:base,priority:1},{url:`${base}/movies`,priority:.9},{url:`${base}/series`,priority:.9},...catalog.map(x=>({url:`${base}/${x.type}/${x.slug}`,priority:.8,lastModified:new Date()}))]}
+export default function sitemap():MetadataRoute.Sitemap{const base=(process.env.NEXT_PUBLIC_SITE_URL||'http://localhost:3000').replace(/\/$/,'');return [{url:base,priority:1},{url:`${base}/movies`,priority:.9},{url:`${base}/series`,priority:.9},{url:`${base}/genres`,priority:.7},{url:`${base}/countries`,priority:.7},{url:`${base}/years`,priority:.7},{url:`${base}/search`,priority:.5},...catalog.map(x=>({url:`${base}/${x.type}/${x.slug}`,priority:.8,lastModified:new Date()}))]}
