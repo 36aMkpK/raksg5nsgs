@@ -1,0 +1,2 @@
+import Link from 'next/link';import {catalog} from '@/lib/catalog';
+export default function GenresPage(){const genres=[...new Set(catalog.flatMap(x=>x.genres))];return <main className="section"><div className="container"><Link href="/">← HDFilms</Link><h1>Ժանրեր</h1><div className="actions" style={{flexWrap:'wrap'}}>{genres.map(g=><Link className="btn btn-secondary" href={`/search?q=${encodeURIComponent(g)}`} key={g}>{g}</Link>)}</div></div></main>}
