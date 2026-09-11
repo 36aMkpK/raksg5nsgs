@@ -1,0 +1,3 @@
+import Link from 'next/link';
+import { catalog } from '@/lib/catalog';
+export default function SeriesPage(){const items=catalog.filter(x=>x.type==='series');return <main className="section"><div className="container"><Link href="/">← HDFilms</Link><div className="section-head"><h1>Սերիալներ</h1></div><div className="grid">{items.map(x=><Link className="card" href={`/series/${x.slug}`} key={x.slug}><div className="poster"><span className="poster-label">★ {x.rating}</span></div><h3>{x.title}</h3><p>{x.year} · {x.country}</p></Link>)}</div></div></main>}

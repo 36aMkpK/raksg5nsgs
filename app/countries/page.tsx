@@ -1,0 +1,2 @@
+import Link from 'next/link';import {catalog} from '@/lib/catalog';
+export default function CountriesPage(){const countries=[...new Set(catalog.map(x=>x.country))];return <main className="section"><div className="container"><Link href="/">← HDFilms</Link><h1>Երկրներ</h1><div className="actions" style={{flexWrap:'wrap'}}>{countries.map(c=><Link className="btn btn-secondary" href={`/search?q=${encodeURIComponent(c)}`} key={c}>{c}</Link>)}</div></div></main>}
