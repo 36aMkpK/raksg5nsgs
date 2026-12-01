@@ -594,7 +594,7 @@
       makeSelect("Հոսքի ձևաչափ", "f-format", old && old.format || "hls", [
         { value: "hls", label: "HLS (.m3u8)" }, { value: "mp4", label: "MP4" }
       ]) +
-      makeTextArea("Հեռարձակման հղում (Stream URL)", "f-stream", old && old._streamUrl, "https://example.com/live.m3u8", "Հղումը կայքում պահվում է Base64 կոդավորմամբ։") +
+      makeTextArea("Հեռարձակման հղում (Stream URL)", "f-stream", old && old._streamUrl, "https://example.com/live.m3u8", "Մուտքագրեք սովորական հղումը․ համակարգը այն կպահի բաժանված և խառնված մասերով։") +
       makeAssetField("Տեղային լոգո", "f-logo", old && old.logo, "channels", "logo") +
       makeField("Արտաքին լոգոյի հղում (ըստ ցանկության)", "f-remote", old && old.remotePoster, "https://...") +
       '</div><div class="modal-note">Ալիքը կօգտագործի կայքում արդեն առկա ընդհանուր նվագարկչի էջը։</div>';
