@@ -3,14 +3,18 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="robots" content="noindex,nofollow">
+  <meta name="robots" content="noindex,nofollow,noarchive">
   <meta name="theme-color" content="#080b12">
+  <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate, max-age=0">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <meta http-equiv="Content-Security-Policy" content="default-src &#39;self&#39;; base-uri &#39;self&#39;; object-src &#39;none&#39;; script-src &#39;self&#39;; style-src &#39;self&#39; &#39;unsafe-inline&#39; https://fonts.googleapis.com; font-src &#39;self&#39; https://fonts.gstatic.com data:; img-src &#39;self&#39; https: data: blob:; connect-src &#39;self&#39; https://api.github.com; form-action &#39;self&#39;; frame-ancestors &#39;none&#39;">
   <title>HDFilms — Կառավարման վահանակ</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Armenian:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/admin.css?v=1">
-  <script src="assets/js/admin.js?v=1" defer></script>
+  <link rel="stylesheet" href="assets/css/workspace.css?v=20261201.1">
+  <script src="assets/js/workspace.js?v=20261201.1" defer></script>
 </head>
 <body>
   <section id="loginView" class="login-view">
@@ -20,8 +24,8 @@
       <h1>Մուտք ադմին պանել</h1>
       <p class="muted">Միացրեք ձեր GitHub հաշիվը՝ կառավարելու կայքի արդեն առկա տվյալները։</p>
       <label class="field-label" for="tokenInput">GitHub Fine-grained Personal Access Token</label>
-      <input id="tokenInput" class="text-input token-input" type="password" autocomplete="off" placeholder="github_pat_…" spellcheck="false">
-      <div class="hint">Token-ի իրավունքը՝ միայն <b>vip01live/hdfilms</b> ռեպոզիտորի <b>Contents: Read and write</b>։ Այն պահվում է միայն ընթացիկ դիտարկչային սեսիայի ընթացքում։</div>
+      <input id="tokenInput" class="text-input token-input" type="password" autocomplete="new-password" autocapitalize="off" placeholder="github_pat_…" data-lpignore="true" spellcheck="false">
+      <div class="hint">Token-ի իրավունքը՝ միայն <b>vip01live/hdfilms</b> ռեպոզիտորի <b>Contents: Read and write</b>։ Token-ը պահվում է միայն բաց էջի հիշողության մեջ․ չի պահպանվում browser storage-ում և կջնջվի էջը թարմացնելիս կամ փակելիս։</div>
       <button id="connectBtn" class="btn btn-primary btn-wide" type="button">Միանալ GitHub-ին <span>→</span></button>
       <div id="loginError" class="error-message" role="alert"></div>
       <div class="login-foot"><span class="status-dot"></span> Միացում՝ GitHub API-ի միջոցով · HTTPS</div>

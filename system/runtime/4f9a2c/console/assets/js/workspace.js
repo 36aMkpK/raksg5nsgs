@@ -362,7 +362,7 @@
 
   function imageSrc(path) {
     if (!path) return "";
-    return /^https?:\/\//i.test(path) ? path : "../" + path.replace(/^\.?\//, "");
+    return /^https?:\/\//i.test(path) ? path : "../../../../" + path.replace(/^\.?\//, "");
   }
 
   function renderDashboard() {
@@ -950,7 +950,7 @@
         throw new Error("Միացված ռեպոզիտորին սխալ է։");
       }
       await loadAllData();
-      sessionStorage.setItem("hdfilms_admin_token", token);
+      $("tokenInput").value = "";
       $("loginView").hidden = true;
       $("appView").hidden = false;
       showToast("Միացումը հաջողվեց։ Տվյալները բեռնված են main ճյուղից։");
@@ -976,7 +976,6 @@
   }
 
   function disconnect() {
-    sessionStorage.removeItem("hdfilms_admin_token");
     state.token = "";
     state.files = {};
     $("appView").hidden = true;
@@ -1059,18 +1058,8 @@
 
   async function boot() {
     bindEvents();
-    const savedToken = sessionStorage.getItem("hdfilms_admin_token");
-    if (!savedToken) return;
-    state.token = savedToken;
-    try {
-      await ghRequest("GET", "");
-      await loadAllData();
-      $("loginView").hidden = true;
-      $("appView").hidden = false;
-    } catch (_) {
-      sessionStorage.removeItem("hdfilms_admin_token");
-      state.token = "";
-    }
+    // Credentials are memory-only: a refresh always requires a fresh GitHub token.
+    window.addEventListener("pagehide", () => { state.token = ""; });
   }
 
   boot();
