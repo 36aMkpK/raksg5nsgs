@@ -3,6 +3,7 @@
  */
 (function () {
   const HLS_CDN = "https://cdn.jsdelivr.net/npm/hls.js@1.5.15/dist/hls.min.js";
+  const P2P_CDN = "https://cdn.jsdelivr.net/npm/p2p-media-loader-hlsjs@4.0.0/dist/p2p-media-loader-hlsjs.iife.min.js";
   const MAX_RETRIES = 3;
 
   class HayerovPlayer {
@@ -11,6 +12,8 @@
       this.hls = null;
       this.video = null;
       this.streamUrl = "";
+      this.swarmId = "hayerov-tv-default";
+      this.p2pLibPromise = null;
       this.retryTimer = null;
       this.waitingTimer = null;
       this.idleTimer = null;
@@ -212,7 +215,7 @@
       }
     }
 
-    loadFromBase64(streamB64) {
+    loadFromBase64(streamB64, channelSlug) {
       let decoded = window.HayerovCodec ? window.HayerovCodec.decode(streamB64) : "";
       if (decoded && !decoded.startsWith("http") && window.HayerovCodec) {
         const secondPass = window.HayerovCodec.decode(decoded);
@@ -222,6 +225,16 @@
         this.handleError("Ալիքը ժամանակավորապես ակտիվ չէ");
         return;
       }
+
+      const pageSlug = channelSlug ||
+        (document.body && document.body.dataset ? document.body.dataset.channelSlug : "") ||
+        new URLSearchParams(window.location.search).get("ch") || "";
+      const safeSlug = String(pageSlug)
+        .toLowerCase()
+        .replace(/[^a-z0-9_-]+/g, "-")
+        .replace(/^-+|-+$/g, "")
+        .slice(0, 72);
+      this.swarmId = safeSlug ? "hayerov-tv-" + safeSlug : "hayerov-tv-default";
       this.loadStream(decoded);
     }
 
@@ -251,37 +264,79 @@
       }
       if (this.hls) { this.hls.destroy(); this.hls = null; }
 
-      const isHls = url.includes(".m3u8");
-      if (!isHls || this.video.canPlayType("application/vnd.apple.mpegurl")) {
+      const isHls = /\.m3u8(?:$|[?#])/i.test(url);
+      if (!isHls) {
         this.video.src = url;
-        if (!this.userPaused) {
-          this.video.play().catch(() => {});
-        }
+        if (!this.userPaused) this.video.play().catch(() => {});
         return;
       }
 
       this.ensureHlsLib()
-        .then(() => {
+        .then(async () => {
+          if (this.destroyed) return;
           if (!window.Hls || !window.Hls.isSupported()) {
-            this.handleError("Ձեր բրաուզերը չի աջակցում HLS հեռարձակման ձևաչափը։");
+            if (this.video.canPlayType("application/vnd.apple.mpegurl")) {
+              this.video.src = url;
+              if (!this.userPaused) this.video.play().catch(() => {});
+            } else {
+              this.handleError("Ձեր բրաուզերը չի աջակցում HLS հեռարձակման ձևաչափը։");
+            }
             return;
           }
-          this.hls = new window.Hls({
+
+          const hlsConfig = {
             enableWorker: true,
             lowLatencyMode: true,
             manifestLoadingMaxRetry: 2,
             manifestLoadingRetryDelay: 1000,
             levelLoadingMaxRetry: 2,
             fragLoadingMaxRetry: 2
-          });
+          };
+          let HlsConstructor = window.Hls;
+          let p2pEnabled = false;
+
+          // P2P requires HTTPS and WebRTC. Otherwise use normal HLS.
+          if (window.isSecureContext && typeof window.RTCPeerConnection === "function") {
+            try {
+              await this.ensureP2PLib();
+              const P2PEngine = window.p2pml &&
+                window.p2pml.hlsjs &&
+                window.p2pml.hlsjs.HlsJsP2PEngine;
+              if (P2PEngine) {
+                HlsConstructor = P2PEngine.injectMixin(window.Hls);
+                hlsConfig.p2p = {
+                  core: {
+                    swarmId: this.swarmId
+                  }
+                };
+                p2pEnabled = true;
+              }
+            } catch (p2pError) {
+              console.warn("Hayerov TV: P2P is unavailable; using regular HLS.", p2pError);
+            }
+          }
+
+          try {
+            this.hls = new HlsConstructor(hlsConfig);
+          } catch (p2pInitError) {
+            if (!p2pEnabled) throw p2pInitError;
+            console.warn("Hayerov TV: P2P initialization failed; falling back to HLS.", p2pInitError);
+            this.hls = new window.Hls({
+              enableWorker: true,
+              lowLatencyMode: true,
+              manifestLoadingMaxRetry: 2,
+              manifestLoadingRetryDelay: 1000,
+              levelLoadingMaxRetry: 2,
+              fragLoadingMaxRetry: 2
+            });
+          }
+
           this.hls.loadSource(url);
           this.hls.attachMedia(this.video);
           this.hls.on(window.Hls.Events.MANIFEST_PARSED, () => {
             this.retryCount = 0;
             this.hideOverlay();
-            if (!this.userPaused) {
-              this.video.play().catch(() => {});
-            }
+            if (!this.userPaused) this.video.play().catch(() => {});
           });
           this.hls.on(window.Hls.Events.ERROR, (_evt, data) => {
             if (data.fatal && !this.userPaused) {
@@ -306,6 +361,49 @@
         s.onerror = reject;
         document.head.appendChild(s);
       });
+    }
+
+    ensureP2PLib() {
+      if (window.p2pml && window.p2pml.hlsjs &&
+          window.p2pml.hlsjs.HlsJsP2PEngine) return Promise.resolve();
+      if (this.p2pLibPromise) return this.p2pLibPromise;
+
+      this.p2pLibPromise = new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+        let settled = false;
+        const timer = setTimeout(() => {
+          if (settled) return;
+          settled = true;
+          script.remove();
+          reject(new Error("P2P library load timeout"));
+        }, 12000);
+
+        script.src = P2P_CDN;
+        script.async = true;
+        script.onload = () => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          if (window.p2pml && window.p2pml.hlsjs &&
+              window.p2pml.hlsjs.HlsJsP2PEngine) {
+            resolve();
+          } else {
+            reject(new Error("P2P library did not initialize"));
+          }
+        };
+        script.onerror = () => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          reject(new Error("P2P library failed to load"));
+        };
+        document.head.appendChild(script);
+      }).catch((error) => {
+        this.p2pLibPromise = null;
+        throw error;
+      });
+
+      return this.p2pLibPromise;
     }
   }
 
