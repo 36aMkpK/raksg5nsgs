@@ -1,0 +1,1034 @@
+(() => {
+  "use strict";
+
+  const REPO = "vip01live/hdfilms";
+  const BRANCH = "main";
+  const API = "https://api.github.com/repos/" + REPO;
+  const $ = (id) => document.getElementById(id);
+
+  const state = {
+    token: "",
+    files: {},
+    channels: [],
+    series: [],
+    settings: {},
+    donation: {},
+    schedule: [],
+    editor: null,
+    uploadTarget: null
+  };
+
+  const tabTitles = {
+    dashboard: "Գլխավոր վահանակ",
+    channels: "Հեռուստաալիքներ",
+    series: "Սերիալներ",
+    schedule: "Ժամանակացույց",
+    donations: "Նվիրատվություններ",
+    settings: "Հիմնական կարգավորումներ",
+    seo: "SEO կարգավորումներ"
+  };
+
+  function escapeHtml(value) {
+    return String(value == null ? "" : value)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;").replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function showToast(message, type) {
+    const el = $("toast");
+    el.textContent = message;
+    el.className = "toast show" + (type === "error" ? " error" : "");
+    clearTimeout(showToast.timer);
+    showToast.timer = setTimeout(() => { el.className = "toast"; }, 3600);
+  }
+
+  function setBusy(button, busy, label) {
+    if (!button) return;
+    button.disabled = !!busy;
+    if (busy) {
+      button.dataset.oldText = button.textContent;
+      button.textContent = label || "Պահպանվում է…";
+    } else if (button.dataset.oldText) {
+      button.textContent = button.dataset.oldText;
+      delete button.dataset.oldText;
+    }
+  }
+
+  function b64ToText(input) {
+    const binary = atob(String(input || "").replace(/\s/g, ""));
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    return new TextDecoder("utf-8").decode(bytes);
+  }
+
+  function textToB64(value) {
+    const bytes = new TextEncoder().encode(String(value));
+    let binary = "";
+    for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+    return btoa(binary);
+  }
+
+  function decodeLink(value) {
+    try { return value ? b64ToText(value) : ""; }
+    catch (_) { return ""; }
+  }
+
+  function parseEncodedArray(source, globalName) {
+    const re = new RegExp("window\\." + globalName + "_B64\\s*=\\s*(['\"])([\\s\\S]*?)\\1");
+    const match = source.match(re);
+    if (!match) throw new Error(globalName + " կոդավորված տվյալը չի գտնվել։");
+    const parsed = JSON.parse(b64ToText(match[2]));
+    if (!Array.isArray(parsed)) throw new Error(globalName + " տվյալը զանգված չէ։");
+    return parsed;
+  }
+
+  function stripComments(source) {
+    let out = "";
+    let quote = "";
+    let escaped = false;
+    let lineComment = false;
+    let blockComment = false;
+
+    for (let i = 0; i < source.length; i++) {
+      const ch = source[i];
+      const next = source[i + 1];
+
+      if (lineComment) {
+        if (ch === "\n") {
+          lineComment = false;
+          out += "\n";
+        }
+        continue;
+      }
+      if (blockComment) {
+        if (ch === "*" && next === "/") {
+          blockComment = false;
+          i++;
+          out += " ";
+        }
+        continue;
+      }
+      if (quote) {
+        out += ch;
+        if (escaped) escaped = false;
+        else if (ch === "\\") escaped = true;
+        else if (ch === quote) quote = "";
+        continue;
+      }
+      if (ch === '"' || ch === "'") {
+        quote = ch;
+        out += ch;
+        continue;
+      }
+      if (ch === "/" && next === "/") {
+        lineComment = true;
+        i++;
+        continue;
+      }
+      if (ch === "/" && next === "*") {
+        blockComment = true;
+        i++;
+        continue;
+      }
+      out += ch;
+    }
+    return out;
+  }
+
+  function extractBalanced(source, start, openChar, closeChar) {
+    let depth = 0;
+    let quote = "";
+    let escaped = false;
+    for (let i = start; i < source.length; i++) {
+      const ch = source[i];
+      if (quote) {
+        if (escaped) escaped = false;
+        else if (ch === "\\") escaped = true;
+        else if (ch === quote) quote = "";
+        continue;
+      }
+      if (ch === '"' || ch === "'") {
+        quote = ch;
+        continue;
+      }
+      if (ch === openChar) depth++;
+      if (ch === closeChar) {
+        depth--;
+        if (depth === 0) return source.slice(start, i + 1);
+      }
+    }
+    throw new Error("Տվյալների փակագծերը սխալ են։");
+  }
+
+  function parseJsObjectAssignment(source, variableName) {
+    const clean = stripComments(source);
+    const marker = "window." + variableName;
+    const assignment = clean.indexOf(marker);
+    if (assignment < 0) throw new Error(variableName + " կարգավորումը չի գտնվել։");
+    const start = clean.indexOf("{", assignment);
+    if (start < 0) throw new Error(variableName + " օբյեկտը սխալ է։");
+    let literal = extractBalanced(clean, start, "{", "}");
+    literal = literal.replace(/,\s*([}\]])/g, "$1");
+    literal = literal.replace(/([{,]\s*)([A-Za-z_$][\w$]*)(\s*:)/g, '$1"$2"$3');
+    return JSON.parse(literal);
+  }
+
+  function parseSchedule(source) {
+    const clean = stripComments(source);
+    const marker = "window.HAYEROV_SCHEDULE";
+    const at = clean.indexOf(marker);
+    if (at < 0) throw new Error("Ժամանակացույցի տվյալը չի գտնվել։");
+    const start = clean.indexOf("[", at);
+    if (start < 0) throw new Error("Ժամանակացույցի զանգվածը սխալ է։");
+    const literal = extractBalanced(clean, start, "[", "]").replace(/,\s*([}\]])/g, "$1");
+    const result = JSON.parse(literal);
+    if (!Array.isArray(result)) throw new Error("Ժամանակացույցը պետք է լինի JSON զանգված։");
+    return result;
+  }
+
+  function readStringProperty(source, key, fallback) {
+    const re = new RegExp("\\b" + key + "\\s*:\\s*(['\"])([\\s\\S]*?)\\1");
+    const match = source.match(re);
+    return match ? match[2] : (fallback || "");
+  }
+
+  function readNumberProperty(source, key, fallback) {
+    const re = new RegExp("\\b" + key + "\\s*:\\s*(-?\\d+(?:\\.\\d+)?)");
+    const match = source.match(re);
+    return match ? Number(match[1]) : fallback;
+  }
+
+  function parseSettings(source) {
+    const blockMatch = source.match(/linksB64\s*:\s*\{([\s\S]*?)\}/);
+    const block = blockMatch ? blockMatch[1] : "";
+    const links = {};
+    ["telegramChannel", "supportBot", "adsBot", "email"].forEach((key) => {
+      const re = new RegExp("\\b" + key + "\\s*:\\s*(['\"])([\\s\\S]*?)\\1");
+      const match = block.match(re);
+      links[key] = match ? decodeLink(match[2]) : "";
+    });
+    return {
+      siteName: readStringProperty(source, "siteName", "Hayerov TV"),
+      defaultLang: readStringProperty(source, "defaultLang", "hy"),
+      redirectDelayMs: readNumberProperty(source, "redirectDelayMs", 1900),
+      dayStartHour: readNumberProperty(source, "dayStartHour", 6),
+      nightStartHour: readNumberProperty(source, "nightStartHour", 18),
+      links: links
+    };
+  }
+
+  function encodeListFile(variableName, items, exposedName) {
+    const encoded = textToB64(JSON.stringify(items, null, 2));
+    return "window." + variableName + "_B64 = \"" + encoded + "\";\n" +
+      "window." + exposedName + " = window.HayerovCodec ? window.HayerovCodec.decodeJSON(window." + variableName + "_B64) : [];\n";
+  }
+
+  function encodeChannels() {
+    const items = state.channels.map((item) => {
+      const output = Object.assign({}, item);
+      const streamUrl = output._streamUrl || "";
+      delete output._streamUrl;
+      output.streamB64 = textToB64(streamUrl);
+      return output;
+    });
+    return encodeListFile("HAYEROV_CHANNELS", items, "HAYEROV_CHANNELS");
+  }
+
+  function encodeSeries() {
+    const items = state.series.map((item) => {
+      const output = Object.assign({}, item);
+      const telegramUrl = output._telegramUrl || "";
+      delete output._telegramUrl;
+      output.telegramB64 = textToB64(telegramUrl);
+      return output;
+    });
+    return encodeListFile("HAYEROV_SERIES", items, "HAYEROV_SERIES");
+  }
+
+  function encodeJsObject(variableName, value) {
+    return "window." + variableName + " = " + JSON.stringify(value, null, 2) + ";\n";
+  }
+
+  function fileUrl(path) {
+    return path.split("/").map(encodeURIComponent).join("/");
+  }
+
+  async function ghRequest(method, path, body) {
+    const options = {
+      method: method,
+      headers: {
+        "Accept": "application/vnd.github+json",
+        "Authorization": "Bearer " + state.token,
+        "X-GitHub-Api-Version": "2022-11-28"
+      }
+    };
+    if (body !== undefined) {
+      options.headers["Content-Type"] = "application/json";
+      options.body = JSON.stringify(body);
+    }
+    const response = await fetch(API + path, options);
+    const raw = await response.text();
+    let data = {};
+    try { data = raw ? JSON.parse(raw) : {}; }
+    catch (_) { data = { message: raw }; }
+
+    if (!response.ok) {
+      let message = data.message || ("GitHub API error " + response.status);
+      if (response.status === 401) message = "Token-ը սխալ է կամ ժամկետանց է։";
+      if (response.status === 403) message = "GitHub-ը մերժեց գործողությունը․ ստուգեք Contents: Read and write իրավունքը։";
+      if (response.status === 404) message = "Ֆայլը կամ ռեպոզիտորին չի գտնվել։";
+      throw new Error(message);
+    }
+    return data;
+  }
+
+  async function readFile(path, optional) {
+    try {
+      const data = await ghRequest("GET", "/contents/" + fileUrl(path) + "?ref=" + encodeURIComponent(BRANCH));
+      const file = {
+        path: path,
+        sha: data.sha,
+        text: b64ToText(data.content || ""),
+        size: data.size
+      };
+      state.files[path] = file;
+      return file;
+    } catch (error) {
+      if (optional && /չի գտնվել|Not Found|404/i.test(error.message)) return null;
+      throw error;
+    }
+  }
+
+  async function writeContents(path, base64Content, message, sha) {
+    const payload = { message: message, content: base64Content, branch: BRANCH };
+    if (sha) payload.sha = sha;
+    const result = await ghRequest("PUT", "/contents/" + fileUrl(path), payload);
+    const contentSha = result.content && result.content.sha
+      ? result.content.sha
+      : (result.commit && result.commit.sha);
+    state.files[path] = { path: path, sha: contentSha, text: null };
+    return result;
+  }
+
+  async function saveText(path, source, message) {
+    const old = state.files[path] || await readFile(path, true);
+    const result = await writeContents(path, textToB64(source), message, old && old.sha);
+    state.files[path].text = source;
+    return result;
+  }
+
+  async function removeRepoFile(path) {
+    const file = await readFile(path, true);
+    if (!file) return;
+    await ghRequest("DELETE", "/contents/" + fileUrl(path), {
+      message: "Remove " + path + " via HDFilms admin",
+      sha: file.sha,
+      branch: BRANCH
+    });
+    delete state.files[path];
+  }
+
+  async function loadAllData() {
+    const paths = [
+      "data/channels.js",
+      "data/series.js",
+      "config/settings.js",
+      "data/donation/donation-config.js",
+      "data/schedule.js",
+      "index.html",
+      "pages/landing/luse.html"
+    ];
+    const files = await Promise.all(paths.map((path) => readFile(path, false)));
+    const map = {};
+    files.forEach((file, index) => { map[paths[index]] = file; });
+
+    state.channels = parseEncodedArray(map["data/channels.js"].text, "HAYEROV_CHANNELS").map((item) => {
+      const copy = Object.assign({}, item);
+      copy._streamUrl = decodeLink(copy.streamB64);
+      return copy;
+    });
+    state.series = parseEncodedArray(map["data/series.js"].text, "HAYEROV_SERIES").map((item) => {
+      const copy = Object.assign({}, item);
+      copy._telegramUrl = decodeLink(copy.telegramB64);
+      return copy;
+    });
+    state.settings = parseSettings(map["config/settings.js"].text);
+    state.donation = parseJsObjectAssignment(map["data/donation/donation-config.js"].text, "HAYEROV_DONATION");
+    state.schedule = parseSchedule(map["data/schedule.js"].text);
+    renderAll();
+    fillSeo();
+  }
+
+  function imageSrc(path) {
+    if (!path) return "";
+    return /^https?:\/\//i.test(path) ? path : "../" + path.replace(/^\.?\//, "");
+  }
+
+  function renderDashboard() {
+    $("statChannels").textContent = state.channels.length;
+    $("statSeries").textContent = state.series.length;
+    $("statSchedule").textContent = state.schedule.length;
+    $("statDonations").textContent = (state.donation.methods || []).length;
+    $("channelNavCount").textContent = state.channels.length;
+    $("seriesNavCount").textContent = state.series.length;
+
+    const recentSeries = state.series.slice(0, 3).map((item) =>
+      '<div class="recent-item"><b>' + escapeHtml(item.title) + '</b><small>Սերիալ · ' + escapeHtml(item.year || "—") + '</small></div>'
+    ).join("");
+    const recentChannels = state.channels.slice(0, 3).map((item) =>
+      '<div class="recent-item"><b>' + escapeHtml(item.title) + '</b><small>Հեռուստաալիք · ' + escapeHtml(item.quality || "—") + '</small></div>'
+    ).join("");
+    $("recentSummary").innerHTML = recentSeries + recentChannels;
+    $("syncLabel").textContent = "Տվյալները բեռնված են · " +
+      new Date().toLocaleTimeString("hy-AM", { hour: "2-digit", minute: "2-digit" });
+  }
+
+  function renderChannels() {
+    const search = ($("channelSearch").value || "").trim().toLowerCase();
+    const items = state.channels.filter((item) => (item.title + " " + item.slug).toLowerCase().includes(search));
+    $("channelCountLabel").textContent = items.length + " / " + state.channels.length + " ալիք";
+    if (!items.length) {
+      $("channelsTable").innerHTML = '<tr><td colspan="5" class="empty-row">Հեռուստաալիք չի գտնվել։</td></tr>';
+      return;
+    }
+    $("channelsTable").innerHTML = items.map((item) => {
+      const index = state.channels.indexOf(item);
+      const image = item.remotePoster || item.logo;
+      const status = item._streamUrl ? '<span class="tag tag-green">Հղումը կա</span>' : '<span class="tag">Հղում չկա</span>';
+      const thumb = image
+        ? '<img class="table-thumb" src="' + escapeHtml(imageSrc(image)) + '" alt="" onerror="this.style.visibility=\'hidden\'">'
+        : '<span class="table-thumb"></span>';
+      return '<tr><td><div class="table-item">' + thumb +
+        '<div><b>' + escapeHtml(item.title) + '</b><small>' + escapeHtml(item.slug) + '</small></div></div></td>' +
+        '<td><span class="category-pill">' + escapeHtml(item.categoryName || item.category || "—") + '</span></td>' +
+        '<td>' + escapeHtml(item.quality || "—") + '</td><td>' + status + '</td>' +
+        '<td class="action-cell"><button class="icon-action" data-edit-channel="' + index + '" title="Խմբագրել">✎</button>' +
+        '<button class="icon-action delete" data-delete-channel="' + index + '" title="Ջնջել">×</button></td></tr>';
+    }).join("");
+  }
+
+  function renderSeries() {
+    const search = ($("seriesSearch").value || "").trim().toLowerCase();
+    const items = state.series.filter((item) =>
+      (item.title + " " + (item.originalTitle || "") + " " + item.slug).toLowerCase().includes(search)
+    );
+    $("seriesCountLabel").textContent = items.length + " / " + state.series.length + " սերիալ";
+    if (!items.length) {
+      $("seriesTable").innerHTML = '<tr><td colspan="5" class="empty-row">Սերիալ չի գտնվել։</td></tr>';
+      return;
+    }
+    $("seriesTable").innerHTML = items.map((item) => {
+      const index = state.series.indexOf(item);
+      const image = item.remotePoster || item.poster;
+      const status = item._telegramUrl ? '<span class="tag tag-green">Կապակցված է</span>' : '<span class="tag">Հղում չկա</span>';
+      const thumb = image
+        ? '<img class="table-thumb" src="' + escapeHtml(imageSrc(image)) + '" alt="" onerror="this.style.visibility=\'hidden\'">'
+        : '<span class="table-thumb"></span>';
+      return '<tr><td><div class="table-item">' + thumb +
+        '<div><b>' + escapeHtml(item.title) + '</b><small>' + escapeHtml(item.slug) + '</small></div></div></td>' +
+        '<td>' + escapeHtml(item.year || "—") + '</td><td>' + escapeHtml(item.episodes || "—") + '</td><td>' + status + '</td>' +
+        '<td class="action-cell"><button class="icon-action" data-edit-series="' + index + '" title="Խմբագրել">✎</button>' +
+        '<button class="icon-action delete" data-delete-series="' + index + '" title="Ջնջել">×</button></td></tr>';
+    }).join("");
+  }
+
+  function fillSettings() {
+    $("siteName").value = state.settings.siteName || "";
+    $("defaultLang").value = state.settings.defaultLang || "hy";
+    $("redirectDelay").value = state.settings.redirectDelayMs;
+    $("dayStart").value = state.settings.dayStartHour;
+    $("nightStart").value = state.settings.nightStartHour;
+    $("linkTelegram").value = state.settings.links.telegramChannel || "";
+    $("linkSupport").value = state.settings.links.supportBot || "";
+    $("linkAds").value = state.settings.links.adsBot || "";
+    $("linkEmail").value = state.settings.links.email || "";
+  }
+
+  function renderDonation() {
+    const donation = state.donation;
+    $("donationEnabled").checked = !!donation.enabled;
+    $("donationButton").value = donation.buttonLabel || "";
+    $("donationTitle").value = donation.modalTitle || "";
+    $("donationDescription").value = donation.description || "";
+    $("donationFooter").value = donation.footerNote || "";
+    renderWallets();
+  }
+
+  function renderWallets() {
+    const methods = state.donation.methods || [];
+    $("walletList").innerHTML = methods.map((method, index) => {
+      const icons = ["usdt", "dash", "ltc", "sol"];
+      return '<div class="wallet-row" data-wallet-row="' + index + '">' +
+        '<select class="text-input wallet-icon">' +
+        icons.map((icon) => '<option value="' + icon + '"' + (method.icon === icon ? " selected" : "") + '>' + icon.toUpperCase() + '</option>').join("") +
+        '</select><input class="text-input wallet-name" aria-label="Անվանում" placeholder="Անվանում" value="' + escapeHtml(method.name || "") + '">' +
+        '<input class="text-input wallet-address" aria-label="Հասցե" placeholder="Դրամապանակի հասցե" value="' + escapeHtml(method.address || "") + '">' +
+        '<button class="wallet-delete" type="button" data-wallet-delete="' + index + '" title="Հեռացնել">×</button></div>';
+    }).join("") || '<div class="empty-row">Դրամապանակներ դեռ ավելացված չեն։</div>';
+  }
+
+  function collectWallets() {
+    return Array.from($("walletList").querySelectorAll(".wallet-row")).map((row) => {
+      const icon = row.querySelector(".wallet-icon").value;
+      const palette = { usdt: "#26a17b", dash: "#008ce7", ltc: "#345d9d", sol: "#9945ff" };
+      const old = (state.donation.methods || [])[Number(row.dataset.walletRow)] || {};
+      return {
+        icon: icon,
+        badge: old.badge || icon.toUpperCase(),
+        color: palette[icon],
+        name: row.querySelector(".wallet-name").value.trim(),
+        address: row.querySelector(".wallet-address").value.trim()
+      };
+    }).filter((item) => item.name || item.address);
+  }
+
+  function renderAll() {
+    renderDashboard();
+    renderChannels();
+    renderSeries();
+    fillSettings();
+    renderDonation();
+    $("scheduleJson").value = JSON.stringify(state.schedule, null, 2);
+  }
+
+  function switchTab(tab) {
+    if (!tabTitles[tab]) return;
+    document.querySelectorAll(".nav-item[data-tab]").forEach((button) => button.classList.toggle("active", button.dataset.tab === tab));
+    document.querySelectorAll(".panel[data-panel]").forEach((panel) => panel.classList.toggle("active", panel.dataset.panel === tab));
+    $("pageTitle").textContent = tabTitles[tab];
+  }
+
+  function makeField(label, id, value, placeholder, help) {
+    return '<div class="field-block"><label for="' + id + '">' + escapeHtml(label) + '</label>' +
+      '<input class="text-input" id="' + id + '" value="' + escapeHtml(value || "") + '" placeholder="' + escapeHtml(placeholder || "") + '">' +
+      (help ? '<small>' + escapeHtml(help) + '</small>' : "") + '</div>';
+  }
+
+  function makeTextArea(label, id, value, placeholder, help) {
+    return '<div class="field-block full-field"><label for="' + id + '">' + escapeHtml(label) + '</label>' +
+      '<textarea class="text-input" id="' + id + '" rows="3" placeholder="' + escapeHtml(placeholder || "") + '">' + escapeHtml(value || "") + '</textarea>' +
+      (help ? '<small>' + escapeHtml(help) + '</small>' : "") + '</div>';
+  }
+
+  function makeSelect(label, id, value, options) {
+    const html = options.map((option) =>
+      '<option value="' + escapeHtml(option.value) + '"' + (String(value) === String(option.value) ? " selected" : "") + '>' +
+      escapeHtml(option.label) + '</option>'
+    ).join("");
+    return '<div class="field-block"><label for="' + id + '">' + escapeHtml(label) + '</label><select class="text-input" id="' + id + '">' + html + '</select></div>';
+  }
+
+  function makeAssetField(label, id, value, folder, role) {
+    return '<div class="field-block"><label for="' + id + '">' + escapeHtml(label) + '</label><div class="input-with-upload">' +
+      '<input class="text-input" id="' + id + '" value="' + escapeHtml(value || "") + '" placeholder="assets/images/...">' +
+      '<button class="upload-btn" type="button" data-upload-target="' + id + '" data-upload-folder="' + folder + '" data-upload-role="' + role + '">↑ Ներբեռնել</button>' +
+      '</div><small>Կարող եք նշել արդեն առկա ֆայլի ուղին կամ վերբեռնել նոր նկար։</small></div>';
+  }
+
+  function openModal(title, body, saveHandler, kind, index) {
+    state.editor = { kind: kind, index: index, save: saveHandler };
+    $("modalTitle").textContent = title;
+    $("modalBody").innerHTML = body;
+    $("modalOverlay").hidden = false;
+    document.body.style.overflow = "hidden";
+    $("modalSave").disabled = false;
+    $("modalSave").textContent = "Պահպանել";
+  }
+
+  function closeModal() {
+    $("modalOverlay").hidden = true;
+    $("modalBody").innerHTML = "";
+    $("assetFileInput").value = "";
+    state.editor = null;
+    state.uploadTarget = null;
+    document.body.style.overflow = "";
+  }
+
+  function openChannelEditor(index) {
+    const old = index == null ? null : state.channels[index];
+    const body = '<div class="form-grid">' +
+      makeField("Ալիքի անվանում", "f-title", old && old.title, "Օրինակ՝ Հ1 (Առաջին ալիք)") +
+      makeField("URL անուն (slug)", "f-slug", old && old.slug, "օրինակ՝ news-tv", "Օգտագործվում է հասցեներում։ Խմբագրելիս չի փոխվում։") +
+      makeSelect("Կատեգորիա", "f-category", old && old.category || "general", [
+        { value: "general", label: "Ընդհանուր" },
+        { value: "sports", label: "Սպորտային" },
+        { value: "entertainment", label: "Ժամանցային" }
+      ]) +
+      makeField("Կատեգորիայի անվանում", "f-category-name", old && old.categoryName, "Օրինակ՝ Ընդհանուր հեռուստաալիք") +
+      makeSelect("Որակ", "f-quality", old && old.quality || "HD", [
+        { value: "HD", label: "HD" }, { value: "FHD", label: "FHD" }, { value: "4K", label: "4K" }
+      ]) +
+      makeSelect("Հոսքի ձևաչափ", "f-format", old && old.format || "hls", [
+        { value: "hls", label: "HLS (.m3u8)" }, { value: "mp4", label: "MP4" }
+      ]) +
+      makeTextArea("Հեռարձակման հղում (Stream URL)", "f-stream", old && old._streamUrl, "https://example.com/live.m3u8", "Հղումը կայքում պահվում է Base64 կոդավորմամբ։") +
+      makeAssetField("Տեղային լոգո", "f-logo", old && old.logo, "channels", "logo") +
+      makeField("Արտաքին լոգոյի հղում (ըստ ցանկության)", "f-remote", old && old.remotePoster, "https://...") +
+      '</div><div class="modal-note">Ալիքը կօգտագործի կայքում արդեն առկա ընդհանուր նվագարկչի էջը։</div>';
+    openModal(old ? "Խմբագրել հեռուստաալիքը" : "Ավելացնել հեռուստաալիք", body, saveChannel, "channel", index);
+    if (old) $("f-slug").disabled = true;
+  }
+
+  function openSeriesEditor(index) {
+    const old = index == null ? null : state.series[index];
+    const body = '<div class="form-grid">' +
+      makeField("Սերիալի անվանում", "f-title", old && old.title, "Օրինակ՝ Նոր սերիալ") +
+      makeField("URL անուն (slug)", "f-slug", old && old.slug, "օրինակ՝ nor-serial", "Օգտագործվում է էջի հասցեում։ Խմբագրելիս չի փոխվում։") +
+      makeField("Օրիգինալ անվանում", "f-original", old && old.originalTitle, "Original title") +
+      makeField("Թողարկման տարի", "f-year", old && old.year || new Date().getFullYear(), "2026") +
+      makeField("Սերիաների քանակ", "f-episodes", old && old.episodes, "Օրինակ՝ 12 սերիա") +
+      makeTextArea("Նկարագրություն", "f-description", old && old.description, "Կարճ նկարագրություն հայերենով") +
+      makeAssetField("Տեղային շապիկ (Poster)", "f-poster", old && old.poster, "series", "poster") +
+      makeAssetField("Լայն շապիկ (Banner)", "f-wide", old && old.wideBanner, "series", "wide") +
+      makeField("Արտաքին շապիկի հղում", "f-remote-poster", old && old.remotePoster, "https://...") +
+      makeField("Արտաքին լայն նկարի հղում", "f-remote-wide", old && old.remoteWide, "https://...") +
+      makeTextArea("Telegram հղում", "f-telegram", old && old._telegramUrl, "https://t.me/...", "Հղումը կոդավորվում է Base64 ձևաչափով։") +
+      '</div><div class="modal-note">Նոր սերիալի համար կստեղծվի առանձին landing էջ՝ կայքի արդեն առկա էջի ձևաչափով։</div>';
+    openModal(old ? "Խմբագրել սերիալը" : "Ավելացնել սերիալ", body, saveSeries, "series", index);
+    if (old) $("f-slug").disabled = true;
+  }
+
+  function sanitizeSlug(value) {
+    return String(value || "").trim().toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  }
+
+  function validSlug(value) {
+    return /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value);
+  }
+
+  function replaceMeta(source, key, value) {
+    const re = new RegExp("(<meta[^>]*(?:name|property)=['\"]" + key + "['\"][^>]*content=['\"])[^'\"]*(['\"][^>]*>)", "i");
+    const safe = String(value || "").replace(/&/g, "&amp;").replace(/"/g, "&quot;");
+    if (!re.test(source)) return source;
+    return source.replace(re, "$1" + safe.replace(/\$/g, "$$$$") + "$2");
+  }
+
+  async function saveChannel() {
+    const index = state.editor.index;
+    const old = index == null ? {} : state.channels[index];
+    const title = $("f-title").value.trim();
+    const slug = index == null ? sanitizeSlug($("f-slug").value) : old.slug;
+    const stream = $("f-stream").value.trim();
+
+    if (!title) throw new Error("Մուտքագրեք ալիքի անվանումը։");
+    if (!validSlug(slug)) throw new Error("Slug-ը պետք է լինի անգլերեն փոքրատառեր և գծիկներ։");
+    if (!stream || !/^https?:\/\//i.test(stream)) throw new Error("Մուտքագրեք ճիշտ Stream URL հղում։");
+    if (index == null && state.channels.some((item) => item.slug === slug)) throw new Error("Այս slug-ով ալիք արդեն կա։");
+
+    const item = Object.assign({}, old, {
+      id: index == null ? Math.max(200, ...state.channels.map((x) => Number(x.id) || 0)) + 1 : old.id,
+      slug: slug,
+      title: title,
+      category: $("f-category").value,
+      categoryName: $("f-category-name").value.trim() || $("f-category").selectedOptions[0].textContent,
+      quality: $("f-quality").value,
+      format: $("f-format").value,
+      logo: $("f-logo").value.trim(),
+      remotePoster: $("f-remote").value.trim(),
+      playerUrl: old.playerUrl || ("pages/channels/player.html?ch=" + slug),
+      _streamUrl: stream
+    });
+
+    if (index == null) state.channels.push(item);
+    else state.channels[index] = item;
+
+    await saveText("data/channels.js", encodeChannels(), "Update TV channels via HDFilms admin");
+    renderAll();
+    closeModal();
+    showToast(index == null ? "Ալիքը ավելացվեց և պահպանվեց GitHub-ում։" : "Ալիքի փոփոխությունները պահպանվեցին։");
+  }
+
+  function updateLandingHtml(source, item) {
+    let html = source;
+    html = html.replace(/data-series-slug=['"][^'"]*['"]/i, 'data-series-slug="' + item.slug + '"');
+    html = html.replace(/<title>[\s\S]*?<\/title>/i, "<title>" + escapeHtml(item.title) + " — Դիտել անվճար Telegram-ում | Hayerov TV</title>");
+    html = replaceMeta(html, "description", item.description || (item.title + " հայկական սերիալը դիտեք Telegram-ում՝ Hayerov TV հարթակով։"));
+    html = replaceMeta(html, "og:title", item.title + " — Դիտել անվճար Telegram-ում | Hayerov TV");
+    html = replaceMeta(html, "og:description", item.description || (item.title + " հայկական սերիալը դիտեք Telegram-ում՝ Hayerov TV հարթակով։"));
+    return html;
+  }
+
+  async function saveSeries() {
+    const index = state.editor.index;
+    const old = index == null ? {} : state.series[index];
+    const title = $("f-title").value.trim();
+    const slug = index == null ? sanitizeSlug($("f-slug").value) : old.slug;
+    if (!title) throw new Error("Մուտքագրեք սերիալի անվանումը։");
+    if (!validSlug(slug)) throw new Error("Slug-ը պետք է լինի անգլերեն փոքրատառեր և գծիկներ։");
+    if (index == null && state.series.some((item) => item.slug === slug)) throw new Error("Այս slug-ով սերիալ արդեն կա։");
+
+    const item = Object.assign({}, old, {
+      id: index == null ? Math.max(100, ...state.series.map((x) => Number(x.id) || 0)) + 1 : old.id,
+      slug: slug,
+      title: title,
+      originalTitle: $("f-original").value.trim(),
+      year: $("f-year").value.trim(),
+      episodes: $("f-episodes").value.trim(),
+      description: $("f-description").value.trim(),
+      poster: $("f-poster").value.trim(),
+      wideBanner: $("f-wide").value.trim(),
+      remotePoster: $("f-remote-poster").value.trim(),
+      remoteWide: $("f-remote-wide").value.trim(),
+      landingUrl: old.landingUrl || ("pages/landing/" + slug + ".html"),
+      _telegramUrl: $("f-telegram").value.trim()
+    });
+
+    if (item._telegramUrl && !/^https?:\/\//i.test(item._telegramUrl)) {
+      throw new Error("Telegram հղումը պետք է սկսվի https:// կամ http://-ով։");
+    }
+
+    if (index == null) {
+      const template = state.files["pages/landing/luse.html"];
+      if (!template || !template.text) throw new Error("Landing էջի շաբլոնը չի բեռնվել։ Թարմացրեք պանելը և կրկին փորձեք։");
+      const pagePath = "pages/landing/" + slug + ".html";
+      const exists = await readFile(pagePath, true);
+      if (exists) throw new Error("Այս slug-ով landing էջ արդեն գոյություն ունի։");
+      await saveText(pagePath, updateLandingHtml(template.text, item), "Add landing page for " + slug);
+      state.series.push(item);
+    } else {
+      state.series[index] = item;
+    }
+
+    await saveText("data/series.js", encodeSeries(), "Update series via HDFilms admin");
+
+    if (index != null) {
+      const pagePath = String(item.landingUrl || "").split("?")[0];
+      if (pagePath.startsWith("pages/landing/")) {
+        const pageFile = await readFile(pagePath, true);
+        if (pageFile) await saveText(pagePath, updateLandingHtml(pageFile.text, item), "Update landing page for " + slug);
+      }
+    }
+
+    renderAll();
+    closeModal();
+    showToast(index == null ? "Սերիալն ու landing էջը պահպանվեցին GitHub-ում։" : "Սերիալի փոփոխությունները պահպանվեցին։");
+  }
+
+  async function deleteChannel(index) {
+    const item = state.channels[index];
+    if (!item || !confirm("Ջնջե՞լ «" + item.title + "» հեռուստաալիքը։")) return;
+    state.channels.splice(index, 1);
+    await saveText("data/channels.js", encodeChannels(), "Delete TV channel via HDFilms admin");
+
+    const pagePath = String(item.playerUrl || "").split("?")[0];
+    if (pagePath.startsWith("pages/channels/") && pagePath !== "pages/channels/player.html") {
+      try { await removeRepoFile(pagePath); } catch (_) {}
+    }
+    renderAll();
+    showToast("Հեռուստաալիքը հեռացվեց։");
+  }
+
+  async function deleteSeries(index) {
+    const item = state.series[index];
+    if (!item || !confirm("Ջնջե՞լ «" + item.title + "» սերիալը։")) return;
+    state.series.splice(index, 1);
+    await saveText("data/series.js", encodeSeries(), "Delete series via HDFilms admin");
+
+    const pagePath = String(item.landingUrl || "").split("?")[0];
+    if (pagePath.startsWith("pages/landing/") && pagePath !== "pages/landing/watch.html") {
+      try { await removeRepoFile(pagePath); } catch (_) {}
+    }
+    renderAll();
+    showToast("Սերիալը հեռացվեց։");
+  }
+
+  function replaceStringProperty(source, key, value) {
+    const re = new RegExp("(\\b" + key + "\\s*:\\s*)(['\"])([\\s\\S]*?)\\2");
+    if (!re.test(source)) throw new Error("Կարգավորումը չի գտնվել՝ " + key);
+    return source.replace(re, (_, prefix) => prefix + JSON.stringify(String(value)));
+  }
+
+  function replaceNumberProperty(source, key, value) {
+    const re = new RegExp("(\\b" + key + "\\s*:\\s*)-?\\d+(?:\\.\\d+)?");
+    if (!re.test(source)) throw new Error("Թվային կարգավորումը չի գտնվել՝ " + key);
+    const number = Number(value);
+    if (!Number.isFinite(number)) throw new Error("Մուտքագրեք ճիշտ թիվ՝ " + key);
+    return source.replace(re, (_, prefix) => prefix + String(number));
+  }
+
+  function replaceLinkB64(source, key, value) {
+    const encoded = textToB64(String(value || ""));
+    const blockRe = /(linksB64\s*:\s*\{)([\s\S]*?)(\})/;
+    return source.replace(blockRe, (whole, before, block, after) => {
+      const keyRe = new RegExp("(\\b" + key + "\\s*:\\s*)(['\"])([\\s\\S]*?)\\2");
+      if (!keyRe.test(block)) throw new Error("Հղման կարգավորումը չի գտնվել՝ " + key);
+      return before + block.replace(keyRe, (_, prefix) => prefix + JSON.stringify(encoded)) + after;
+    });
+  }
+
+  async function saveSettings() {
+    let source = state.files["config/settings.js"].text;
+    const delay = Number($("redirectDelay").value);
+    const dayStart = Number($("dayStart").value);
+    const nightStart = Number($("nightStart").value);
+    if (!Number.isInteger(delay) || delay < 0) throw new Error("Վերահղման ուշացումը պետք է լինի 0 կամ դրական ամբողջ թիվ։");
+    if (![dayStart, nightStart].every((n) => Number.isInteger(n) && n >= 0 && n <= 23)) {
+      throw new Error("Ժամերը պետք է լինեն 0-ից 23 միջակայքում։");
+    }
+    source = replaceStringProperty(source, "siteName", $("siteName").value.trim());
+    source = replaceStringProperty(source, "defaultLang", $("defaultLang").value);
+    source = replaceNumberProperty(source, "redirectDelayMs", delay);
+    source = replaceNumberProperty(source, "dayStartHour", dayStart);
+    source = replaceNumberProperty(source, "nightStartHour", nightStart);
+    source = replaceLinkB64(source, "telegramChannel", $("linkTelegram").value.trim());
+    source = replaceLinkB64(source, "supportBot", $("linkSupport").value.trim());
+    source = replaceLinkB64(source, "adsBot", $("linkAds").value.trim());
+    source = replaceLinkB64(source, "email", $("linkEmail").value.trim());
+    await saveText("config/settings.js", source, "Update site settings via HDFilms admin");
+    state.settings = parseSettings(source);
+    showToast("Հիմնական կարգավորումները պահպանվեցին։");
+  }
+
+  async function saveDonation() {
+    const methods = collectWallets();
+    if (methods.some((item) => !item.name || !item.address)) {
+      throw new Error("Լրացրեք դրամապանակի բոլոր անվանումներն ու հասցեները։");
+    }
+    const donation = {
+      enabled: $("donationEnabled").checked,
+      buttonLabel: $("donationButton").value.trim(),
+      modalTitle: $("donationTitle").value.trim(),
+      description: $("donationDescription").value.trim(),
+      footerNote: $("donationFooter").value.trim(),
+      methods: methods
+    };
+    if (!donation.buttonLabel || !donation.modalTitle) {
+      throw new Error("Լրացրեք նվիրատվության կոճակի և պատուհանի վերնագրերը։");
+    }
+    await saveText("data/donation/donation-config.js", encodeJsObject("HAYEROV_DONATION", donation), "Update donation settings via HDFilms admin");
+    state.donation = donation;
+    renderDashboard();
+    showToast("Նվիրատվության կարգավորումները պահպանվեցին։");
+  }
+
+  async function saveSchedule() {
+    let parsed;
+    try { parsed = JSON.parse($("scheduleJson").value); }
+    catch (_) { throw new Error("Ժամանակացույցի JSON-ը սխալ է։ Ստուգեք փակագծերն ու ստորակետերը։"); }
+    if (!Array.isArray(parsed)) throw new Error("Ժամանակացույցը պետք է լինի JSON զանգված։");
+    const content = "/**\n * Օրացույցի և հեռարձակման ժամանակացույցի տվյալներ։\n * Փոփոխությունները կառավարվում են HDFilms ադմին պանելից։\n */\nwindow.HAYEROV_SCHEDULE = " +
+      JSON.stringify(parsed, null, 2) + ";\n";
+    await saveText("data/schedule.js", content, "Update schedule via HDFilms admin");
+    state.schedule = parsed;
+    renderDashboard();
+    showToast("Ժամանակացույցը պահպանվեց։");
+  }
+
+  function setMeta(source, key, value) {
+    const re = new RegExp("(<meta[^>]*(?:name|property)=['\"]" + key + "['\"][^>]*content=['\"])[^'\"]*(['\"][^>]*>)", "i");
+    if (!re.test(source)) return source;
+    const safe = String(value || "").replace(/&/g, "&amp;").replace(/"/g, "&quot;");
+    return source.replace(re, "$1" + safe.replace(/\$/g, "$$$$") + "$2");
+  }
+
+  async function saveSeo() {
+    let html = state.files["index.html"].text;
+    html = html.replace(/<title>[\s\S]*?<\/title>/i, "<title>" + escapeHtml($("seoTitle").value.trim()) + "</title>");
+    html = setMeta(html, "description", $("seoDescription").value.trim());
+    html = setMeta(html, "keywords", $("seoKeywords").value.trim());
+    html = setMeta(html, "og:title", $("seoOgTitle").value.trim());
+    html = setMeta(html, "og:description", $("seoOgDescription").value.trim());
+    await saveText("index.html", html, "Update homepage SEO via HDFilms admin");
+    showToast("Գլխավոր էջի SEO դաշտերը պահպանվեցին։");
+  }
+
+  function fillSeo() {
+    const html = state.files["index.html"].text;
+    const titleMatch = html.match(/<title>([\s\S]*?)<\/title>/i);
+    function metaValue(key) {
+      const re = new RegExp("<meta[^>]*(?:name|property)=['\"]" + key + "['\"][^>]*content=['\"]([^'\"]*)['\"]", "i");
+      const match = html.match(re);
+      return match ? match[1].replace(/&amp;/g, "&").replace(/&quot;/g, '"') : "";
+    }
+    $("seoTitle").value = titleMatch ? titleMatch[1] : "";
+    $("seoDescription").value = metaValue("description");
+    $("seoKeywords").value = metaValue("keywords");
+    $("seoOgTitle").value = metaValue("og:title");
+    $("seoOgDescription").value = metaValue("og:description");
+  }
+
+  function openUpload(target, folder, role) {
+    state.uploadTarget = { target: target, folder: folder, role: role };
+    $("assetFileInput").value = "";
+    $("assetFileInput").click();
+  }
+
+  function readFileAsBase64(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result).split(",")[1] || "");
+      reader.onerror = () => reject(new Error("Նկարը կարդալ չհաջողվեց։"));
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function uploadAsset(file) {
+    const target = state.uploadTarget;
+    if (!target) return;
+    if (!file || !/^image\/(png|jpeg|webp)$/i.test(file.type)) {
+      throw new Error("Ընտրեք PNG, JPG կամ WEBP նկար։");
+    }
+    if (file.size > 8 * 1024 * 1024) throw new Error("Նկարի չափը չպետք է գերազանցի 8 ՄԲ-ը։");
+
+    const slugInput = $("f-slug");
+    const slug = sanitizeSlug((slugInput && slugInput.value) || "hdfilms-image") || "hdfilms-image";
+    const extension = file.type === "image/jpeg" ? "jpg" : file.type.split("/")[1];
+    const path = "assets/images/" + target.folder + "/" + slug + "-" + target.role + "." + extension;
+    const old = await readFile(path, true);
+    const content = await readFileAsBase64(file);
+    await writeContents(path, content, "Upload " + target.role + " image for " + slug, old && old.sha);
+    const field = $(target.target);
+    if (field) field.value = path;
+    showToast("Նկարը վերբեռնվեց՝ " + path);
+    state.uploadTarget = null;
+  }
+
+  async function runSave(button, action) {
+    setBusy(button, true, "Պահպանվում է…");
+    try { await action(); }
+    catch (error) { showToast(error.message || "Պահպանել չհաջողվեց։", "error"); }
+    finally { setBusy(button, false); }
+  }
+
+  async function connect() {
+    const token = $("tokenInput").value.trim();
+    if (!token) {
+      $("loginError").textContent = "Մուտքագրեք GitHub token-ը։";
+      return;
+    }
+    state.token = token;
+    $("loginError").textContent = "";
+    setBusy($("connectBtn"), true, "Միանում է…");
+    try {
+      const repo = await ghRequest("GET", "");
+      if (repo.full_name && repo.full_name.toLowerCase() !== REPO) {
+        throw new Error("Միացված ռեպոզիտորին սխալ է։");
+      }
+      await loadAllData();
+      sessionStorage.setItem("hdfilms_admin_token", token);
+      $("loginView").hidden = true;
+      $("appView").hidden = false;
+      showToast("Միացումը հաջողվեց։ Տվյալները բեռնված են main ճյուղից։");
+    } catch (error) {
+      state.token = "";
+      $("loginError").textContent = error.message || "GitHub-ին միանալ չհաջողվեց։";
+    } finally {
+      setBusy($("connectBtn"), false);
+    }
+  }
+
+  async function refresh() {
+    const button = $("refreshBtn");
+    setBusy(button, true, "Բեռնվում է…");
+    try {
+      await loadAllData();
+      showToast("Տվյալները թարմացվեցին GitHub-ից։");
+    } catch (error) {
+      showToast(error.message, "error");
+    } finally {
+      setBusy(button, false);
+    }
+  }
+
+  function disconnect() {
+    sessionStorage.removeItem("hdfilms_admin_token");
+    state.token = "";
+    state.files = {};
+    $("appView").hidden = true;
+    $("loginView").hidden = false;
+    $("tokenInput").value = "";
+  }
+
+  function bindEvents() {
+    $("connectBtn").addEventListener("click", connect);
+    $("tokenInput").addEventListener("keydown", (event) => { if (event.key === "Enter") connect(); });
+    $("disconnectBtn").addEventListener("click", disconnect);
+    $("refreshBtn").addEventListener("click", refresh);
+
+    document.querySelectorAll("[data-tab]").forEach((button) =>
+      button.addEventListener("click", () => switchTab(button.dataset.tab))
+    );
+    document.querySelectorAll("[data-go]").forEach((button) =>
+      button.addEventListener("click", () => switchTab(button.dataset.go))
+    );
+
+    $("channelSearch").addEventListener("input", renderChannels);
+    $("seriesSearch").addEventListener("input", renderSeries);
+    $("addChannelBtn").addEventListener("click", () => openChannelEditor(null));
+    $("addSeriesBtn").addEventListener("click", () => openSeriesEditor(null));
+
+    $("channelsTable").addEventListener("click", (event) => {
+      const edit = event.target.closest("[data-edit-channel]");
+      const del = event.target.closest("[data-delete-channel]");
+      if (edit) openChannelEditor(Number(edit.dataset.editChannel));
+      if (del) runSave(null, () => deleteChannel(Number(del.dataset.deleteChannel)));
+    });
+    $("seriesTable").addEventListener("click", (event) => {
+      const edit = event.target.closest("[data-edit-series]");
+      const del = event.target.closest("[data-delete-series]");
+      if (edit) openSeriesEditor(Number(edit.dataset.editSeries));
+      if (del) runSave(null, () => deleteSeries(Number(del.dataset.deleteSeries)));
+    });
+
+    $("modalClose").addEventListener("click", closeModal);
+    $("modalCancel").addEventListener("click", closeModal);
+    $("modalOverlay").addEventListener("click", (event) => {
+      if (event.target === $("modalOverlay")) closeModal();
+    });
+    $("modalSave").addEventListener("click", () => {
+      if (state.editor && state.editor.save) runSave($("modalSave"), state.editor.save);
+    });
+    $("modalBody").addEventListener("click", (event) => {
+      const upload = event.target.closest("[data-upload-target]");
+      if (upload) openUpload(upload.dataset.uploadTarget, upload.dataset.uploadFolder, upload.dataset.uploadRole);
+    });
+    $("assetFileInput").addEventListener("change", (event) => {
+      const file = event.target.files && event.target.files[0];
+      if (file) runSave(null, () => uploadAsset(file));
+    });
+
+    $("saveScheduleBtn").addEventListener("click", () => runSave($("saveScheduleBtn"), saveSchedule));
+    $("saveDonationBtn").addEventListener("click", () => runSave($("saveDonationBtn"), saveDonation));
+    $("saveSettingsBtn").addEventListener("click", () => runSave($("saveSettingsBtn"), saveSettings));
+    $("saveSeoBtn").addEventListener("click", () => runSave($("saveSeoBtn"), saveSeo));
+
+    $("addWalletBtn").addEventListener("click", () => {
+      if (!state.donation.methods) state.donation.methods = [];
+      state.donation.methods.push({ icon: "usdt", badge: "USDT", color: "#26a17b", name: "", address: "" });
+      renderWallets();
+    });
+    $("walletList").addEventListener("click", (event) => {
+      const del = event.target.closest("[data-wallet-delete]");
+      if (!del) return;
+      const row = del.closest(".wallet-row");
+      if (row) row.remove();
+      if (!$("walletList").querySelector(".wallet-row")) {
+        $("walletList").innerHTML = '<div class="empty-row">Դրամապանակներ դեռ ավելացված չեն։</div>';
+      }
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && !$("modalOverlay").hidden) closeModal();
+    });
+  }
+
+  async function boot() {
+    bindEvents();
+    const savedToken = sessionStorage.getItem("hdfilms_admin_token");
+    if (!savedToken) return;
+    state.token = savedToken;
+    try {
+      await ghRequest("GET", "");
+      await loadAllData();
+      $("loginView").hidden = true;
+      $("appView").hidden = false;
+    } catch (_) {
+      sessionStorage.removeItem("hdfilms_admin_token");
+      state.token = "";
+    }
+  }
+
+  boot();
+})();
