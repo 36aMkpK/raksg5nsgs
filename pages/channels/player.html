@@ -212,7 +212,7 @@
         shareMount.innerHTML = core.buildShareMarkup(ch.title, window.location.href);
         core.bindShareCopyButtons(shareMount);
       }
-      player.loadFromBase64(ch.streamB64);
+      if (ch.streamParts) player.loadFromParts(ch.streamParts, ch.slug);\n      else player.loadFromBase64(ch.streamB64, ch.slug);
     })();
   </script>
 </body>
