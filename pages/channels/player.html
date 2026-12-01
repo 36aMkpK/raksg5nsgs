@@ -179,10 +179,10 @@
     </div>
   </div>
   <script src="../../config/settings.js?v=20261210"></script>
-  <script src="../../data/channels.js?v=20261210"></script>
+  <script src="../../data/channels.js?v=20261201-stream-parts"></script>
   <script src="../../data/donation/donation-config.js?v=20261210"></script>
   <script src="../../assets/js/core.js?v=20261210"></script>
-  <script src="../../assets/js/player.js?v=20261201-p2p1"></script>
+  <script src="../../assets/js/player.js?v=20261201-p2p2-parts"></script>
   <script>
     (function () {
       const core = window.HayerovCore;
@@ -212,7 +212,8 @@
         shareMount.innerHTML = core.buildShareMarkup(ch.title, window.location.href);
         core.bindShareCopyButtons(shareMount);
       }
-      if (ch.streamParts) player.loadFromParts(ch.streamParts, ch.slug);\n      else player.loadFromBase64(ch.streamB64, ch.slug);
+      if (ch.streamParts) player.loadFromParts(ch.streamParts, ch.slug);
+      else player.loadFromBase64(ch.streamB64, ch.slug);
     })();
   </script>
 </body>
