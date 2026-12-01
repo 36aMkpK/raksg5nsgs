@@ -217,7 +217,7 @@
 
     decodeStreamValue(value) {
       try {
-        const binary = atob(String(value || "").replace(/\\s/g, ""));
+        const binary = atob(String(value || "").replace(/\s/g, ""));
         const bytes = Uint8Array.from(binary, ch => ch.charCodeAt(0));
         return new TextDecoder("utf-8").decode(bytes);
       } catch (_) { return ""; }
@@ -241,9 +241,9 @@
 
     loadFromBase64(streamB64, channelSlug) {
       let decoded = this.decodeStreamValue(streamB64);
-      if (decoded && !/^https?:\\/\\//i.test(decoded)) {
+      if (decoded && !/^https?:\/\//i.test(decoded)) {
         const secondPass = this.decodeStreamValue(decoded);
-        if (/^https?:\\/\\//i.test(secondPass)) decoded = secondPass;
+        if (/^https?:\/\//i.test(secondPass)) decoded = secondPass;
       }
       if (!decoded) {
         this.handleError("Ալիքը ժամանակավորապես ակտիվ չէ");
@@ -253,7 +253,7 @@
     }
 
     startDecodedStream(decoded, channelSlug) {
-      if (!/^https?:\\/\\//i.test(decoded)) {
+      if (!/^https?:\/\//i.test(decoded)) {
         this.handleError("Հեռարձակման հղումը սխալ է");
         return;
       }
