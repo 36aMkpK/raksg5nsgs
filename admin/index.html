@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="hy">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#080b12">
+  <title>HDFilms — Կառավարման վահանակ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Armenian:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/admin.css?v=1">
+  <script src="assets/js/admin.js?v=1" defer></script>
+</head>
+<body>
+  <section id="loginView" class="login-view">
+    <div class="login-card">
+      <div class="login-brand"><span class="brand-mark">H</span><div><strong>HDFilms</strong><small>ADMIN CONTROL</small></div></div>
+      <div class="eyebrow">ԿԱՅՔԻ ԿԱՌԱՎԱՐՈՒՄ</div>
+      <h1>Մուտք ադմին պանել</h1>
+      <p class="muted">Միացրեք ձեր GitHub հաշիվը՝ կառավարելու կայքի արդեն առկա տվյալները։</p>
+      <label class="field-label" for="tokenInput">GitHub Fine-grained Personal Access Token</label>
+      <input id="tokenInput" class="text-input token-input" type="password" autocomplete="off" placeholder="github_pat_…" spellcheck="false">
+      <div class="hint">Token-ի իրավունքը՝ միայն <b>vip01live/hdfilms</b> ռեպոզիտորի <b>Contents: Read and write</b>։ Այն պահվում է միայն ընթացիկ դիտարկչային սեսիայի ընթացքում։</div>
+      <button id="connectBtn" class="btn btn-primary btn-wide" type="button">Միանալ GitHub-ին <span>→</span></button>
+      <div id="loginError" class="error-message" role="alert"></div>
+      <div class="login-foot"><span class="status-dot"></span> Միացում՝ GitHub API-ի միջոցով · HTTPS</div>
+    </div>
+    <div class="login-side-note">HDFilms <span>·</span> Content Management</div>
+  </section>
+
+  <div id="appView" class="app-shell" hidden>
+    <aside class="sidebar">
+      <div class="side-brand">
+        <span class="brand-mark">H</span>
+        <div><strong>HDFilms</strong><small>ADMIN PANEL</small></div>
+      </div>
+      <div class="side-caption">ԿԱՌԱՎԱՐՈՒՄ</div>
+      <nav class="side-nav" aria-label="Կառավարման բաժիններ">
+        <button class="nav-item active" data-tab="dashboard"><span class="nav-icon">▦</span> Գլխավոր վահանակ</button>
+        <button class="nav-item" data-tab="channels"><span class="nav-icon">▣</span> Հեռուստաալիքներ <span id="channelNavCount" class="nav-count">0</span></button>
+        <button class="nav-item" data-tab="series"><span class="nav-icon">▤</span> Սերիալներ <span id="seriesNavCount" class="nav-count">0</span></button>
+        <button class="nav-item" data-tab="schedule"><span class="nav-icon">◷</span> Ժամանակացույց</button>
+      </nav>
+      <div class="side-caption side-caption-spaced">ԿԱՅՔԻ ԿԱՐԳԱՎՈՐՈՒՄՆԵՐ</div>
+      <nav class="side-nav">
+        <button class="nav-item" data-tab="donations"><span class="nav-icon">♡</span> Նվիրատվություններ</button>
+        <button class="nav-item" data-tab="settings"><span class="nav-icon">⚙</span> Հիմնական կարգավորումներ</button>
+        <button class="nav-item" data-tab="seo"><span class="nav-icon">◎</span> SEO կարգավորումներ</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="repo-card"><span class="status-dot"></span><div><b>GitHub կապակցված է</b><small>vip01live / hdfilms</small></div></div>
+        <button id="disconnectBtn" class="disconnect-btn" type="button">Դուրս գալ <span>↗</span></button>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div><div class="top-overline">HDFILMS / ADMIN</div><h1 id="pageTitle">Գլխավոր վահանակ</h1></div>
+        <div class="top-actions">
+          <span class="branch-pill"><span class="status-dot"></span> main</span>
+          <button id="refreshBtn" class="btn btn-quiet" type="button">↻ <span>Թարմացնել</span></button>
+        </div>
+      </header>
+
+      <div id="globalNotice" class="global-notice" hidden></div>
+
+      <section class="panel active" data-panel="dashboard">
+        <div class="welcome-row"><div><div class="eyebrow">ԲԱՐԻ ԳԱԼՈՒՍՏ</div><h2>Բովանդակության կենտրոն</h2><p class="muted">Կառավարեք կայքի սերիալները, հեռուստաալիքները և հիմնական տվյալները մեկ տեղից։</p></div><div class="last-sync"><span class="status-dot"></span><span id="syncLabel">Տվյալները բեռնված են</span></div></div>
+        <div class="stats-grid">
+          <article class="stat-card"><div class="stat-top"><span>Հեռուստաալիքներ</span><span class="stat-icon">▣</span></div><strong id="statChannels">—</strong><small>Կայքի ալիքների ցանկում</small></article>
+          <article class="stat-card"><div class="stat-top"><span>Սերիալներ</span><span class="stat-icon">▤</span></div><strong id="statSeries">—</strong><small>Հրապարակված սերիալներ</small></article>
+          <article class="stat-card"><div class="stat-top"><span>Ժամանակացույց</span><span class="stat-icon">◷</span></div><strong id="statSchedule">—</strong><small>Գրանցված գրառումներ</small></article>
+          <article class="stat-card"><div class="stat-top"><span>Նվիրատվության եղանակներ</span><span class="stat-icon">♡</span></div><strong id="statDonations">—</strong><small>Կառավարվող դրամապանակներ</small></article>
+        </div>
+        <div class="dashboard-grid">
+          <article class="content-card"><div class="card-heading"><div><h3>Արագ գործողություններ</h3><p>Անցեք անհրաժեշտ բաժին</p></div></div><div class="quick-actions"><button data-go="channels" class="quick-action"><span class="quick-icon">＋</span><span><b>Ավելացնել հեռուստաալիք</b><small>Նոր ալիք և հոսքի հղում</small></span><i>→</i></button><button data-go="series" class="quick-action"><span class="quick-icon">＋</span><span><b>Ավելացնել սերիալ</b><small>Վերնագիր, շապիկ և Telegram</small></span><i>→</i></button><button data-go="settings" class="quick-action"><span class="quick-icon">⚙</span><span><b>Կայքի կարգավորումներ</b><small>Անվանում և կապի հղումներ</small></span><i>→</i></button></div></article>
+          <article class="content-card"><div class="card-heading"><div><h3>Պահպանման եղանակ</h3><p>Ինչպես են կատարվում փոփոխությունները</p></div><span class="tag tag-green">LIVE REPO</span></div><div class="info-list"><div><span class="info-bullet"></span><p><b>Ուղիղ GitHub պահպանում</b><small>Փոփոխությունները գրվում են հենց main ճյուղի ֆայլերում։</small></p></div><div><span class="info-bullet"></span><p><b>Գործող կառուցվածքը պահպանվում է</b><small>Ալիքների և սերիալների ներկայիս JS/Base64 ձևաչափը չի փոխվում։</small></p></div><div><span class="info-bullet"></span><p><b>Առանձին սերվեր պետք չէ</b><small>Ադմին պանելը աշխատում է ձեր կայքի նույն հոսթինգից։</small></p></div></div></article>
+        </div>
+        <div class="content-card recent-card"><div class="card-heading"><div><h3>Վերջին տվյալները</h3><p>Կայքի ընթացիկ բովանդակության ամփոփում</p></div></div><div id="recentSummary" class="recent-summary"></div></div>
+      </section>
+
+      <section class="panel" data-panel="channels">
+        <div class="section-toolbar"><div><div class="eyebrow">ԲՈՎԱՆԴԱԿՈՒԹՅՈՒՆ</div><h2>Հեռուստաալիքներ</h2><p class="muted">Ավելացրեք, խմբագրեք կամ հեռացրեք հեռուստաալիքներ և դրանց հեռարձակման հղումները։</p></div><button id="addChannelBtn" class="btn btn-primary" type="button">＋ Ավելացնել ալիք</button></div>
+        <div class="content-card table-card"><div class="table-toolbar"><input id="channelSearch" class="search-input" type="search" placeholder="Որոնել ալիքի անունով…"><span id="channelCountLabel" class="muted small-text"></span></div><div class="table-wrap"><table><thead><tr><th>ԱԼԻՔ</th><th>ԿԱՏԵԳՈՐԻԱ</th><th>ՈՐԱԿ</th><th>ՀՈՍՔ</th><th></th></tr></thead><tbody id="channelsTable"></tbody></table></div></div>
+      </section>
+
+      <section class="panel" data-panel="series">
+        <div class="section-toolbar"><div><div class="eyebrow">ԲՈՎԱՆԴԱԿՈՒԹՅՈՒՆ</div><h2>Սերիալներ</h2><p class="muted">Կառավարեք սերիալների անվանումները, նկարները և Telegram վերահղումները։</p></div><button id="addSeriesBtn" class="btn btn-primary" type="button">＋ Ավելացնել սերիալ</button></div>
+        <div class="content-card table-card"><div class="table-toolbar"><input id="seriesSearch" class="search-input" type="search" placeholder="Որոնել սերիալի անունով…"><span id="seriesCountLabel" class="muted small-text"></span></div><div class="table-wrap"><table><thead><tr><th>ՍԵՐԻԱԼ</th><th>ՏԱՐԻ</th><th>ՍԵՐԻԱՆԵՐ</th><th>TELEGRAM</th><th></th></tr></thead><tbody id="seriesTable"></tbody></table></div></div>
+      </section>
+
+      <section class="panel" data-panel="schedule">
+        <div class="section-toolbar"><div><div class="eyebrow">ՏՎՅԱԼՆԵՐ</div><h2>Ժամանակացույց</h2><p class="muted">Խմբագրեք data/schedule.js ֆայլի գրառումները JSON ձևաչափով։</p></div><button id="saveScheduleBtn" class="btn btn-primary" type="button">Պահպանել փոփոխությունները</button></div>
+        <div class="content-card"><div class="field-block"><label for="scheduleJson">Ժամանակացույցի տվյալներ (JSON զանգված)</label><textarea id="scheduleJson" class="code-input" spellcheck="false" rows="14" placeholder="[]"></textarea><small>Օգտագործեք միայն հաստատված ժամերն ու իրական հաղորդումների տվյալները։ Դատարկ զանգվածը նույնպես վավեր է։</small></div></div>
+      </section>
+
+      <section class="panel" data-panel="donations">
+        <div class="section-toolbar"><div><div class="eyebrow">ԿԱՅՔԻ ԱՋԱԿՑՈՒԹՅՈՒՆ</div><h2>Նվիրատվություններ</h2><p class="muted">Կառավարեք նվիրատվության պատուհանի տեքստերը և դրամապանակների հասցեները։</p></div><button id="saveDonationBtn" class="btn btn-primary" type="button">Պահպանել</button></div>
+        <div class="content-card form-card">
+          <label class="switch-row"><span><b>Նվիրատվության կոճակ</b><small>Միացնել կամ անջատել կայքի լողացող աջակցության կոճակը</small></span><input id="donationEnabled" type="checkbox" class="switch-input"><i></i></label>
+          <div class="form-grid"><div class="field-block"><label for="donationButton">Կոճակի անվանում</label><input id="donationButton" class="text-input"></div><div class="field-block"><label for="donationTitle">Պատուհանի վերնագիր</label><input id="donationTitle" class="text-input"></div><div class="field-block full-field"><label for="donationDescription">Նկարագրություն</label><textarea id="donationDescription" class="text-input" rows="3"></textarea></div><div class="field-block full-field"><label for="donationFooter">Ստորին նշում</label><input id="donationFooter" class="text-input"></div></div>
+          <div class="divider-line"></div><div class="card-heading"><div><h3>Դրամապանակներ</h3><p>Ավելացրեք կամ խմբագրեք փոխանցման եղանակները</p></div><button id="addWalletBtn" class="btn btn-secondary btn-sm" type="button">＋ Ավելացնել</button></div><div id="walletList" class="wallet-list"></div>
+        </div>
+      </section>
+
+      <section class="panel" data-panel="settings">
+        <div class="section-toolbar"><div><div class="eyebrow">ԿԱՅՔԻ ԿԱՌԱՎԱՐՈՒՄ</div><h2>Հիմնական կարգավորումներ</h2><p class="muted">Կարգավորեք կայքի անվանումը, լեզուն, ռեժիմը և կապի հղումները։</p></div><button id="saveSettingsBtn" class="btn btn-primary" type="button">Պահպանել</button></div>
+        <div class="content-card form-card"><div class="form-grid"><div class="field-block"><label for="siteName">Կայքի անվանում</label><input id="siteName" class="text-input"></div><div class="field-block"><label for="defaultLang">Լռելյայն լեզու</label><select id="defaultLang" class="text-input"><option value="hy">Հայերեն (hy)</option><option value="ru">Ռուսերեն (ru)</option><option value="en">Անգլերեն (en)</option></select></div><div class="field-block"><label for="redirectDelay">Telegram վերահղման ուշացում (մվ)</label><input id="redirectDelay" class="text-input" type="number" min="0" step="100"></div><div class="field-block"><label for="dayStart">Ցերեկային ռեժիմի սկիզբ (ժամ)</label><input id="dayStart" class="text-input" type="number" min="0" max="23"></div><div class="field-block"><label for="nightStart">Գիշերային ռեժիմի սկիզբ (ժամ)</label><input id="nightStart" class="text-input" type="number" min="0" max="23"></div></div><div class="divider-line"></div><div class="card-heading"><div><h3>Կապի հղումներ</h3><p>Հղումները պահվում են կոդավորված տեսքով</p></div><span class="tag">BASE64</span></div><div class="form-grid"><div class="field-block"><label for="linkTelegram">Telegram ալիք</label><input id="linkTelegram" class="text-input" placeholder="https://t.me/..."></div><div class="field-block"><label for="linkSupport">Աջակցության բոտ</label><input id="linkSupport" class="text-input" placeholder="https://t.me/..."></div><div class="field-block"><label for="linkAds">Գովազդի բոտ</label><input id="linkAds" class="text-input" placeholder="https://t.me/..."></div><div class="field-block"><label for="linkEmail">Էլ. փոստ</label><input id="linkEmail" class="text-input" placeholder="name@example.com"></div></div></div>
+      </section>
+
+      <section class="panel" data-panel="seo">
+        <div class="section-toolbar"><div><div class="eyebrow">ՈՐՈՆՈՂԱԿԱՆ ՀԱՄԱԿԱՐԳԵՐ</div><h2>SEO կարգավորումներ</h2><p class="muted">Փոփոխությունները կկիրառվեն գլխավոր էջի metadata-ում։</p></div><button id="saveSeoBtn" class="btn btn-primary" type="button">Պահպանել</button></div>
+        <div class="content-card form-card"><div class="field-block"><label for="seoTitle">Էջի վերնագիր (Title)</label><input id="seoTitle" class="text-input"></div><div class="field-block"><label for="seoDescription">Նկարագրություն (Meta Description)</label><textarea id="seoDescription" class="text-input" rows="3"></textarea></div><div class="field-block"><label for="seoKeywords">Բանալի բառեր (Keywords)</label><textarea id="seoKeywords" class="text-input" rows="3"></textarea></div><div class="field-block"><label for="seoOgTitle">Սոցիալական ցանցերի վերնագիր</label><input id="seoOgTitle" class="text-input"></div><div class="field-block"><label for="seoOgDescription">Սոցիալական ցանցերի նկարագրություն</label><textarea id="seoOgDescription" class="text-input" rows="3"></textarea></div><div class="hint">Այս բաժինը խմբագրում է միայն գլխավոր էջի <code>index.html</code> SEO դաշտերը։ Մնացած էջերի metadata-ն չի փոխվում։</div></div>
+      </section>
+    </main>
+  </div>
+
+  <div id="modalOverlay" class="modal-overlay" hidden><div class="edit-modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-head"><div><div class="eyebrow">ԲՈՎԱՆԴԱԿՈՒԹՅԱՆ ԽՄԲԱԳՐՈՒՄ</div><h2 id="modalTitle">Խմբագրել</h2></div><button id="modalClose" class="modal-close" type="button" aria-label="Փակել">×</button></div><div id="modalBody" class="modal-body"></div><div class="modal-actions"><button id="modalCancel" class="btn btn-secondary" type="button">Չեղարկել</button><button id="modalSave" class="btn btn-primary" type="button">Պահպանել</button></div></div></div>
+  <input id="assetFileInput" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
