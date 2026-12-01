@@ -12,7 +12,7 @@ window.HAYEROV_CONFIG = Object.freeze({
     telegramChannel: "aHR0cHM6Ly90Lm1lL2hkYWxpcW5lcg==",
     supportBot: "aHR0cHM6Ly90Lm1lL21uZ3JodGJvdA==",
     adsBot: "aHR0cHM6Ly90Lm1lL2FkbW5ncmJvdA==",
-    email: "SGF5ZXJvdnR2QGluYm94LnJ1"
+    email: "aGF5ZXJvdnR2QGluYm94LnJ1"
   }
 });
 
