@@ -224,6 +224,15 @@
       "window." + exposedName + " = window.HayerovCodec ? window.HayerovCodec.decodeJSON(window." + variableName + "_B64) : [];\n";
   }
 
+  function decodeLegacyStream(value) {
+    let decoded = decodeLink(value);
+    if (decoded && !/^https?:\/\//i.test(decoded)) {
+      const secondPass = decodeLink(decoded);
+      if (/^https?:\/\//i.test(secondPass)) decoded = secondPass;
+    }
+    return decoded;
+  }
+
   function splitAndShuffleLink(url) {
     const encoded = textToB64(String(url || ""));
     if (!encoded) return null;
@@ -368,7 +377,7 @@
 
     state.channels = parseEncodedArray(map["data/channels.js"].text, "HAYEROV_CHANNELS").map((item) => {
       const copy = Object.assign({}, item);
-      copy._streamUrl = copy.streamParts ? joinShuffledLink(copy.streamParts) : decodeLink(copy.streamB64);
+      copy._streamUrl = copy.streamParts ? joinShuffledLink(copy.streamParts) : decodeLegacyStream(copy.streamB64);
       return copy;
     });
     state.series = parseEncodedArray(map["data/series.js"].text, "HAYEROV_SERIES").map((item) => {
