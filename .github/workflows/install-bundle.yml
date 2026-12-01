@@ -1,0 +1,54 @@
+name: Install website files
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "bootstrap/READY"
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  install:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: true
+
+      - name: Verify and expand site bundle
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f bootstrap/READY
+          cat bootstrap/part-*.b64 | base64 --decode > /tmp/hdfilms-site.zip
+          unzip -t /tmp/hdfilms-site.zip
+          unzip -oq /tmp/hdfilms-site.zip -d .
+          rm -rf bootstrap
+
+      - name: Commit expanded website files
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Install HDFilms website and admin panel"
+          git push origin main
+
+      - name: Start GitHub Pages deployment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPOSITORY: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail-with-body -sS -X POST \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            https://api.github.com/repos/$GH_REPOSITORY/actions/workflows/pages.yml/dispatches \
+            -d '{"ref":"main"}'
