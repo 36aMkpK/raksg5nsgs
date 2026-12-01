@@ -637,6 +637,36 @@
     return source.replace(re, "$1" + safe.replace(/\$/g, "$$$$") + "$2");
   }
 
+  function buildChannelPage(source, item) {
+    const slug = String(item.slug || "");
+    const pagePath = "/pages/channels/" + slug + ".html";
+    const title = String(item.title || slug);
+    const seoTitle = title + " — Ուղիղ եթեր | Hayerov TV";
+    const description = "Դիտեք " + title + " հայկական հեռուստաալիքը ուղիղ եթերով՝ Hayerov TV հարթակում։";
+    const keywords = [slug, title, "հայկական հեռուստաալիքներ", "ուղիղ եթեր", "hayerov tv"].join(", ");
+    const image = /^https?:\/\//i.test(String(item.remotePoster || ""))
+      ? String(item.remotePoster)
+      : "/" + String(item.logo || "assets/images/channels/h1.webp").replace(/^\/+/, "");
+    let html = String(source || "");
+    html = html.replace(/<meta name="robots"[^>]*>/i, '<meta name="robots" content="index, follow">');
+    html = html.replace(/<title>[\s\S]*?<\/title>/i, "<title>" + escapeHtml(seoTitle) + "</title>");
+    html = html.replace(/<link rel="canonical"[^>]*>/i, '<link rel="canonical" href="' + escapeHtml(pagePath) + '">');
+    html = replaceMeta(html, "description", description);
+    html = replaceMeta(html, "keywords", keywords);
+    html = replaceMeta(html, "og:title", seoTitle);
+    html = replaceMeta(html, "og:description", description);
+    html = replaceMeta(html, "og:url", pagePath);
+    html = replaceMeta(html, "og:image", image);
+    html = replaceMeta(html, "twitter:image", image);
+    html = html.replace(/<body([^>]*)data-channel-slug=["'][^"']*["']([^>]*)>/i,
+      '<body$1data-channel-slug="' + escapeHtml(slug) + '"$2>');
+    html = html.replace(/(<h1[^>]*id="channelTitle"[^>]*>)[\s\S]*?(<\/h1>)/i,
+      "$1" + escapeHtml(title) + "$2");
+    html = html.replace(/(<p[^>]*id="channelMeta"[^>]*>)[\s\S]*?(<\/p>)/i,
+      "$1" + escapeHtml(description) + "$2");
+    return html;
+  }
+
   async function saveChannel() {
     const index = state.editor.index;
     const old = index == null ? {} : state.channels[index];
@@ -659,7 +689,11 @@
       format: $("f-format").value,
       logo: $("f-logo").value.trim(),
       remotePoster: $("f-remote").value.trim(),
-      playerUrl: old.playerUrl || ("/pages/channels/player.html?ch=" + encodeURIComponent(slug)),
+      playerUrl: (() => {
+        const oldPath = String(old.playerUrl || "").split("?")[0].replace(/^\/+/, "");
+        const hasOwnPage = /^pages\/channels\/[a-z0-9-]+\.html$/i.test(oldPath) && oldPath !== "pages/channels/player.html";
+        return "/" + (hasOwnPage ? oldPath : ("pages/channels/" + slug + ".html"));
+      })(),
       _streamUrl: stream
     });
 
@@ -668,6 +702,9 @@
     else state.channels[index] = item;
 
     try {
+      const pagePath = item.playerUrl.replace(/^\/+/, "").split("?")[0];
+      const pageTemplate = await readFile("pages/channels/player.html", false);
+      await saveText(pagePath, buildChannelPage(pageTemplate.text, item), "Create or update channel page via HDFilms admin");
       await saveText("data/channels.js", encodeChannels(), "Update TV channels via HDFilms admin");
     } catch (error) {
       state.channels = previousChannels;
@@ -780,7 +817,7 @@
       throw error;
     }
 
-    const pagePath = String(item.playerUrl || "").split("?")[0];
+    const pagePath = String(item.playerUrl || "").split("?")[0].replace(/^\/+/, "");
     if (pagePath.startsWith("pages/channels/") && pagePath !== "pages/channels/player.html") {
       try { await removeRepoFile(pagePath); } catch (_) {}
     }
