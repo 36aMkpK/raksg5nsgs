@@ -20,24 +20,30 @@ jobs:
           ref: main
           persist-credentials: true
 
-      - name: Verify and expand site bundle
+      - name: Expand original site and apply verified updates
         shell: bash
         run: |
           set -euo pipefail
           test -f bootstrap/READY
-          cat bootstrap/part-*.b64 | base64 --decode > /tmp/hdfilms-site.zip
-          unzip -t /tmp/hdfilms-site.zip
-          unzip -oq /tmp/hdfilms-site.zip -d .
-          rm -rf bootstrap
+          test -f hayerov-tv-complete.zip
+          unzip -oq hayerov-tv-complete.zip -d .
+          cat bootstrap/part-*.b64 | base64 --decode > /tmp/hdfilms-site-delta.tar.xz
+          xz -t /tmp/hdfilms-site-delta.tar.xz
+          tar -xJf /tmp/hdfilms-site-delta.tar.xz -C .
+          test -f admin/index.html
+          test -f admin/assets/js/admin.js
+          test -f assets/js/stream-codec.js
+          test -f .github/workflows/pages.yml
+          rm -rf bootstrap hayerov-tv-complete.zip .github/workflows/install-bundle.yml
 
-      - name: Commit expanded website files
+      - name: Commit complete website directly to main
         shell: bash
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          git commit -m "Install HDFilms website and admin panel"
+          git commit -m "Install complete website and admin panel"
           git push origin main
 
       - name: Start GitHub Pages deployment
