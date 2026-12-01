@@ -659,7 +659,7 @@
       format: $("f-format").value,
       logo: $("f-logo").value.trim(),
       remotePoster: $("f-remote").value.trim(),
-      playerUrl: old.playerUrl || ("pages/channels/player.html?ch=" + slug),
+      playerUrl: old.playerUrl || ("/pages/channels/player.html?ch=" + encodeURIComponent(slug)),
       _streamUrl: stream
     });
 
