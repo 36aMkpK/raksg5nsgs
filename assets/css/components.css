@@ -1,0 +1,68 @@
+@keyframes tgPlaneFloat {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  50% { transform: translate(2.5px, -2.5px) rotate(-5deg); }
+}
+
+/* Interactive Brand Emblem (Floating Telegram Plane <-> TV Toggle) */
+.brand-emblem {
+  position: relative;
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border-radius: 11px;
+  background: linear-gradient(135deg, #ff8a00, #ff4d00);
+  animation: emblemPulse 3.2s ease-in-out infinite;
+  cursor: pointer;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.brand-emblem .emblem-tg,
+.brand-emblem .emblem-tv {
+  position: absolute;
+  width: 19px;
+  height: 19px;
+  fill: #fff;
+  will-change: transform, opacity;
+}
+
+.brand-emblem .emblem-tg {
+  opacity: 1;
+  animation: tgPlaneFloat 3.2s ease-in-out infinite;
+}
+
+.brand-emblem .emblem-tv {
+  opacity: 0;
+  transform: scale(0.35);
+}
+
+.brand-emblem.is-tv .emblem-tg {
+  animation: planeFlyOut 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.brand-emblem.is-tv .emblem-tv {
+  animation: tvPopIn 0.45s 0.12s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.brand-emblem.is-tg .emblem-tg {
+  animation: planeFlyIn 0.45s 0.08s cubic-bezier(0.22, 1, 0.36, 1) forwards, tgPlaneFloat 3.2s 0.55s ease-in-out infinite;
+}
+
+.brand-emblem.is-tg .emblem-tv {
+  animation: tvPopOut 0.28s ease forwards;
+}
+
+/* Crypto Brand Icons inside Donate Modal */
+.donate-crypto-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.donate-crypto-icon svg {
+  width: 22px;
+  height: 22px;
+}

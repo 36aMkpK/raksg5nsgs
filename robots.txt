@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /config/
+Disallow: /data/templates/
+
+Sitemap: /sitemap.xml

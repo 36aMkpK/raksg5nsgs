@@ -1,0 +1,208 @@
+/* Site-Matched Dark Loader (Telegram Redirect) */
+.loader-screen {
+  min-height: 100vh;
+  width: 100%;
+  background:
+    radial-gradient(circle at 50% 30%, rgba(255, 105, 0, 0.14), transparent 52%),
+    radial-gradient(circle at 50% 50%, #101520 0%, #070707 70%, #050507 100%);
+  color: #f3f5f8;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  text-align: center;
+}
+
+.loader-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 800;
+  margin-bottom: 24px;
+  color: #e5eaf2;
+}
+.loader-brand span { color: var(--orange); }
+
+.loader-ring {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 255, 255, 0.1);
+  border-top-color: var(--orange);
+  animation: spinSmooth 0.8s linear infinite;
+  margin-bottom: 16px;
+}
+
+.loader-text { font-size: 15px; font-weight: 600; color: #f3f5f8; }
+
+.loader-fallback {
+  margin-top: 20px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: 10px;
+  background: rgba(255, 105, 0, 0.14);
+  border: 1px solid rgba(255, 105, 0, 0.35);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  transition: background 0.2s, transform 0.2s;
+}
+.loader-fallback:hover { background: var(--orange); transform: translateY(-1px); }
+.loader-fallback svg { width: 16px; height: 16px; fill: currentColor; }
+.loader-error { margin-top: 16px; color: #fca5a5; font-size: 13px; }
+
+/* JW Player-Inspired Dark Sleek Video Player */
+.player-page { padding: 26px 0 48px; }
+.player-head { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 16px; flex-wrap: wrap; }
+
+.hp-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #000;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  user-select: none;
+}
+
+.hp-wrap:fullscreen,
+.hp-wrap:-webkit-full-screen {
+  border-radius: 0;
+  border: 0;
+  width: 100vw;
+  height: 100vh;
+}
+
+.hp-video {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+  cursor: pointer;
+}
+
+.hp-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(7, 7, 10, 0.78);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 20px;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+  z-index: 4;
+}
+.hp-overlay.active { opacity: 1; pointer-events: auto; }
+
+.hp-spinner {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 255, 255, 0.14);
+  border-top-color: var(--orange);
+  animation: spinSmooth 0.8s linear infinite;
+}
+
+.hp-status { font-size: 13px; font-weight: 600; color: #f3f5f8; max-width: 420px; }
+
+/* JW-Style Bottom Control Bar */
+.hp-controls-wrap {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 5;
+  padding: 28px 14px 10px;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.45) 55%, transparent 100%);
+  transition: opacity 0.25s ease;
+}
+
+.hp-wrap.hp-idle .hp-controls-wrap {
+  opacity: 0;
+  pointer-events: none;
+}
+
+
+.hp-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hp-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  background: transparent;
+  color: #fff;
+  display: grid;
+  place-items: center;
+  transition: background 0.18s, color 0.18s, transform 0.15s;
+}
+.hp-btn:hover { background: rgba(255, 255, 255, 0.14); color: var(--orange); }
+.hp-btn svg { width: 19px; height: 19px; fill: currentColor; }
+
+.hp-live-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 5px;
+  background: rgba(239, 68, 68, 0.18);
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  color: #fff;
+}
+.hp-live-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #ef4444;
+  animation: livePulse 1.4s infinite;
+}
+
+.hp-spacer { flex: 1; }
+
+/* Hover-Expandable Volume Control (Click icon = Mute/Unmute, Hover = Adjust) */
+.hp-vol-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.hp-volume {
+  width: 0;
+  opacity: 0;
+  overflow: hidden;
+  accent-color: var(--orange);
+  cursor: pointer;
+  transition: width 0.22s ease, opacity 0.2s ease;
+}
+
+.hp-vol-group:hover .hp-volume,
+.hp-vol-group:focus-within .hp-volume {
+  width: 72px;
+  opacity: 1;
+}
+
+.hp-hd-tag {
+  padding: 3px 7px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 800;
+}
