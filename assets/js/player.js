@@ -215,14 +215,46 @@
       }
     }
 
+    decodeStreamValue(value) {
+      try {
+        const binary = atob(String(value || "").replace(/\\s/g, ""));
+        const bytes = Uint8Array.from(binary, ch => ch.charCodeAt(0));
+        return new TextDecoder("utf-8").decode(bytes);
+      } catch (_) { return ""; }
+    }
+
+    loadFromParts(parts, channelSlug) {
+      let decoded = "";
+      try {
+        if (parts && parts.v === 1 && Array.isArray(parts.order) && Array.isArray(parts.chunks) && parts.order.length === parts.chunks.length) {
+          const ordered = new Array(parts.chunks.length);
+          parts.chunks.forEach((chunk, i) => { ordered[parts.order[i]] = chunk; });
+          decoded = this.decodeStreamValue(ordered.join(""));
+        }
+      } catch (_) { decoded = ""; }
+      if (!decoded) {
+        this.handleError("Ալիքը ժամանակավորապես ակտիվ չէ");
+        return;
+      }
+      this.startDecodedStream(decoded, channelSlug);
+    }
+
     loadFromBase64(streamB64, channelSlug) {
-      let decoded = window.HayerovCodec ? window.HayerovCodec.decode(streamB64) : "";
-      if (decoded && !decoded.startsWith("http") && window.HayerovCodec) {
-        const secondPass = window.HayerovCodec.decode(decoded);
-        if (secondPass.startsWith("http")) decoded = secondPass;
+      let decoded = this.decodeStreamValue(streamB64);
+      if (decoded && !/^https?:\\/\\//i.test(decoded)) {
+        const secondPass = this.decodeStreamValue(decoded);
+        if (/^https?:\\/\\//i.test(secondPass)) decoded = secondPass;
       }
       if (!decoded) {
         this.handleError("Ալիքը ժամանակավորապես ակտիվ չէ");
+        return;
+      }
+      this.startDecodedStream(decoded, channelSlug);
+    }
+
+    startDecodedStream(decoded, channelSlug) {
+      if (!/^https?:\\/\\//i.test(decoded)) {
+        this.handleError("Հեռարձակման հղումը սխալ է");
         return;
       }
 
