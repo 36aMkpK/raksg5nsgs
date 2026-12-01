@@ -631,10 +631,17 @@
       _streamUrl: stream
     });
 
+    const previousChannels = state.channels.slice();
     if (index == null) state.channels.push(item);
     else state.channels[index] = item;
 
-    await saveText("data/channels.js", encodeChannels(), "Update TV channels via HDFilms admin");
+    try {
+      await saveText("data/channels.js", encodeChannels(), "Update TV channels via HDFilms admin");
+    } catch (error) {
+      state.channels = previousChannels;
+      renderAll();
+      throw error;
+    }
     renderAll();
     closeModal();
     showToast(index == null ? "Ալիքը ավելացվեց և պահպանվեց GitHub-ում։" : "Ալիքի փոփոխությունները պահպանվեցին։");
@@ -679,6 +686,10 @@
       throw new Error("Telegram հղումը պետք է սկսվի https:// կամ http://-ով։");
     }
 
+    const previousSeries = state.series.slice();
+    let createdLandingPath = "";
+    let existingLanding = null;
+
     if (index == null) {
       const template = state.files["pages/landing/luse.html"];
       if (!template || !template.text) throw new Error("Landing էջի շաբլոնը չի բեռնվել։ Թարմացրեք պանելը և կրկին փորձեք։");
@@ -686,19 +697,37 @@
       const exists = await readFile(pagePath, true);
       if (exists) throw new Error("Այս slug-ով landing էջ արդեն գոյություն ունի։");
       await saveText(pagePath, updateLandingHtml(template.text, item), "Add landing page for " + slug);
+      createdLandingPath = pagePath;
       state.series.push(item);
     } else {
       state.series[index] = item;
     }
 
-    await saveText("data/series.js", encodeSeries(), "Update series via HDFilms admin");
-
-    if (index != null) {
-      const pagePath = String(item.landingUrl || "").split("?")[0];
-      if (pagePath.startsWith("pages/landing/")) {
-        const pageFile = await readFile(pagePath, true);
-        if (pageFile) await saveText(pagePath, updateLandingHtml(pageFile.text, item), "Update landing page for " + slug);
+    try {
+      await saveText("data/series.js", encodeSeries(), "Update series via HDFilms admin");
+      if (index != null) {
+        const pagePath = String(item.landingUrl || "").split("?")[0];
+        if (pagePath.startsWith("pages/landing/")) {
+          const pageFile = await readFile(pagePath, true);
+          if (pageFile) {
+            existingLanding = { path: pagePath, text: pageFile.text };
+            await saveText(pagePath, updateLandingHtml(pageFile.text, item), "Update landing page for " + slug);
+          }
+        }
       }
+    } catch (error) {
+      state.series = previousSeries;
+      try {
+        await saveText("data/series.js", encodeSeries(), "Rollback failed series update");
+      } catch (_) {}
+      if (createdLandingPath) {
+        try { await removeRepoFile(createdLandingPath); } catch (_) {}
+      }
+      if (existingLanding) {
+        try { await saveText(existingLanding.path, existingLanding.text, "Rollback failed landing page update"); } catch (_) {}
+      }
+      renderAll();
+      throw error;
     }
 
     renderAll();
@@ -709,8 +738,15 @@
   async function deleteChannel(index) {
     const item = state.channels[index];
     if (!item || !confirm("Ջնջե՞լ «" + item.title + "» հեռուստաալիքը։")) return;
+    const previousChannels = state.channels.slice();
     state.channels.splice(index, 1);
-    await saveText("data/channels.js", encodeChannels(), "Delete TV channel via HDFilms admin");
+    try {
+      await saveText("data/channels.js", encodeChannels(), "Delete TV channel via HDFilms admin");
+    } catch (error) {
+      state.channels = previousChannels;
+      renderAll();
+      throw error;
+    }
 
     const pagePath = String(item.playerUrl || "").split("?")[0];
     if (pagePath.startsWith("pages/channels/") && pagePath !== "pages/channels/player.html") {
@@ -723,8 +759,15 @@
   async function deleteSeries(index) {
     const item = state.series[index];
     if (!item || !confirm("Ջնջե՞լ «" + item.title + "» սերիալը։")) return;
+    const previousSeries = state.series.slice();
     state.series.splice(index, 1);
-    await saveText("data/series.js", encodeSeries(), "Delete series via HDFilms admin");
+    try {
+      await saveText("data/series.js", encodeSeries(), "Delete series via HDFilms admin");
+    } catch (error) {
+      state.series = previousSeries;
+      renderAll();
+      throw error;
+    }
 
     const pagePath = String(item.landingUrl || "").split("?")[0];
     if (pagePath.startsWith("pages/landing/") && pagePath !== "pages/landing/watch.html") {
