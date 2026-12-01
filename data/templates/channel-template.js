@@ -11,6 +11,6 @@ const CHANNEL_TEMPLATE = {
   quality: "HD", // Որակի պիտակ՝ "HD" կամ "FHD"
   format: "hls", // Հոսքի ձևաչափ՝ "hls" (.m3u8) կամ "mp4"
   logo: "assets/images/channels/your-channel.webp", // Տեղային լոգոյի հասցեն
-  playerUrl: "pages/channels/player.html?ch=nor-aliq", // Կամ առանձին էջի հասցե
+  playerUrl: "/pages/channels/player.html?ch=nor-aliq", // Կամ առանձին էջի հասցե
   streamB64: "" // Հեռարձակման հղումը Base64 կոդավորմամբ (օգտագործեք btoa("https://.../stream.m3u8"))
 };
