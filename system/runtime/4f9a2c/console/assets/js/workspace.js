@@ -224,12 +224,35 @@
       "window." + exposedName + " = window.HayerovCodec ? window.HayerovCodec.decodeJSON(window." + variableName + "_B64) : [];\n";
   }
 
+  function splitAndShuffleLink(url) {
+    const encoded = textToB64(String(url || ""));
+    if (!encoded) return null;
+    const chunkSize = Math.max(12, Math.ceil(encoded.length / 5));
+    const original = encoded.match(new RegExp(".{1," + chunkSize + "}", "g")) || [];
+    const indexed = original.map((value, index) => ({ index, value }));
+    for (let i = indexed.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [indexed[i], indexed[j]] = [indexed[j], indexed[i]];
+    }
+    return { v: 1, order: indexed.map(x => x.index), chunks: indexed.map(x => x.value) };
+  }
+
+  function joinShuffledLink(record) {
+    try {
+      if (!record || record.v !== 1 || !Array.isArray(record.order) || !Array.isArray(record.chunks) || record.order.length !== record.chunks.length) return "";
+      const ordered = new Array(record.chunks.length);
+      record.chunks.forEach((part, i) => { ordered[record.order[i]] = part; });
+      return decodeLink(ordered.join(""));
+    } catch (_) { return ""; }
+  }
+
   function encodeChannels() {
     const items = state.channels.map((item) => {
       const output = Object.assign({}, item);
       const streamUrl = output._streamUrl || "";
       delete output._streamUrl;
-      output.streamB64 = textToB64(streamUrl);
+      delete output.streamB64;
+      output.streamParts = splitAndShuffleLink(streamUrl);
       return output;
     });
     return encodeListFile("HAYEROV_CHANNELS", items, "HAYEROV_CHANNELS");
@@ -345,7 +368,7 @@
 
     state.channels = parseEncodedArray(map["data/channels.js"].text, "HAYEROV_CHANNELS").map((item) => {
       const copy = Object.assign({}, item);
-      copy._streamUrl = decodeLink(copy.streamB64);
+      copy._streamUrl = copy.streamParts ? joinShuffledLink(copy.streamParts) : decodeLink(copy.streamB64);
       return copy;
     });
     state.series = parseEncodedArray(map["data/series.js"].text, "HAYEROV_SERIES").map((item) => {
