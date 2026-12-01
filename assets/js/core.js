@@ -265,7 +265,10 @@ window.HayerovCore = (function () {
       row.style.animationDelay = `${idx * 30}ms`;
       const primaryLogo = ch.remotePoster || (rootPrefix + ch.logo);
       const fallbackLogo = rootPrefix + ch.logo;
-      const targetUrl = rootPrefix ? `${ch.slug}.html` : ch.playerUrl;
+      const configuredTarget = ch.playerUrl || ("pages/channels/player.html?ch=" + encodeURIComponent(ch.slug));
+      const targetUrl = /^https?:\/\//i.test(configuredTarget)
+        ? configuredTarget
+        : "/" + String(configuredTarget).replace(/^\/+/, "");
 
       row.innerHTML = `
         <div class="channel-row-thumb ${ch.logoFit ? "fit-" + ch.logoFit : ""}">
