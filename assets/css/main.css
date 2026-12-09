@@ -1267,22 +1267,22 @@ body {
   left: 0;
   width: 100%;
   height: clamp(30px, 13%, 56px);
-  background: url("/assets/images/winter/snow-cap-01.svg?v=20261209") center top / 100% 100% no-repeat;
+  background: url("/assets/images/winter/snow-cap-01.svg?v=20261209-snowtop") center top / 100% 100% no-repeat;
   pointer-events: none;
 }
 
 .movie-card:nth-child(4n + 2) .poster::before {
-  background-image: url("/assets/images/winter/snow-cap-02.svg?v=20261209");
+  background-image: url("/assets/images/winter/snow-cap-02.svg?v=20261209-snowtop");
   height: clamp(27px, 11%, 48px);
 }
 
 .movie-card:nth-child(4n + 3) .poster::before {
-  background-image: url("/assets/images/winter/snow-cap-03.svg?v=20261209");
+  background-image: url("/assets/images/winter/snow-cap-03.svg?v=20261209-snowtop");
   height: clamp(34px, 15%, 62px);
 }
 
 .movie-card:nth-child(4n) .poster::before {
-  background-image: url("/assets/images/winter/snow-cap-02.svg?v=20261209");
+  background-image: url("/assets/images/winter/snow-cap-02.svg?v=20261209-snowtop");
   height: clamp(25px, 10%, 44px);
 }
 
@@ -1303,7 +1303,7 @@ body {
   left: 0;
   width: 100%;
   height: clamp(38px, 8.5vw, 88px);
-  background: url("/assets/images/winter/snow-cap-wide.svg?v=20261209") center top / 100% 100% no-repeat;
+  background: url("/assets/images/winter/snow-cap-wide.svg?v=20261209-snowtop") center top / 100% 100% no-repeat;
   pointer-events: none;
 }
 
@@ -1322,7 +1322,7 @@ body {
   left: 0;
   width: 100%;
   height: 42%;
-  background: url("/assets/images/winter/snow-cap-02.svg?v=20261209") center top / 100% 100% no-repeat;
+  background: url("/assets/images/winter/snow-cap-02.svg?v=20261209-snowtop") center top / 100% 100% no-repeat;
   pointer-events: none;
 }
 
@@ -1355,3 +1355,11 @@ body {
   .channel-row-thumb::after { height: 36%; }
 }
 
+
+/* Snow now begins flush with the top edge of each image, with icicles hanging down. */
+.poster::before,
+.slide::before,
+.channel-row-thumb::after {
+  background-position: center top !important;
+  background-repeat: no-repeat !important;
+}
