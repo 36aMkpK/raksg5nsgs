@@ -837,7 +837,7 @@ body.winter-season .winter-snow-cap {
   display: block;
   pointer-events: none;
   background-repeat: no-repeat;
-  background-size: 100% 100%;
+  background-size: contain; background-position: top center;
   filter: drop-shadow(0 2px 2px rgba(17, 34, 51, 0.16));
 }
 body.winter-season .winter-snow-cap-a { left: 0; width: 220px; height: 108px; background-image: url("/assets/images/winter/snow-01.svg?v=20261209-winterclean"); }
@@ -884,37 +884,37 @@ body.winter-season .movie-card::before {
   content: "";
   position: absolute;
   z-index: 6;
-  top: -6px; left: 0;
+  top: -7px; left: 0; right: auto;
   width: 82px; height: 40px;
   pointer-events: none; background: url("/assets/images/winter/snow-01.svg?v=20261209-winterclean") no-repeat; background-size: contain; background-position: top center; filter: drop-shadow(0 2px 3px rgba(17, 34, 51, 0.22));
 }
 .poster::after { z-index: 2; }
 body.winter-season .movie-card:nth-child(8n + 2)::before {
-  left: auto; right: 12px; width: 58px; height: 32px;
+  left: auto; right: 44px; width: 58px; height: 32px;
   background-image: url("/assets/images/winter/snow-02.svg?v=20261209-winterclean");
 }
 body.winter-season .movie-card:nth-child(8n + 3)::before {
-  left: 36%; width: 48px; height: 39px;
+  left: 30%; right: auto; width: 48px; height: 39px;
   background-image: url("/assets/images/winter/snow-03.svg?v=20261209-winterclean");
 }
 body.winter-season .movie-card:nth-child(8n + 4)::before {
-  left: 0; width: 98px; height: 30px;
+  left: 10%; right: auto; width: 98px; height: 30px;
   background-image: url("/assets/images/winter/snow-04.svg?v=20261209-winterclean");
 }
 body.winter-season .movie-card:nth-child(8n + 5)::before {
-  left: auto; right: 12px; width: 47px; height: 43px;
+  left: auto; right: 48px; width: 47px; height: 43px;
   background-image: url("/assets/images/winter/snow-05.svg?v=20261209-winterclean");
 }
 body.winter-season .movie-card:nth-child(8n + 6)::before {
-  left: 4px; width: 68px; height: 42px;
+  left: 4px; right: auto; width: 68px; height: 42px;
   background-image: url("/assets/images/winter/snow-06.svg?v=20261209-winterclean");
 }
 body.winter-season .movie-card:nth-child(8n + 7)::before {
-  left: 35%; width: 92px; height: 40px;
+  left: 38%; right: auto; width: 92px; height: 40px;
   background-image: url("/assets/images/winter/snow-07.svg?v=20261209-winterclean");
 }
 body.winter-season .movie-card:nth-child(8n)::before {
-  left: 0; width: 82px; height: 46px;
+  left: 16%; right: auto; width: 82px; height: 46px;
   background-image: url("/assets/images/winter/snow-08.svg?v=20261209-winterclean");
 }
 .card-type, .card-rating { z-index: 7; }
@@ -925,10 +925,10 @@ body.winter-season .movie-card:nth-child(8n)::before {
   isolation: isolate;
 }
 body.winter-season .channel-row::before {
-  content: none;
+  content: "";
   position: absolute;
   z-index: 4;
-  top: -5px; left: 0;
+  top: -6px; left: 0;
   width: 58px; height: 28px;
   pointer-events: none; background: no-repeat; background-size: contain; background-position: top center; filter: drop-shadow(0 2px 4px rgba(15, 35, 60, 0.24));
 }
@@ -937,50 +937,40 @@ body.winter-season .channel-row::before {
   overflow: hidden;
   isolation: isolate;
 }
-body.winter-season .channel-row-thumb::after {
-  content: none;
-  position: absolute;
-  z-index: 5;
-  top: 0; left: 0;
-  width: 46px; height: 23px;
-  pointer-events: none;
-  background: no-repeat center / 100% 100%;
-  filter: drop-shadow(0 1px 2px rgba(17, 34, 51, 0.18));
-}
 .channel-row-info, .channel-row-live, .channel-row-arrow {
   position: relative;
   z-index: 2;
 }
 body.winter-season .channel-row:nth-child(8n + 1)::before {
-  content: ""; left: 0; width: 60px; height: 29px;
+  content: ""; left: 10px; right: auto; width: 60px; height: 29px;
   background-image: url("/assets/images/winter/snow-01.svg?v=20261209-winterclean");
 }
-body.winter-season .channel-row:nth-child(8n + 2) .channel-row-thumb::after {
-  content: ""; left: 0; width: 47px; height: 24px;
+body.winter-season .channel-row:nth-child(8n + 2)::before {
+  content: ""; left: 115px; right: auto; width: 47px; height: 24px;
   background-image: url("/assets/images/winter/snow-03.svg?v=20261209-winterclean");
 }
 body.winter-season .channel-row:nth-child(8n + 3)::before {
-  content: ""; left: 16px; width: 53px; height: 26px;
+  content: ""; left: auto; right: 20px; width: 53px; height: 26px;
   background-image: url("/assets/images/winter/snow-05.svg?v=20261209-winterclean");
 }
-body.winter-season .channel-row:nth-child(8n + 4) .channel-row-thumb::after {
-  content: ""; left: auto; right: 0; width: 44px; height: 22px;
+body.winter-season .channel-row:nth-child(8n + 4)::before {
+  content: ""; left: 45%; right: auto; width: 44px; height: 22px;
   background-image: url("/assets/images/winter/snow-08.svg?v=20261209-winterclean");
 }
 body.winter-season .channel-row:nth-child(8n + 5)::before {
-  content: ""; left: 2px; width: 58px; height: 28px;
+  content: ""; left: 22px; right: auto; width: 58px; height: 28px;
   background-image: url("/assets/images/winter/snow-02.svg?v=20261209-winterclean");
 }
-body.winter-season .channel-row:nth-child(8n + 6) .channel-row-thumb::after {
-  content: ""; left: 13px; width: 48px; height: 24px;
+body.winter-season .channel-row:nth-child(8n + 6)::before {
+  content: ""; left: auto; right: 85px; width: 48px; height: 24px;
   background-image: url("/assets/images/winter/snow-06.svg?v=20261209-winterclean");
 }
 body.winter-season .channel-row:nth-child(8n + 7)::before {
-  content: ""; left: 8px; width: 55px; height: 27px;
+  content: ""; left: 32%; right: auto; width: 55px; height: 27px;
   background-image: url("/assets/images/winter/snow-04.svg?v=20261209-winterclean");
 }
-body.winter-season .channel-row:nth-child(8n) .channel-row-thumb::after {
-  content: ""; left: auto; right: 0; width: 46px; height: 23px;
+body.winter-season .channel-row:nth-child(8n)::before {
+  content: ""; left: auto; right: 12px; width: 46px; height: 23px;
   background-image: url("/assets/images/winter/snow-07.svg?v=20261209-winterclean");
 }
 
@@ -998,11 +988,11 @@ body.winter-season .brand-tv::before {
   content: "";
   position: absolute;
   z-index: 5;
-  left: -4px; top: -4px;
-  width: 24px; height: 18px;
+  left: -6px; top: -12px;
+  width: 22px; height: 16px;
   background: url("/assets/images/winter/santa-hat.svg?v=20261209-winterclean") center / contain no-repeat;
-  transform: rotate(-13deg);
-  transform-origin: 75% 88%;
+  transform: rotate(-16deg);
+  transform-origin: 65% 90%;
   pointer-events: none;
   filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.22));
 }
@@ -1033,16 +1023,15 @@ body.winter-season .brand-tv::before {
   body.winter-season .movie-card:nth-child(8n + 7)::before { width: 70px; height: 31px; }
   body.winter-season .movie-card:nth-child(8n)::before { width: 66px; height: 37px; }
   body.winter-season .channel-row::before { width: 51px; height: 25px; }
-  body.winter-season .channel-row-thumb::after { width: 40px; height: 20px; }
   body.winter-season .channel-row:nth-child(8n + 1)::before { width: 52px; height: 25px; }
-  body.winter-season .channel-row:nth-child(8n + 2) .channel-row-thumb::after { width: 41px; height: 21px; }
+  body.winter-season .channel-row:nth-child(8n + 2)::before { width: 41px; height: 21px; }
   body.winter-season .channel-row:nth-child(8n + 3)::before { width: 46px; height: 23px; }
-  body.winter-season .channel-row:nth-child(8n + 4) .channel-row-thumb::after { width: 38px; height: 19px; }
+  body.winter-season .channel-row:nth-child(8n + 4)::before { width: 38px; height: 19px; }
   body.winter-season .channel-row:nth-child(8n + 5)::before { width: 50px; height: 24px; }
-  body.winter-season .channel-row:nth-child(8n + 6) .channel-row-thumb::after { width: 42px; height: 21px; }
+  body.winter-season .channel-row:nth-child(8n + 6)::before { width: 42px; height: 21px; }
   body.winter-season .channel-row:nth-child(8n + 7)::before { width: 47px; height: 23px; }
-  body.winter-season .channel-row:nth-child(8n) .channel-row-thumb::after { width: 39px; height: 20px; }
-  body.winter-season .brand-tv::before { left: -3px; top: -3px; width: 22px; height: 16px; }
+  body.winter-season .channel-row:nth-child(8n)::before { width: 39px; height: 20px; }
+  body.winter-season .brand-tv::before { left: -4px; top: -10px; width: 19px; height: 14px; }
 }
 @media (max-width: 420px) {
   .hero-slider { height: 220px; }
