@@ -373,47 +373,14 @@ function applyLanguage(lang) {
 function initWinterLights() {
   const header = document.querySelector(".site-header");
   if (!header || header.querySelector(".winter-lights-garland")) return;
-  const colors = ["bulb-red", "bulb-gold", "bulb-green", "bulb-blue", "bulb-orange"];
+    const palette = [{ cls: "b1", hex: "#ff2a4b" }, { cls: "b2", hex: "#ffd600" }, { cls: "b3", hex: "#00e676" }, { cls: "b4", hex: "#2979ff" }];
   const garland = document.createElement("div");
   garland.className = "winter-lights-garland";
-  garland.setAttribute("aria-hidden", "true");
-  for (let i = 0; i < 18; i++) {
-    const bulb = document.createElement("span");
-    bulb.className = "winter-bulb " + colors[i % colors.length];
-    garland.appendChild(bulb);
-  }
+  garland.setAttribute("aria-hidden", "true"); let bulbs = ""; for (let i = 0; i < 30; i++) { const x = 24 + i * 48; const u = ((i % 2 === 0 ? x : x + 120) % 240) / 240; const y = (2 + 80 * u * (1 - u)).toFixed(1); const p = palette[i % 4]; bulbs += `<g class="wl-bulb ${p.cls}"><circle cx="${x}" cy="${y}" r="5.5" fill="${p.hex}" filter="url(#wlGlow)" opacity="0.95"/><circle cx="${x}" cy="${y}" r="2.2" fill="#ffffff" opacity="0.95"/></g>`; } const w1 = "M 0 2 Q 120 42 240 2 Q 360 42 480 2 Q 600 42 720 2 Q 840 42 960 2 Q 1080 42 1200 2 Q 1320 42 1440 2"; const w2 = "M -120 2 Q 0 42 120 2 Q 240 42 360 2 Q 480 42 600 2 Q 720 42 840 2 Q 960 42 1080 2 Q 1200 42 1320 2 Q 1440 42 1560 2"; garland.innerHTML = `<svg viewBox="0 0 1440 44" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><defs><filter id="wlGlow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.5" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><path d="${w1}" stroke="#1f2937" stroke-width="1.2" fill="none" opacity="0.85"/><path d="${w2}" stroke="#1f2937" stroke-width="1.2" fill="none" opacity="0.85"/>${bulbs}</svg>`;
+
   header.appendChild(garland);
 }
 
-function initWinterTopStrip() {
-  const header = document.querySelector(".site-header");
-  if (!header) return;
-  let strip = document.querySelector(".winter-top-strip");
-  if (!strip) {
-    strip = document.createElement("div");
-    strip.className = "winter-top-strip";
-    header.insertAdjacentElement("afterend", strip);
-  }
-  strip.innerHTML =
-    '<div class="winter-santa-flight" aria-hidden="true">' +
-      '<svg viewBox="0 0 220 56" width="220" height="56" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-        '<path d="M18 40 C35 46, 68 46, 84 36 L78 24 L26 24 Z" fill="#b91c1c"/>' +
-        '<path d="M14 44 Q50 52 90 42" stroke="#fbbf24" stroke-width="2.5" stroke-linecap="round"/>' +
-        '<circle cx="48" cy="18" r="7" fill="#fde68a"/>' +
-        '<path d="M40 16 C42 8, 54 8, 56 16 Z" fill="#dc2626"/>' +
-        '<circle cx="57" cy="12" r="2.5" fill="#ffffff"/>' +
-        '<path d="M84 30 L132 28 M104 32 L156 30" stroke="#fbbf24" stroke-width="1.3" stroke-dasharray="3 2"/>' +
-        '<ellipse cx="145" cy="30" rx="13" ry="7" fill="#92400e"/>' +
-        '<circle cx="160" cy="24" r="5" fill="#92400e"/>' +
-        '<circle cx="165" cy="24" r="2" fill="#ef4444"/>' +
-        '<path d="M158 19 L154 11 M161 19 L166 11" stroke="#fde68a" stroke-width="1.5" stroke-linecap="round"/>' +
-        '<ellipse cx="185" cy="28" rx="13" ry="7" fill="#78350f"/>' +
-        '<circle cx="200" cy="22" r="5" fill="#78350f"/>' +
-        '<circle cx="205" cy="22" r="2.2" fill="#ef4444"/>' +
-        '<path d="M198 17 L194 9 M201 17 L206 9" stroke="#fde68a" stroke-width="1.5" stroke-linecap="round"/>' +
-      '</svg>' +
-    '</div>';
-}
 
 function initFooterSnowman() {
   const footer = document.querySelector(".site-footer");
@@ -550,7 +517,7 @@ function initProtection() {
 
 function init() {
   initWinterLights();
-  initWinterTopStrip();
+  
   initDrawerControls();
   initFooterSnowman();
   applyLanguage(getInitialLang());
