@@ -1363,3 +1363,162 @@ body {
   background-position: center top !important;
   background-repeat: no-repeat !important;
 }
+
+/* FINAL WINTER ALIGNMENT — snow sits on image edges, not outside the cards. */
+
+/* Remove the misplaced snow strips from card and banner containers. */
+.hero-slider::before,
+.movie-card::before,
+.channel-row::before,
+.telegram-banner::before,
+.telegram-banner::after {
+  content: none !important;
+  display: none !important;
+}
+
+.movie-card,
+.channel-row {
+  padding-top: 0 !important;
+  margin-top: 0 !important;
+}
+
+/* Series posters: the snow is clipped inside the poster and rests exactly on its top edge. */
+.poster {
+  position: relative !important;
+  overflow: hidden !important;
+  isolation: isolate;
+}
+
+.poster::before {
+  content: "";
+  position: absolute;
+  z-index: 5;
+  top: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
+  height: clamp(34px, 16%, 62px);
+  background: url("/assets/images/winter/snow-cap-01.svg?v=20261209-edge") center top / 100% 100% no-repeat;
+  pointer-events: none;
+}
+
+.movie-card:nth-child(4n + 2) .poster::before {
+  height: clamp(30px, 14%, 54px);
+  background-image: url("/assets/images/winter/snow-cap-02.svg?v=20261209-edge");
+}
+
+.movie-card:nth-child(4n + 3) .poster::before {
+  height: clamp(37px, 18%, 68px);
+  background-image: url("/assets/images/winter/snow-cap-03.svg?v=20261209-edge");
+}
+
+.movie-card:nth-child(4n) .poster::before {
+  height: clamp(29px, 13%, 50px);
+  background-image: url("/assets/images/winter/snow-cap-02.svg?v=20261209-edge");
+}
+
+.poster::after {
+  z-index: 1;
+}
+
+.card-type,
+.card-rating {
+  z-index: 6;
+}
+
+.card-play {
+  z-index: 7;
+}
+
+/* Wide banner/slider: snow lies along the upper edge of the actual image. */
+.slide {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.slide::before {
+  content: "";
+  position: absolute;
+  z-index: 4;
+  top: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
+  height: clamp(42px, 5.5vw, 74px);
+  background: url("/assets/images/winter/snow-cap-wide.svg?v=20261209-edge") center top / 100% 100% no-repeat;
+  pointer-events: none;
+}
+
+.slide-content {
+  z-index: 5;
+}
+
+/* Channel snow belongs only to the thumbnail/logo area, never to the whole channel card. */
+.channel-row-thumb {
+  position: relative !important;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.channel-row-thumb::after {
+  content: "";
+  position: absolute;
+  z-index: 4;
+  top: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
+  height: 58%;
+  background: url("/assets/images/winter/snow-cap-02.svg?v=20261209-edge") center top / 100% 100% no-repeat;
+  pointer-events: none;
+}
+
+/* Keep Hayerov fully readable; the smaller Santa hat sits above the TV letters only. */
+.brand-logo .brand-wordmark::before {
+  content: none !important;
+  display: none !important;
+}
+
+.brand-logo .brand-tv {
+  position: relative;
+  display: inline-block;
+  z-index: 2;
+}
+
+.brand-logo .brand-tv::before {
+  content: "";
+  position: absolute;
+  z-index: 5;
+  left: -2px;
+  top: -23px;
+  width: 36px;
+  height: 27px;
+  background: url("/assets/images/winter/santa-hat.svg?v=20261209-edge") center / contain no-repeat;
+  transform: rotate(-13deg);
+  transform-origin: 76% 88%;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.25));
+}
+
+@media (max-width: 480px) {
+  .slide::before {
+    height: 34px;
+  }
+
+  .poster::before {
+    height: 29px;
+  }
+
+  .channel-row-thumb::after {
+    height: 52%;
+  }
+
+  .brand-logo .brand-tv::before {
+    top: -19px;
+    width: 30px;
+    height: 23px;
+    left: -1px;
+  }
+}
+
