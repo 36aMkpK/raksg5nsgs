@@ -1,21 +1,31 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 112">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 132">
   <defs>
-    <linearGradient id="red" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#ff5260"/>
-      <stop offset=".52" stop-color="#e51e3c"/>
-      <stop offset="1" stop-color="#b90e2c"/>
+    <linearGradient id="hatRed" x1="34" y1="14" x2="132" y2="94" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ff6972"/>
+      <stop offset=".42" stop-color="#ed263f"/>
+      <stop offset="1" stop-color="#b90d2c"/>
     </linearGradient>
-    <linearGradient id="fur" x1="0" y1="0" x2="0" y2="1">
+    <linearGradient id="hatShade" x1="56" y1="28" x2="107" y2="91" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ff9ba1" stop-opacity=".82"/>
+      <stop offset="1" stop-color="#b80d2a" stop-opacity=".08"/>
+    </linearGradient>
+    <linearGradient id="furBand" x1="26" y1="83" x2="148" y2="107" gradientUnits="userSpaceOnUse">
       <stop offset="0" stop-color="#ffffff"/>
-      <stop offset=".72" stop-color="#f4f8fc"/>
-      <stop offset="1" stop-color="#d9e4ed"/>
+      <stop offset=".55" stop-color="#f3f8fc"/>
+      <stop offset="1" stop-color="#d5e1ec"/>
     </linearGradient>
+    <radialGradient id="pom" cx="34%" cy="28%" r="78%">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset=".72" stop-color="#f2f7fb"/>
+      <stop offset="1" stop-color="#cbd9e5"/>
+    </radialGradient>
   </defs>
-  <path d="M15 76C21 46 42 19 77 13c24-4 38 12 42 33 3 15 11 24 25 30-34 19-86 20-129 0Z" fill="url(#red)"/>
-  <path d="M72 16c22-4 39 12 46 32 4 11 9 19 19 25-9-3-20-11-25-24-9-22-20-31-40-33Z" fill="#ff7780" opacity=".48"/>
-  <path d="M20 68c19-7 38-7 58-5 21 2 40 0 61 12 8 5 8 17-2 21-29 13-94 11-126-3-10-4-10-17-1-23 3-1 6-2 10-2Z" fill="url(#fur)"/>
-  <path d="M19 80c31 13 87 14 119 2-1 8-5 13-13 16-31 10-86 8-112-5-6-3-8-8-5-13 3 0 7 0 11 0Z" fill="#dbe6ef" opacity=".78"/>
-  <path d="M132 72c7-2 16 1 20 8 5 8 1 18-7 22-9 5-20-1-20-11 0-9 2-15 7-19Z" fill="url(#fur)"/>
-  <path d="M132 75c5-4 12-1 15 4-5-2-10 1-13 6-3 4-3 9-1 13-7-4-7-17-1-23Z" fill="#fff" opacity=".72"/>
-  <path d="M23 70c21-9 37-8 56-7" fill="none" stroke="#ff9ba3" stroke-width="3" stroke-linecap="round" opacity=".55"/>
+  <path d="M21 91C24 65 41 39 64 22 82 8 104 7 119 20c13 11 15 27 19 43 3 12 12 21 27 28-29 12-68 16-105 11-17-2-30-6-39-11Z" fill="url(#hatRed)"/>
+  <path d="M60 29c17-14 35-17 49-7 10 7 13 19 17 34-11-13-23-19-38-19-15 0-31 7-45 20 4-11 10-20 17-28Z" fill="url(#hatShade)"/>
+  <path d="M25 84c17-6 37-7 56-4 25 4 48 0 70-3 8 5 14 10 20 17-17 17-51 25-89 24-28 0-52-6-67-17-6-5-2-13 10-17Z" fill="url(#furBand)"/>
+  <path d="M23 91c25 12 65 17 103 9 18-4 30-9 41-15-5 11-19 20-39 25-39 11-92 4-112-12-5-4-3-8 7-7Z" fill="#d8e4ee" opacity=".78"/>
+  <path d="M29 85c22-7 40-6 59-4 17 2 37 0 55-4" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" opacity=".82"/>
+  <path d="M143 68c12-4 25 3 28 15 3 10-4 21-15 23-12 2-22-7-21-19 0-9 1-15 8-19Z" fill="url(#pom)"/>
+  <path d="M148 72c7-3 15 2 17 9-4-3-9-3-14 1-5 4-7 10-5 16-8-7-7-21 2-26Z" fill="#ffffff" opacity=".7"/>
+  <path d="M35 83c5-22 21-41 38-52" fill="none" stroke="#ffb0b4" stroke-width="3" stroke-linecap="round" opacity=".5"/>
 </svg>
