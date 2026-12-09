@@ -206,324 +206,361 @@
 })();
 (function () {
   "use strict";
-
-  const I18N = {
+  const LANG_KEY = "site_lang";
+const I18N = {
     hy: {
-      home: "Գլխավոր",
-      series: "Սերիալներ",
-      channels: "Ալիքներ",
-      telegram: "Telegram",
-      advertising: "Գովազդ",
-      contact: "Կապ",
-      about: "Մեր մասին",
-      searchPlaceholder: "Որոնել սերիալներ և ալիքներ...",
-      days: "Օր",
-      hours: "Ժամ",
-      minutes: "Րոպե",
-      seconds: "Վայրկյան",
-      support: "Աջակցել կայքին",
-      footerNav: "Բաժիններ",
-      footerInfo: "Տեղեկություն",
-      footerTime: "Ժամանակ",
-      footerDesc: "Հայկական սերիալներ և ուղիղ հեռուստաալիքներ առցանց",
-      footerCopy: "© Hayerov TV — Բոլոր իրավունքները պաշտպանված են"
-    },
-    ru: {
-      home: "Главная",
-      series: "Сериалы",
-      channels: "Каналы",
-      telegram: "Telegram",
-      advertising: "Реклама",
-      contact: "Контакты",
-      about: "О нас",
-      searchPlaceholder: "Поиск сериалов и каналов...",
-      days: "Дней",
-      hours: "Часов",
-      minutes: "Минут",
-      seconds: "Секунд",
-      support: "Поддержать сайт",
-      footerNav: "Разделы",
-      footerInfo: "Информация",
-      footerTime: "Время",
-      footerDesc: "Армянские сериалы и ТВ каналы онлайн",
-      footerCopy: "© Hayerov TV — Все права защищены"
-    },
-    en: {
-      home: "Home",
-      series: "Series",
-      channels: "Channels",
-      telegram: "Telegram",
-      advertising: "Advertising",
-      contact: "Contact",
-      about: "About",
-      searchPlaceholder: "Search series & channels...",
-      days: "Days",
-      hours: "Hours",
-      minutes: "Min",
-      seconds: "Sec",
-      support: "Support the site",
-      footerNav: "Sections",
-      footerInfo: "Information",
-      footerTime: "Time",
-      footerDesc: "Armenian series and live TV channels online",
-      footerCopy: "© Hayerov TV — All rights reserved"
-    }
+    navHome: "Գլխավոր",
+    navSeries: "Սերիալներ",
+    navChannels: "Հեռուստաալիքներ",
+    sectionSeries: "Սերիալներ",
+    sectionChannels: "Հեռուստաալիքներ",
+    filterAll: "Բոլորը",
+    filterGeneral: "Ընդհանուր",
+    filterSports: "Սպորտային",
+    filterEntertainment: "Ժամանցային",
+    footerSections: "Բաժիններ",
+    footerInfo: "Տեղեկություն",
+    footerTime: "Ժամանակ",
+    footerDesc: "Անվճար հայկական սերիալներ և ուղիղ հեռուստաալիքներ բարձր որակով։",
+    modalAbout: "Մեր մասին",
+    modalContact: "Կապ",
+    modalAds: "Գովազդ",
+    searchPlaceholder: "Որոնել սերիալ կամ ալիք...",
+    noResults: "Արդյունքներ չեն գտնվել",
+    supportLabel: "Աջակցել կայքին",
+    supportBtn: "Աջակցել",
+    nyDays: "Ամանորին մնաց՝ {days} օր",
+    typeSeries: "Սերիալ",
+    typeChannel: "Հեռուստաալիք"
+  },
+  ru: {
+    navHome: "Главная",
+    navSeries: "Сериалы",
+    navChannels: "Телеканалы",
+    sectionSeries: "Сериалы",
+    sectionChannels: "Телеканалы",
+    filterAll: "Все",
+    filterGeneral: "Общие",
+    filterSports: "Спортивные",
+    filterEntertainment: "Развлекательные",
+    footerSections: "Разделы",
+    footerInfo: "Информация",
+    footerTime: "Время",
+    footerDesc: "Бесплатные армянские сериалы и прямые телеканалы в высоком качестве.",
+    modalAbout: "О нас",
+    modalContact: "Контакты",
+    modalAds: "Реклама",
+    searchPlaceholder: "Поиск сериала или канала...",
+    noResults: "Ничего не найдено",
+    supportLabel: "Поддержать сайт",
+    supportBtn: "Поддержать",
+    nyDays: "До Нового года: {days} дн.",
+    typeSeries: "Сериал",
+    typeChannel: "Телеканал"
+  },
+  en: {
+    navHome: "Home",
+    navSeries: "Series",
+    navChannels: "TV Channels",
+    sectionSeries: "Series",
+    sectionChannels: "TV Channels",
+    filterAll: "All",
+    filterGeneral: "General",
+    filterSports: "Sports",
+    filterEntertainment: "Entertainment",
+    footerSections: "Sections",
+    footerInfo: "Information",
+    footerTime: "Time",
+    footerDesc: "Free Armenian series and live TV channels in high quality.",
+    modalAbout: "About Us",
+    modalContact: "Contact",
+    modalAds: "Advertising",
+    searchPlaceholder: "Search series or channel...",
+    noResults: "No results found",
+    supportLabel: "Support the site",
+    supportBtn: "Support",
+    nyDays: "New Year in: {days} days",
+    typeSeries: "Series",
+    typeChannel: "TV Channel"
+  }
+};
+
+function getInitialLang() {
+  try {
+    const saved = localStorage.getItem(LANG_KEY);
+    if (saved && I18N[saved]) return saved;
+  } catch (e) {}
+  return "hy";
+}
+
+function getNyDaysRemaining() {
+  const now = new Date();
+  return Math.ceil((new Date(now.getFullYear() + 1, 0, 1) - now) / 86400000);
+}
+
+function updateFooterNyDays(lang) {
+  const card = document.querySelector(".footer-clock-card");
+  if (!card) return;
+  let el = document.getElementById("footerNyDays");
+  if (!el) {
+    el = document.createElement("div");
+    el.className = "footer-ny-days";
+    el.id = "footerNyDays";
+    card.appendChild(el);
+  }
+  const t = I18N[lang] || I18N.hy;
+  el.textContent = t.nyDays.replace("{days}", String(getNyDaysRemaining()));
+}
+
+function applyLanguage(lang) {
+  const code = I18N[lang] ? lang : "hy";
+  const t = I18N[code];
+  document.documentElement.lang = code;
+  try { localStorage.setItem(LANG_KEY, code); } catch (e) {}
+
+  document.querySelectorAll(".drawer-lang-btn").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.lang === code);
+  });
+
+  document.querySelectorAll(".nav-links a, .drawer-nav a, .footer-links a[href^='#']").forEach((a) => {
+    const href = (a.getAttribute("href") || "").toLowerCase();
+    if (href === "#" || href === "#top" || href === "#home" || href === "index.html") a.textContent = t.navHome;
+    else if (href.includes("series")) a.textContent = t.navSeries;
+    else if (href.includes("channel")) a.textContent = t.navChannels;
+  });
+
+  const seriesTitle = document.querySelector("#series .section-title, .series-section .section-title");
+  if (seriesTitle) seriesTitle.textContent = t.sectionSeries;
+  const channelsTitle = document.querySelector("#channels .section-title, .channels-section .section-title");
+  if (channelsTitle) channelsTitle.textContent = t.sectionChannels;
+
+  document.querySelectorAll(".filter-pill, [data-cat], [data-category]").forEach((btn) => {
+    const cat = (btn.dataset.cat || btn.dataset.category || "").toLowerCase();
+    if (cat === "all") btn.textContent = t.filterAll;
+    else if (cat === "general") btn.textContent = t.filterGeneral;
+    else if (cat === "sports" || cat === "sport") btn.textContent = t.filterSports;
+    else if (cat === "entertainment") btn.textContent = t.filterEntertainment;
+  });
+
+  const footerTitles = document.querySelectorAll(".footer-col-title, .footer-heading, .site-footer h4, .site-footer h3");
+  if (footerTitles[0]) footerTitles[0].textContent = t.footerSections;
+  if (footerTitles[1]) footerTitles[1].textContent = t.footerInfo;
+  if (footerTitles[2]) footerTitles[2].textContent = t.footerTime;
+
+  const footerDesc = document.querySelector(".footer-desc, .footer-brand p");
+  if (footerDesc) footerDesc.textContent = t.footerDesc;
+
+  document.querySelectorAll("[data-modal]").forEach((btn) => {
+    const m = (btn.dataset.modal || "").toLowerCase();
+    if (m === "about") btn.textContent = t.modalAbout;
+    else if (m === "contact") btn.textContent = t.modalContact;
+    else if (m === "ads" || m === "advertising") btn.textContent = t.modalAds;
+  });
+
+  document.querySelectorAll(".drawer-search-input, .search-input").forEach((inp) => {
+    inp.placeholder = t.searchPlaceholder;
+  });
+
+  const supLabel = document.querySelector(".drawer-support-label, .support-title");
+  if (supLabel) supLabel.textContent = t.supportLabel;
+  document.querySelectorAll(".drawer-support-btn, .support-btn").forEach((btn) => {
+    btn.textContent = t.supportBtn;
+  });
+
+  updateFooterNyDays(code);
+}
+
+function initWinterLights() {
+  const header = document.querySelector(".site-header");
+  if (!header || header.querySelector(".winter-lights-garland")) return;
+  const colors = ["bulb-red", "bulb-gold", "bulb-green", "bulb-blue", "bulb-orange"];
+  const garland = document.createElement("div");
+  garland.className = "winter-lights-garland";
+  garland.setAttribute("aria-hidden", "true");
+  for (let i = 0; i < 18; i++) {
+    const bulb = document.createElement("span");
+    bulb.className = "winter-bulb " + colors[i % colors.length];
+    garland.appendChild(bulb);
+  }
+  header.appendChild(garland);
+}
+
+function initWinterTopStrip() {
+  const header = document.querySelector(".site-header");
+  if (!header) return;
+  let strip = document.querySelector(".winter-top-strip");
+  if (!strip) {
+    strip = document.createElement("div");
+    strip.className = "winter-top-strip";
+    header.insertAdjacentElement("afterend", strip);
+  }
+  strip.innerHTML =
+    '<div class="winter-santa-flight" aria-hidden="true">' +
+      '<svg viewBox="0 0 220 56" width="220" height="56" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+        '<path d="M18 40 C35 46, 68 46, 84 36 L78 24 L26 24 Z" fill="#b91c1c"/>' +
+        '<path d="M14 44 Q50 52 90 42" stroke="#fbbf24" stroke-width="2.5" stroke-linecap="round"/>' +
+        '<circle cx="48" cy="18" r="7" fill="#fde68a"/>' +
+        '<path d="M40 16 C42 8, 54 8, 56 16 Z" fill="#dc2626"/>' +
+        '<circle cx="57" cy="12" r="2.5" fill="#ffffff"/>' +
+        '<path d="M84 30 L132 28 M104 32 L156 30" stroke="#fbbf24" stroke-width="1.3" stroke-dasharray="3 2"/>' +
+        '<ellipse cx="145" cy="30" rx="13" ry="7" fill="#92400e"/>' +
+        '<circle cx="160" cy="24" r="5" fill="#92400e"/>' +
+        '<circle cx="165" cy="24" r="2" fill="#ef4444"/>' +
+        '<path d="M158 19 L154 11 M161 19 L166 11" stroke="#fde68a" stroke-width="1.5" stroke-linecap="round"/>' +
+        '<ellipse cx="185" cy="28" rx="13" ry="7" fill="#78350f"/>' +
+        '<circle cx="200" cy="22" r="5" fill="#78350f"/>' +
+        '<circle cx="205" cy="22" r="2.2" fill="#ef4444"/>' +
+        '<path d="M198 17 L194 9 M201 17 L206 9" stroke="#fde68a" stroke-width="1.5" stroke-linecap="round"/>' +
+      '</svg>' +
+    '</div>';
+}
+
+function initFooterSnowman() {
+  const footer = document.querySelector(".site-footer");
+  if (!footer || footer.querySelector(".footer-snowman")) return;
+  const wrap = document.createElement("div");
+  wrap.className = "footer-snowman";
+  wrap.setAttribute("aria-hidden", "true");
+  wrap.innerHTML =
+    '<svg viewBox="0 0 112 124" xmlns="http://www.w3.org/2000/svg">' +
+      '<ellipse cx="56" cy="96" rx="28" ry="23" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>' +
+      '<circle cx="56" cy="63" r="19" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>' +
+      '<circle cx="56" cy="37" r="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>' +
+      '<path d="M38 56 L17 44 M17 44 L11 38 M17 44 L10 47" stroke="#78350f" stroke-width="2.6" stroke-linecap="round"/>' +
+      '<path d="M74 56 L95 44 M95 44 L101 38 M95 44 L102 47" stroke="#78350f" stroke-width="2.6" stroke-linecap="round"/>' +
+      '<rect x="38" y="22" width="36" height="4" rx="2" fill="#1e293b"/>' +
+      '<rect x="44" y="6" width="24" height="17" rx="3" fill="#1e293b"/>' +
+      '<rect x="44" y="18" width="24" height="4" fill="#f97316"/>' +
+      '<circle cx="51" cy="34" r="1.8" fill="#0f172a"/>' +
+      '<circle cx="61" cy="34" r="1.8" fill="#0f172a"/>' +
+      '<circle cx="47" cy="38" r="2.8" fill="#f472b6" opacity="0.65"/>' +
+      '<circle cx="65" cy="38" r="2.8" fill="#f472b6" opacity="0.65"/>' +
+      '<polygon points="56,36 69,39 56,41" fill="#fb923c"/>' +
+      '<path d="M51 43 Q56 46 61 43" stroke="#0f172a" stroke-width="1.4" fill="none" stroke-linecap="round"/>' +
+      '<rect x="42" y="47" width="28" height="7" rx="3.5" fill="#f97316"/>' +
+      '<path d="M46 47 L49 54 M54 47 L57 54 M62 47 L65 54" stroke="#fed7aa" stroke-width="2"/>' +
+      '<rect x="60" y="52" width="8" height="18" rx="3" fill="#ea580c"/>' +
+      '<path d="M60 58 L68 58 M60 64 L68 64" stroke="#fed7aa" stroke-width="2"/>' +
+      '<circle cx="56" cy="63" r="2.2" fill="#1e293b"/>' +
+      '<circle cx="56" cy="72" r="2.2" fill="#1e293b"/>' +
+      '<circle cx="56" cy="88" r="2.4" fill="#1e293b"/>' +
+    '</svg>';
+  footer.appendChild(wrap);
+}
+
+function getSearchItems(lang) {
+  const t = I18N[lang] || I18N.hy;
+  const items = [];
+  const seen = new Set();
+  const addItem = (title, href, type) => {
+    const cleanTitle = (title || "").trim();
+    if (!cleanTitle) return;
+    const key = cleanTitle.toLowerCase() + "|" + (href || "");
+    if (seen.has(key)) return;
+    seen.add(key);
+    items.push({ title: cleanTitle, href: href || "#", type });
   };
 
-  function getInitialLang() {
-    const m = (window.location.pathname || "").match(/^\/(hy|ru|en)(?:\/|$)/i);
-    if (m) return m[1].toLowerCase();
-    try {
-      const saved = localStorage.getItem("hayerov_lang");
-      if (saved && I18N[saved]) return saved;
-    } catch (_) {}
-    return "hy";
+  if (Array.isArray(window.SERIES)) {
+    window.SERIES.forEach((s) => {
+      addItem(s.title || s.name, s.url || s.href || (s.id ? "#series-" + s.id : "#series"), t.typeSeries);
+    });
   }
+  if (Array.isArray(window.CHANNELS)) {
+    window.CHANNELS.forEach((c) => {
+      addItem(c.title || c.name, c.url || c.href || (c.id ? "#channel-" + c.id : "#channels"), t.typeChannel);
+    });
+  }
+  document.querySelectorAll(".movie-card").forEach((card) => {
+    const titleEl = card.querySelector(".movie-title, h3, h4, .title") || card;
+    const linkEl = card.closest("a") || card.querySelector("a");
+    addItem(titleEl.textContent, linkEl ? linkEl.getAttribute("href") : "#series", t.typeSeries);
+  });
+  document.querySelectorAll(".channel-row").forEach((row) => {
+    const titleEl = row.querySelector(".channel-name, .channel-title, h4, span") || row;
+    const linkEl = row.closest("a") || row.querySelector("a");
+    addItem(titleEl.textContent, linkEl ? linkEl.getAttribute("href") : "#channels", t.typeChannel);
+  });
+  return items;
+}
 
-  function applyLanguage(lang) {
-    const code = I18N[lang] ? lang : "hy";
-    const t = I18N[code];
-    try {
-      localStorage.setItem("hayerov_lang", code);
-    } catch (_) {}
-    document.documentElement.lang = code;
+function initDrawerControls() {
+  const switcher = document.querySelector(".drawer-lang-switcher");
+  if (switcher) {
+    switcher.innerHTML =
+      '<button type="button" class="drawer-lang-btn" data-lang="hy" aria-label="Հայերեն">' +
+        '<svg viewBox="0 0 36 24" xmlns="http://www.w3.org/2000/svg">' +
+          '<rect width="36" height="8" y="0" fill="#D90012"/>' +
+          '<rect width="36" height="8" y="8" fill="#0033A0"/>' +
+          '<rect width="36" height="8" y="16" fill="#F2A800"/>' +
+        '</svg>' +
+      '</button>' +
+      '<button type="button" class="drawer-lang-btn" data-lang="ru" aria-label="Русский">' +
+        '<svg viewBox="0 0 36 24" xmlns="http://www.w3.org/2000/svg">' +
+          '<rect width="36" height="8" y="0" fill="#FFFFFF"/>' +
+          '<rect width="36" height="8" y="8" fill="#0039A6"/>' +
+          '<rect width="36" height="8" y="16" fill="#D52B1E"/>' +
+        '</svg>' +
+      '</button>' +
+      '<button type="button" class="drawer-lang-btn" data-lang="en" aria-label="English">' +
+        '<svg viewBox="0 0 36 24" xmlns="http://www.w3.org/2000/svg">' +
+          '<rect width="36" height="24" fill="#012169"/>' +
+          '<path d="M0,0 L36,24 M36,0 L0,24" stroke="#FFFFFF" stroke-width="4.5"/>' +
+          '<path d="M0,0 L36,24 M36,0 L0,24" stroke="#C8102E" stroke-width="2.2"/>' +
+          '<path d="M18,0 V24 M0,12 H36" stroke="#FFFFFF" stroke-width="7"/>' +
+          '<path d="M18,0 V24 M0,12 H36" stroke="#C8102E" stroke-width="4"/>' +
+        '</svg>' +
+      '</button>';
 
-    document.querySelectorAll('.main-nav a[href="#home"], .drawer-panel a[href="#home"], .footer-links a[href="#home"]').forEach((el) => {
-      el.textContent = t.home;
-    });
-    document.querySelectorAll('.main-nav a[href="#series"], .drawer-panel a[href="#series"], .footer-links a[href="#series"]').forEach((el) => {
-      el.textContent = t.series;
-    });
-    document.querySelectorAll('.main-nav a[href="#channels"], .drawer-panel a[href="#channels"], .footer-links a[href="#channels"]').forEach((el) => {
-      el.textContent = t.channels;
-    });
-    document.querySelectorAll('[data-info-modal="telegram"]').forEach((el) => {
-      el.textContent = t.telegram;
-    });
-    document.querySelectorAll('[data-info-modal="advertising"]').forEach((el) => {
-      el.textContent = t.advertising;
-    });
-    document.querySelectorAll('[data-info-modal="contact"]').forEach((el) => {
-      el.textContent = t.contact;
-    });
-    document.querySelectorAll('[data-info-modal="about"]').forEach((el) => {
-      el.textContent = t.about;
-    });
-
-    const drawerSearchInput = document.querySelector(".drawer-search-input");
-    if (drawerSearchInput) {
-      drawerSearchInput.placeholder = t.searchPlaceholder;
-      drawerSearchInput.setAttribute("aria-label", t.searchPlaceholder);
-    }
-    const mainSearchInput = document.getElementById("searchInput");
-    if (mainSearchInput) {
-      mainSearchInput.placeholder = t.searchPlaceholder;
-    }
-
-    document.querySelectorAll(".ny-countdown [data-ny-unit]").forEach((el) => {
-      const u = el.getAttribute("data-ny-unit");
-      if (u && t[u]) el.textContent = t[u];
-    });
-
-    const donateTitle = document.getElementById("donateTitle");
-    if (donateTitle) donateTitle.textContent = t.support;
-    const donateFloat = document.getElementById("donateFloat");
-    if (donateFloat) {
-      donateFloat.setAttribute("title", t.support);
-      donateFloat.setAttribute("aria-label", t.support);
-    }
-
-    const footerHeadings = document.querySelectorAll(".site-footer .footer-heading");
-    if (footerHeadings[0]) footerHeadings[0].textContent = t.footerNav;
-    if (footerHeadings[1]) footerHeadings[1].textContent = t.footerInfo;
-    if (footerHeadings[2]) footerHeadings[2].textContent = t.footerTime;
-    const footerDesc = document.querySelector(".site-footer .movie-meta");
-    if (footerDesc) footerDesc.textContent = t.footerDesc;
-    const footerBottom = document.querySelector(".site-footer .footer-bottom");
-    if (footerBottom) footerBottom.textContent = t.footerCopy;
-
-    document.querySelectorAll(".drawer-lang-btn").forEach((btn) => {
-      btn.classList.toggle("active", btn.getAttribute("data-lang") === code);
+    switcher.querySelectorAll(".drawer-lang-btn").forEach((btn) => {
+      btn.addEventListener("click", () => applyLanguage(btn.dataset.lang));
     });
   }
 
-  window.applyLanguage = applyLanguage;
-
-  function initWinterTopStrip() {
-    if (!document.body.classList.contains("winter-season")) return;
-    const header = document.querySelector(".site-header");
-    if (!header || document.querySelector(".winter-top-strip")) return;
-
-    const strip = document.createElement("div");
-    strip.className = "winter-top-strip";
-    strip.innerHTML =
-      '<div class="winter-santa-flight" aria-hidden="true">' +
-      '<svg viewBox="0 0 260 56" width="240" height="50" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-      '<circle class="santa-star" cx="24" cy="12" r="1.8" fill="#ffd970"/>' +
-      '<circle class="santa-star" cx="92" cy="9" r="1.5" fill="#fff4b8"/>' +
-      '<circle class="santa-star" cx="168" cy="11" r="1.8" fill="#ffd970"/>' +
-      '<circle class="santa-star" cx="238" cy="14" r="1.5" fill="#fff4b8"/>' +
-      '<g class="santa-sleigh">' +
-      '<path d="M16 38 C24 44, 62 44, 72 36" stroke="#f5c542" stroke-width="2.5" stroke-linecap="round"/>' +
-      '<path d="M22 36 L26 24 L58 24 L66 32 L22 36 Z" fill="#d62828"/>' +
-      '<circle cx="40" cy="18" r="6" fill="#ffd6ba"/>' +
-      '<path d="M34 15 Q40 8 47 15 Z" fill="#d62828"/>' +
-      '<circle cx="48" cy="14" r="2.2" fill="#ffffff"/>' +
-      '<path d="M35 20 Q40 26 45 20" fill="#ffffff"/>' +
-      '</g>' +
-      '<line x1="66" y1="30" x2="174" y2="27" stroke="#f5c542" stroke-width="1.2" stroke-dasharray="3 2"/>' +
-      '<g class="reindeer-1" transform="translate(115,0)">' +
-      '<ellipse cx="22" cy="28" rx="11" ry="6" fill="#8d5524"/>' +
-      '<circle cx="33" cy="21" r="4.2" fill="#8d5524"/>' +
-      '<circle cx="37" cy="21" r="1.6" fill="#e63946"/>' +
-      '<path d="M31 17 L28 11 M33 17 L35 11" stroke="#c68642" stroke-width="1.4" stroke-linecap="round"/>' +
-      '<line class="deer-leg-a" x1="16" y1="33" x2="12" y2="45" stroke="#6f4119" stroke-width="2.2" stroke-linecap="round"/>' +
-      '<line class="deer-leg-b" x1="20" y1="33" x2="23" y2="45" stroke="#6f4119" stroke-width="2.2" stroke-linecap="round"/>' +
-      '<line class="deer-leg-b" x1="26" y1="33" x2="24" y2="45" stroke="#6f4119" stroke-width="2.2" stroke-linecap="round"/>' +
-      '<line class="deer-leg-a" x1="29" y1="33" x2="34" y2="45" stroke="#6f4119" stroke-width="2.2" stroke-linecap="round"/>' +
-      '</g>' +
-      '<g class="reindeer-2" transform="translate(168,0)">' +
-      '<ellipse cx="22" cy="27" rx="11" ry="6" fill="#9c602b"/>' +
-      '<circle cx="33" cy="20" r="4.2" fill="#9c602b"/>' +
-      '<circle cx="37" cy="20" r="1.7" fill="#e63946"/>' +
-      '<path d="M31 16 L28 10 M33 16 L35 10" stroke="#d49552" stroke-width="1.4" stroke-linecap="round"/>' +
-      '<line class="deer-leg-b" x1="16" y1="32" x2="12" y2="44" stroke="#7a481d" stroke-width="2.2" stroke-linecap="round"/>' +
-      '<line class="deer-leg-a" x1="20" y1="32" x2="23" y2="44" stroke="#7a481d" stroke-width="2.2" stroke-linecap="round"/>' +
-      '<line class="deer-leg-a" x1="26" y1="32" x2="24" y2="44" stroke="#7a481d" stroke-width="2.2" stroke-linecap="round"/>' +
-      '<line class="deer-leg-b" x1="29" y1="32" x2="34" y2="44" stroke="#7a481d" stroke-width="2.2" stroke-linecap="round"/>' +
-      '</g>' +
-      '</svg>' +
-      '</div>' +
-      '<div class="ny-countdown" aria-live="polite">' +
-      '<div class="ny-unit"><span class="ny-num" id="nyDays">00</span><span class="ny-label" data-ny-unit="days">Օր</span></div>' +
-      '<div class="ny-unit"><span class="ny-num" id="nyHours">00</span><span class="ny-label" data-ny-unit="hours">Ժամ</span></div>' +
-      '<div class="ny-unit"><span class="ny-num" id="nyMinutes">00</span><span class="ny-label" data-ny-unit="minutes">Րոպե</span></div>' +
-      '<div class="ny-unit"><span class="ny-num" id="nySeconds">00</span><span class="ny-label" data-ny-unit="seconds">Վայրկյան</span></div>' +
-      '</div>';
-
-    header.insertAdjacentElement("afterend", strip);
-
-    function updateCountdown() {
-      const now = new Date();
-      const target = new Date(now.getFullYear() + 1, 0, 1, 0, 0, 0);
-      const diff = Math.max(0, Math.floor((target.getTime() - now.getTime()) / 1000));
-      const d = Math.floor(diff / 86400);
-      const h = Math.floor((diff % 86400) / 3600);
-      const m = Math.floor((diff % 3600) / 60);
-      const s = diff % 60;
-      const dEl = document.getElementById("nyDays");
-      const hEl = document.getElementById("nyHours");
-      const mEl = document.getElementById("nyMinutes");
-      const sEl = document.getElementById("nySeconds");
-      if (dEl) dEl.textContent = String(d).padStart(2, "0");
-      if (hEl) hEl.textContent = String(h).padStart(2, "0");
-      if (mEl) mEl.textContent = String(m).padStart(2, "0");
-      if (sEl) sEl.textContent = String(s).padStart(2, "0");
-    }
-    updateCountdown();
-    window.setInterval(updateCountdown, 1000);
-  }
-
-  function initDrawerControls() {
-    const panel = document.querySelector(".drawer-panel");
-    if (!panel) return;
-
-    if (!panel.querySelector(".drawer-search-box")) {
-      const searchBox = document.createElement("div");
-      searchBox.className = "drawer-search-box";
-      searchBox.innerHTML =
-        '<input type="search" class="drawer-search-input" placeholder="Որոնել սերիալներ և ալիքներ..." autocomplete="off">' +
-        '<div class="drawer-search-results"></div>';
-
-      const head = panel.querySelector(".drawer-head");
-      if (head) head.insertAdjacentElement("afterend", searchBox);
-      else panel.prepend(searchBox);
-
-      const input = searchBox.querySelector(".drawer-search-input");
-      const resultsBox = searchBox.querySelector(".drawer-search-results");
-
-      input.addEventListener("input", function () {
-        const q = (input.value || "").trim().toLowerCase();
-        const mainInput = document.getElementById("searchInput");
-        if (mainInput) {
-          mainInput.value = input.value;
-          mainInput.dispatchEvent(new Event("input", { bubbles: true }));
-        }
-        if (!q) {
-          resultsBox.innerHTML = "";
-          return;
-        }
-        const matches = [];
-        document.querySelectorAll(".media-card, .channel-card, [data-title]").forEach((card) => {
-          const title = (card.getAttribute("data-title") || card.textContent || "").trim();
-          if (title && title.toLowerCase().includes(q) && matches.length < 8) {
-            matches.push({ title: title.slice(0, 60), el: card });
-          }
-        });
+  const searchInput = document.querySelector(".drawer-search-input");
+  const resultsBox = document.querySelector(".drawer-search-results");
+  if (searchInput && resultsBox) {
+    searchInput.addEventListener("input", () => {
+      const q = searchInput.value.trim().toLowerCase();
+      if (!q) {
         resultsBox.innerHTML = "";
-        matches.forEach((item) => {
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "drawer-search-result-item";
-          btn.textContent = item.title;
-          btn.addEventListener("click", function () {
-            item.el.click();
-          });
-          resultsBox.appendChild(btn);
-        });
-      });
-    }
-
-    if (!panel.querySelector(".drawer-lang-switcher")) {
-      const switcher = document.createElement("div");
-      switcher.className = "drawer-lang-switcher";
-      switcher.innerHTML =
-        '<button type="button" class="drawer-lang-btn" data-lang="hy">🇦🇲 AM</button>' +
-        '<button type="button" class="drawer-lang-btn" data-lang="ru">🇷🇺 RU</button>' +
-        '<button type="button" class="drawer-lang-btn" data-lang="en">🇺🇸 EN</button>';
-      panel.appendChild(switcher);
-
-      switcher.querySelectorAll(".drawer-lang-btn").forEach((btn) => {
-        btn.addEventListener("click", function () {
-          const lang = btn.getAttribute("data-lang") || "hy";
-          try {
-            history.pushState(null, "", "/" + lang);
-          } catch (_) {}
-          applyLanguage(lang);
-        });
-      });
-    }
-  }
-
-  function initProtection() {
-    document.addEventListener("contextmenu", function (e) {
-      e.preventDefault();
-    });
-    document.addEventListener("dragstart", function (e) {
-      e.preventDefault();
-    });
-    document.addEventListener("copy", function (e) {
-      const tag = e.target && e.target.tagName;
-      if (tag !== "INPUT" && tag !== "TEXTAREA") e.preventDefault();
-    });
-    document.addEventListener("cut", function (e) {
-      const tag = e.target && e.target.tagName;
-      if (tag !== "INPUT" && tag !== "TEXTAREA") e.preventDefault();
-    });
-    document.addEventListener("keydown", function (e) {
-      const tag = e.target && e.target.tagName;
-      if (tag === "INPUT" || tag === "TEXTAREA") return;
-      if (e.ctrlKey || e.metaKey) {
-        const k = (e.key || "").toLowerCase();
-        if (k === "c" || k === "s" || k === "u" || k === "a") {
-          e.preventDefault();
-        }
+        return;
       }
+      const lang = getInitialLang();
+      const t = I18N[lang] || I18N.hy;
+      const matches = getSearchItems(lang).filter((it) => it.title.toLowerCase().includes(q)).slice(0, 12);
+      if (!matches.length) {
+        resultsBox.innerHTML = '<div class="drawer-search-empty">' + t.noResults + '</div>';
+        return;
+      }
+      resultsBox.innerHTML = matches
+        .map((it) => '<a class="drawer-search-item" href="' + it.href.replace(/"/g, "&quot;") + '"><span>' + it.title.replace(/</g, "&lt;") + '</span><small>' + it.type + '</small></a>')
+        .join("");
     });
   }
+}
 
+function initProtection() {
+  document.addEventListener("contextmenu", (e) => {
+    if (e.target && (e.target.tagName === "VIDEO" || e.target.closest("video"))) {
+      e.preventDefault();
+    }
+  });
+}
+
+function init() {
+  initWinterLights();
   initWinterTopStrip();
   initDrawerControls();
+  initFooterSnowman();
   applyLanguage(getInitialLang());
   initProtection();
+  window.setInterval(() => updateFooterNyDays(getInitialLang()), 60000);
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", init);
+} else {
+  init();
+}
 })();
