@@ -22,7 +22,7 @@
       <p class="muted">Միացրեք ձեր GitHub հաշիվը՝ կառավարելու կայքի արդեն առկա տվյալները։</p>
       <label class="field-label" for="tokenInput">GitHub Fine-grained Personal Access Token</label>
       <input id="tokenInput" class="text-input token-input" type="password" autocomplete="new-password" autocapitalize="off" placeholder="github_pat_…" data-lpignore="true" spellcheck="false">
-      <div class="hint">Token-ի իրավունքը՝ միայն <b>vip01live/hdfilms</b> ռեպոզիտորի <b>Contents: Read and write</b>։ Token-ը պահվում է միայն բաց էջի հիշողության մեջ․ չի պահպանվում browser storage-ում և կջնջվի էջը թարմացնելիս կամ փակելիս։</div>
+      <div class="hint">Token-ի իրավունքը՝ միայն <b>36aMkpK/raksg5nsgs</b> ռեպոզիտորի <b>Contents: Read and write</b>։ Token-ը պահվում է միայն բաց էջի հիշողության մեջ․ չի պահպանվում browser storage-ում և կջնջվի էջը թարմացնելիս կամ փակելիս։</div>
       <button id="connectBtn" class="btn btn-primary btn-wide" type="button">Միանալ GitHub-ին <span>→</span></button>
       <div id="loginError" class="error-message" role="alert"></div>
       <div class="login-foot"><span class="status-dot"></span> Միացում՝ GitHub API-ի միջոցով · HTTPS</div>
@@ -50,7 +50,7 @@
         <button class="nav-item" data-tab="seo"><span class="nav-icon">◎</span> SEO կարգավորումներ</button>
       </nav>
       <div class="sidebar-bottom">
-        <div class="repo-card"><span class="status-dot"></span><div><b>GitHub կապակցված է</b><small>vip01live / hdfilms</small></div></div>
+        <div class="repo-card"><span class="status-dot"></span><div><b>GitHub կապակցված է</b><small>36aMkpK / raksg5nsgs</small></div></div>
         <button id="disconnectBtn" class="disconnect-btn" type="button">Դուրս գալ <span>↗</span></button>
       </div>
     </aside>
@@ -108,7 +108,13 @@
       <section class="panel" data-panel="settings">
         <div class="section-toolbar"><div><div class="eyebrow">ԿԱՅՔԻ ԿԱՌԱՎԱՐՈՒՄ</div><h2>Հիմնական կարգավորումներ</h2><p class="muted">Կարգավորեք կայքի անվանումը, լեզուն, ռեժիմը և կապի հղումները։</p></div><button id="saveSettingsBtn" class="btn btn-primary" type="button">Պահպանել</button></div>
         <div class="content-card form-card"><div class="form-grid"><div class="field-block"><label for="siteName">Կայքի անվանում</label><input id="siteName" class="text-input"></div><div class="field-block"><label for="defaultLang">Լռելյայն լեզու</label><select id="defaultLang" class="text-input"><option value="hy">Հայերեն (hy)</option><option value="ru">Ռուսերեն (ru)</option><option value="en">Անգլերեն (en)</option></select></div><div class="field-block"><label for="redirectDelay">Telegram վերահղման ուշացում (մվ)</label><input id="redirectDelay" class="text-input" type="number" min="0" step="100"></div><div class="field-block"><label for="dayStart">Ցերեկային ռեժիմի սկիզբ (ժամ)</label><input id="dayStart" class="text-input" type="number" min="0" max="23"></div><div class="field-block"><label for="nightStart">Գիշերային ռեժիմի սկիզբ (ժամ)</label><input id="nightStart" class="text-input" type="number" min="0" max="23"></div></div><div class="divider-line"></div><div class="card-heading"><div><h3>Կապի հղումներ</h3><p>Հղումները պահվում են կոդավորված տեսքով</p></div><span class="tag">BASE64</span></div><div class="form-grid"><div class="field-block"><label for="linkTelegram">Telegram ալիք</label><input id="linkTelegram" class="text-input" placeholder="https://t.me/..."></div><div class="field-block"><label for="linkSupport">Աջակցության բոտ</label><input id="linkSupport" class="text-input" placeholder="https://t.me/..."></div><div class="field-block"><label for="linkAds">Գովազդի բոտ</label><input id="linkAds" class="text-input" placeholder="https://t.me/..."></div><div class="field-block"><label for="linkEmail">Էլ. փոստ</label><input id="linkEmail" class="text-input" placeholder="name@example.com"></div></div></div>
-      </section>
+      
+        <div class="content-card form-card" style="margin-top:18px">
+          <div class="card-heading"><div><h3>Գովազդային JavaScript</h3><p>Տեղադրեք գովազդային հարթակի ամբողջական script կոդը։ Այն կգործի կայքի բոլոր հանրային էջերում։</p></div><button id="saveAdScriptBtn" class="btn btn-primary" type="button">Պահպանել գովազդը</button></div>
+          <div class="field-block"><label for="adScriptCode">Գովազդի script կոդը</label><textarea id="adScriptCode" class="code-input" spellcheck="false" rows="6" placeholder="&lt;script src=&quot;https://...&quot; async&gt;&lt;/script&gt;"></textarea><small>Տեղադրեք ամբողջական script թեգը՝ src հղումով և անհրաժեշտ data-ատրիբուտներով։ Դատարկ դաշտը կանջատի գովազդը։</small></div>
+          <div class="hint">Կոդը պահվում է config/ads.json ֆայլում և ավտոմատ բեռնվում է կայքի բոլոր հրապարակային էջերում։</div>
+        </div>
+</section>
 
       <section class="panel" data-panel="seo">
         <div class="section-toolbar"><div><div class="eyebrow">ՈՐՈՆՈՂԱԿԱՆ ՀԱՄԱԿԱՐԳԵՐ</div><h2>SEO կարգավորումներ</h2><p class="muted">Փոփոխությունները կկիրառվեն գլխավոր էջի metadata-ում։</p></div><button id="saveSeoBtn" class="btn btn-primary" type="button">Պահպանել</button></div>

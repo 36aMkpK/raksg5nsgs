@@ -1,7 +1,7 @@
 (() => {
   "use strict";
 
-  const REPO = "vip01live/hdfilms";
+  const REPO = "36aMkpK/raksg5nsgs";
   const BRANCH = "main";
   const API = "https://api.github.com/repos/" + REPO;
   const $ = (id) => document.getElementById(id);
@@ -13,6 +13,7 @@
     series: [],
     settings: {},
     donation: {},
+    ads: {},
     schedule: [],
     editor: null,
     uploadTarget: null
@@ -366,6 +367,7 @@
       "data/channels.js",
       "data/series.js",
       "config/settings.js",
+      "config/ads.json",
       "data/donation/donation-config.js",
       "data/schedule.js",
       "index.html",
@@ -386,6 +388,7 @@
       return copy;
     });
     state.settings = parseSettings(map["config/settings.js"].text);
+    state.ads = JSON.parse(map["config/ads.json"].text);
     state.donation = parseJsObjectAssignment(map["data/donation/donation-config.js"].text, "HAYEROV_DONATION");
     state.schedule = parseSchedule(map["data/schedule.js"].text);
     renderAll();
@@ -475,6 +478,7 @@
     $("linkSupport").value = state.settings.links.supportBot || "";
     $("linkAds").value = state.settings.links.adsBot || "";
     $("linkEmail").value = state.settings.links.email || "";
+    $("adScriptCode").value = state.ads.script || "";
   }
 
   function renderDonation() {
@@ -893,6 +897,34 @@
     showToast("Հիմնական կարգավորումները պահպանվեցին։");
   }
 
+
+  function validateAdScript(source) {
+    if (!source) return;
+    const parsed = new DOMParser().parseFromString(source, "text/html");
+    const scripts = parsed.querySelectorAll("script");
+    if (scripts.length !== 1 || !scripts[0].hasAttribute("src")) {
+      throw new Error("Տեղադրեք մեկ ամբողջական script թեգ՝ արտաքին src հղումով։");
+    }
+    if ((scripts[0].textContent || "").trim()) {
+      throw new Error("Գովազդային կոդը պետք է լինի արտաքին script հղում, ոչ թե inline JavaScript։");
+    }
+    let url;
+    try { url = new URL(scripts[0].getAttribute("src"), window.location.href); }
+    catch (_) { throw new Error("Գովազդի src հղումը սխալ է։"); }
+    if (url.protocol !== "https:") {
+      throw new Error("Գովազդի հղումը պետք է սկսվի https:// հասցեով։");
+    }
+  }
+
+  async function saveAdScript() {
+    const script = $("adScriptCode").value.trim();
+    validateAdScript(script);
+    const config = { enabled: !!script, script: script };
+    await saveText("config/ads.json", JSON.stringify(config, null, 2) + "\n", "Update global advertising script via admin");
+    state.ads = config;
+    showToast(script ? "Գովազդային կոդը պահպանվեց բոլոր էջերի համար։" : "Գովազդը անջատվեց բոլոր էջերում։");
+  }
+
   async function saveDonation() {
     const methods = collectWallets();
     if (methods.some((item) => !item.name || !item.address)) {
@@ -1103,6 +1135,7 @@
     $("saveScheduleBtn").addEventListener("click", () => runSave($("saveScheduleBtn"), saveSchedule));
     $("saveDonationBtn").addEventListener("click", () => runSave($("saveDonationBtn"), saveDonation));
     $("saveSettingsBtn").addEventListener("click", () => runSave($("saveSettingsBtn"), saveSettings));
+    $("saveAdScriptBtn").addEventListener("click", () => runSave($("saveAdScriptBtn"), saveAdScript));
     $("saveSeoBtn").addEventListener("click", () => runSave($("saveSeoBtn"), saveSeo));
 
     $("addWalletBtn").addEventListener("click", () => {
