@@ -452,6 +452,23 @@ function getSearchItems(lang) {
 }
 
 function initDrawerControls() {
+  const panel = document.querySelector(".drawer-panel");
+  if (panel) {
+    const head = panel.querySelector(".drawer-head");
+    const firstLink = panel.querySelector(".drawer-link");
+    if (!panel.querySelector(".drawer-search-box")) {
+      const searchBox = document.createElement("div");
+      searchBox.className = "drawer-search-box";
+      searchBox.innerHTML = '<input class="drawer-search-input" type="search" placeholder="Որոնել..."><div class="drawer-search-results"></div>';
+      if (head) { head.insertAdjacentElement("afterend", searchBox); } else if (firstLink) { firstLink.insertAdjacentElement("beforebegin", searchBox); } else { panel.appendChild(searchBox); }
+    }
+    if (!panel.querySelector(".drawer-lang-switcher")) {
+      const langSwitcher = document.createElement("div");
+      langSwitcher.className = "drawer-lang-switcher";
+      const searchBoxEl = panel.querySelector(".drawer-search-box");
+      if (searchBoxEl) { searchBoxEl.insertAdjacentElement("afterend", langSwitcher); } else if (head) { head.insertAdjacentElement("afterend", langSwitcher); } else if (firstLink) { firstLink.insertAdjacentElement("beforebegin", langSwitcher); } else { panel.appendChild(langSwitcher); }
+    }
+  }
   const switcher = document.querySelector(".drawer-lang-switcher");
   if (switcher) {
     switcher.innerHTML =
