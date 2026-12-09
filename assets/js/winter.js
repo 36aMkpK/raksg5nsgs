@@ -2,7 +2,7 @@
   "use strict";
 
   if (!document.body || document.getElementById("winterSnowLayer")) return;
-
+  const month = new Date().getMonth(); if (month === 11 || month === 0 || month === 1) document.body.classList.add("winter-season");
   const reduceMotion = window.matchMedia &&
     window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
