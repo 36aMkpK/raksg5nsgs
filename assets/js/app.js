@@ -32,6 +32,10 @@
         <article class="slide" data-url="${escapeHTML(item.landingUrl)}">
           ${imgHtml}
           <div class="slide-scrim"></div>
+          <span class="winter-snow-cap winter-snow-cap-a" aria-hidden="true"></span>
+          <span class="winter-snow-cap winter-snow-cap-b" aria-hidden="true"></span>
+          <span class="winter-snow-cap winter-snow-cap-c" aria-hidden="true"></span>
+          <span class="winter-snow-cap winter-snow-cap-d" aria-hidden="true"></span>
           <div class="slide-content">
             <h2 class="slide-title">${escapeHTML(item.title)}</h2>
           </div>
