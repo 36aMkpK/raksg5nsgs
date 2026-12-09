@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Վազգեն վերջին Սպարապետը</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html, body {height:100%;}
+body{
+    font-family:'Inter',sans-serif;
+    background:linear-gradient(135deg,#0f172a,#111827);
+    color:#fff;
+    user-select:none;
+    display:flex;
+    flex-direction:column;
+}
+
+.container{
+    max-width:1000px;
+    margin:auto;
+    padding:40px 20px;
+    flex:1; /* allows footer to stick at bottom */
+}
+
+h1{
+    text-align:center;
+    margin-bottom:25px;
+    font-size:32px; /* ավելի մեծ ու սիրուն */
+    font-weight:800;
+    letter-spacing:1.2px;
+    color:#f3f4f6;
+}
+
+/* Player */
+.player-wrapper{
+    position:relative;
+    width:100%;
+    aspect-ratio:16/9;
+    background:#000;
+    border-radius:16px;
+    overflow:hidden;
+    box-shadow:0 15px 50px rgba(0,0,0,0.7);
+    cursor:pointer;
+}
+
+/* Fake player preview */
+.fake-player{
+    position:absolute;
+    inset:0;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
+
+.play-button{
+    width:80px;
+    height:80px;
+    border-radius:50%;
+    background:rgba(255,255,255,0.1);
+    backdrop-filter:blur(5px);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    transition:.3s;
+}
+
+.play-button:hover{
+    transform:scale(1.1);
+}
+
+.play-button svg{
+    width:35px;
+    height:35px;
+    fill:#fff;
+}
+
+/* Overlay */
+.overlay{
+    position:absolute;
+    inset:0;
+    background:rgba(0,0,0,0.95);
+    display:none;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    text-align:center;
+    padding:25px;
+}
+
+.countdown{
+    position:absolute;
+    top:15px;
+    right:20px;
+    font-size:24px;
+    font-weight:700;
+    color:#ff4d4d;
+}
+
+.small-warning{
+    font-size:13px;
+    color:#9ca3af;
+    max-width:520px;
+    line-height:1.6;
+}
+
+/* iframe */
+iframe{
+    width:100%;
+    height:100%;
+    border:none;
+    display:none;
+}
+
+/* Buttons */
+.telegram-btn{
+    margin-top:30px;
+    padding:12px 25px;
+    border:none;
+    border-radius:10px;
+    background:#0088cc;
+    color:#fff;
+    font-weight:600;
+    cursor:pointer;
+    transition:.3s;
+}
+
+.telegram-btn:hover{
+    background:#00a2f2;
+}
+
+.share-section{
+    text-align:center;
+    margin-top:25px;
+}
+
+.share-btn{
+    padding:12px 30px;
+    border:none;
+    border-radius:12px;
+    background:#6366f1;
+    color:#fff;
+    font-weight:600;
+    cursor:pointer;
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+}
+
+/* Description */
+.description{
+    margin-top:35px;
+    font-size:15px;
+    color:#d1d5db;
+    line-height:1.8;
+}
+
+/* Footer */
+.footer{
+    padding:20px;
+    text-align:center;
+    background:#0b1120;
+    color:#888;
+    font-size:13px;
+}
+</style>
+
+  
+    
+</head>
+<body>
+
+<div class="container">
+
+<h1>Վազգեն վերջին Սպարապետը</h1>
+
+<div class="player-wrapper" id="player">
+
+    <!-- Fake preview -->
+    <div class="fake-player" id="preview">
+        <div class="play-button">
+            <svg viewBox="0 0 24 24">
+                <path d="M8 5v14l11-7z"/>
+            </svg>
+        </div>
+    </div>
+
+    <!-- Countdown Overlay -->
+    <div class="overlay" id="overlay">
+        <div class="countdown" id="countdown">10</div>
+        <p class="small-warning" id="warningText">
+        Եթե ապաբաժանորդագրվեք մեր հովանավոր ալիքներից, ցավոք այլևս չեք կարողանա սերիալները դիտել անվճար։<br><br>
+        Խնդրում ենք չբլոկավորել բոտը, որպեսզի առաջինը տեղեկանաք նոր սերիալների թողարկումների մասին և չկորցնեք ոչ մի սերիա։
+        </p>
+    </div>
+
+    <!-- Movie -->
+    <iframe id="movieFrame" allowfullscreen></iframe>
+
+</div>
+
+<!-- Telegram button -->
+<div style="text-align:center;">
+<button class="telegram-btn" onclick="openTelegram()">
+Ֆիլմը ձեզ ներկայացնում է hayerov_tv տելեգրամյան ալիքը
+</button>
+</div>
+
+<!-- Share button -->
+<div class="share-section">
+<button class="share-btn" onclick="copyLink()">ԿԻՍՎԵԼ</button>
+</div>
+
+<!-- Movie description -->
+<div class="description">
+Ֆիլմը պատմում է Սպարապետ Վազգեն Սարգսյանի կյանքի մասին՝ հիմնված բացառապես իրական փաստերի վրա։ Ներկայացվում է նրա պայքարը՝ մանկությունից մինչև ողբերգական մահը 1999 թվականի հոկտեմբերի 27-ին Հայաստանի Ազգային ժողովում տեղի ունեցած ահաբեկչական հարձակման ժամանակ։ Սյուժեի կարևոր հատվածը վերաբերում է 80-ականների վերջի և 90-ականների սկզբի Ղարաբաղյան ազատամարտի իրադարձություններին։
+</div>
+
+</div>
+
+<!-- Footer -->
+<div class="footer">
+hayerov_tv 2023 - <span id="year"></span>
+</div>
+
+<script>
+// dynamic year
+document.getElementById("year").textContent = new Date().getFullYear();
+
+// disable copy & right click
+document.addEventListener("contextmenu",e=>e.preventDefault());
+document.addEventListener("copy",e=>e.preventDefault());
+
+// telegram
+function openTelegram(){
+window.open("https://t.me/hayerov_tv","_blank");
+}
+
+// share
+function copyLink(){
+navigator.clipboard.writeText("https://t.me/hayerov_tv");
+alert("Հղումը պատճենվեց");
+}
+
+// Player click logic
+let started=false;
+const player=document.getElementById("player");
+const preview=document.getElementById("preview");
+const overlay=document.getElementById("overlay");
+const countdown=document.getElementById("countdown");
+const iframe=document.getElementById("movieFrame");
+const warningText=document.getElementById("warningText");
+
+player.addEventListener("click",function(){
+if(started) return;
+started=true;
+
+preview.style.display="none";
+overlay.style.display="flex";
+warningText.style.display="block";
+
+let seconds=0;
+countdown.textContent=seconds;
+
+let timer=setInterval(()=>{
+seconds--;
+countdown.textContent=seconds;
+if(seconds<=0){
+clearInterval(timer);
+overlay.style.display="none";
+iframe.style.display="block";
+iframe.src="https://quadriga-as.stloadi.live/?token_movie=f5dd6adafff31a5807b40b1e25d3ae&token=c894413675c4076abfa7fd8ebe175a";
+}
+},1000);
+});
+</script>
+
+</body>
+</html>
