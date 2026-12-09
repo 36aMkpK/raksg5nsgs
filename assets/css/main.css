@@ -833,45 +833,45 @@ body { isolation: auto; }
 body.winter-season .winter-snow-cap {
   position: absolute;
   z-index: 5;
-  top: 0;
+  top: -2px;
   display: block;
   pointer-events: none;
   background-repeat: no-repeat;
   background-size: contain; background-position: top center;
   filter: drop-shadow(0 2px 2px rgba(17, 34, 51, 0.16));
 }
-body.winter-season .winter-snow-cap-a { left: 0; width: 220px; height: 108px; background-image: url("/assets/images/winter/snow-01.svg?v=20261209-winterclean"); }
-body.winter-season .winter-snow-cap-b { left: 39%; width: 166px; height: 91px; background-image: url("/assets/images/winter/snow-02.svg?v=20261209-winterclean"); }
-body.winter-season .winter-snow-cap-c { right: 12%; width: 160px; height: 98px; background-image: url("/assets/images/winter/snow-06.svg?v=20261209-winterclean"); }
-body.winter-season .winter-snow-cap-d { right: 0; width: 180px; height: 72px; background-image: url("/assets/images/winter/snow-09.svg?v=20261209-winterclean"); }
+body.winter-season .winter-snow-cap-a { left: 2%; width: 120px; height: 42px; background-image: url("/assets/images/winter/snow-01.svg?v=20261209-winterclean"); }
+body.winter-season .winter-snow-cap-b { left: 42%; width: 105px; height: 38px; background-image: url("/assets/images/winter/snow-02.svg?v=20261209-winterclean"); }
+body.winter-season .winter-snow-cap-c { right: 3%; width: 110px; height: 40px; background-image: url("/assets/images/winter/snow-06.svg?v=20261209-winterclean"); }
+body.winter-season .winter-snow-cap-d { display: none; }
 
-.slide:nth-child(8n + 2) .winter-snow-cap-a { left: 3%; width: 178px; height: 74px; background-image: url("/assets/images/winter/snow-04.svg?v=20261209-winterclean"); }
-.slide:nth-child(8n + 2) .winter-snow-cap-b { left: 47%; width: 145px; height: 82px; background-image: url("/assets/images/winter/snow-05.svg?v=20261209-winterclean"); }
-.slide:nth-child(8n + 2) .winter-snow-cap-c { right: 1%; width: 190px; height: 76px; background-image: url("/assets/images/winter/snow-09.svg?v=20261209-winterclean"); }
-.slide:nth-child(8n + 2) .winter-snow-cap-d { right: 37%; width: 118px; height: 71px; background-image: url("/assets/images/winter/snow-08.svg?v=20261209-winterclean"); }
-.slide:nth-child(8n + 3) .winter-snow-cap-a { left: 15%; width: 200px; height: 161px; background-image: url("/assets/images/winter/snow-03.svg?v=20261209-winterclean"); }
-.slide:nth-child(8n + 3) .winter-snow-cap-b { left: 66%; width: 185px; height: 80px; background-image: url("/assets/images/winter/snow-07.svg?v=20261209-winterclean"); }
-.slide:nth-child(8n + 3) .winter-snow-cap-c { right: auto; left: 0; width: 120px; height: 68px; background-image: url("/assets/images/winter/snow-02.svg?v=20261209-winterclean"); }
+.slide:nth-child(8n + 2) .winter-snow-cap-a { left: 4%; width: 120px; height: 40px; background-image: url("/assets/images/winter/snow-04.svg?v=20261209-winterclean"); }
+.slide:nth-child(8n + 2) .winter-snow-cap-b { left: 45%; width: 110px; height: 38px; background-image: url("/assets/images/winter/snow-05.svg?v=20261209-winterclean"); }
+.slide:nth-child(8n + 2) .winter-snow-cap-c { right: 3%; width: 125px; height: 42px; background-image: url("/assets/images/winter/snow-09.svg?v=20261209-winterclean"); }
+.slide:nth-child(8n + 2) .winter-snow-cap-d { display: none; }
+.slide:nth-child(8n + 3) .winter-snow-cap-a { left: 15%; width: 85px; height: 44px; background-image: url("/assets/images/winter/snow-03.svg?v=20261209-winterclean"); }
+.slide:nth-child(8n + 3) .winter-snow-cap-b { left: 44%; width: 115px; height: 40px; background-image: url("/assets/images/winter/snow-07.svg?v=20261209-winterclean"); }
+.slide:nth-child(8n + 3) .winter-snow-cap-c { right: 5%; width: 105px; height: 38px; background-image: url("/assets/images/winter/snow-02.svg?v=20261209-winterclean"); }
 .slide:nth-child(8n + 3) .winter-snow-cap-d { display: none; }
-.slide:nth-child(8n + 4) .winter-snow-cap-a { left: 0; width: 160px; height: 49px; background-image: url("/assets/images/winter/snow-04.svg?v=20261209-winterclean"); }
-.slide:nth-child(8n + 4) .winter-snow-cap-b { left: 31%; width: 240px; height: 74px; background-image: url("/assets/images/winter/snow-04.svg?v=20261209-winterclean"); }
-.slide:nth-child(8n + 4) .winter-snow-cap-c { right: 0; width: 145px; height: 82px; background-image: url("/assets/images/winter/snow-08.svg?v=20261209-winterclean"); }
+.slide:nth-child(8n + 4) .winter-snow-cap-a { left: 2%; width: 115px; height: 36px; background-image: url("/assets/images/winter/snow-04.svg?v=20261209-winterclean"); }
+.slide:nth-child(8n + 4) .winter-snow-cap-b { left: 40%; width: 130px; height: 42px; background-image: url("/assets/images/winter/snow-04.svg?v=20261209-winterclean"); }
+.slide:nth-child(8n + 4) .winter-snow-cap-c { right: 3%; width: 110px; height: 40px; background-image: url("/assets/images/winter/snow-08.svg?v=20261209-winterclean"); }
 .slide:nth-child(8n + 4) .winter-snow-cap-d { display: none; }
-.slide:nth-child(8n + 5) .winter-snow-cap-a { left: 8%; width: 185px; height: 90px; background-image: url("/assets/images/winter/snow-02.svg?v=20261209-winterclean"); }
-.slide:nth-child(8n + 5) .winter-snow-cap-b { left: 49%; width: 175px; height: 76px; background-image: url("/assets/images/winter/snow-07.svg?v=20261209-winterclean"); }
-.slide:nth-child(8n + 5) .winter-snow-cap-c { right: 0; width: 125px; height: 52px; background-image: url("/assets/images/winter/snow-05.svg?v=20261209-winterclean"); }
+.slide:nth-child(8n + 5) .winter-snow-cap-a { left: 8%; width: 120px; height: 42px; background-image: url("/assets/images/winter/snow-02.svg?v=20261209-winterclean"); }
+.slide:nth-child(8n + 5) .winter-snow-cap-b { left: 49%; width: 115px; height: 40px; background-image: url("/assets/images/winter/snow-07.svg?v=20261209-winterclean"); }
+.slide:nth-child(8n + 5) .winter-snow-cap-c { right: 2%; width: 105px; height: 38px; background-image: url("/assets/images/winter/snow-05.svg?v=20261209-winterclean"); }
 .slide:nth-child(8n + 5) .winter-snow-cap-d { display: none; }
-.slide:nth-child(8n + 6) .winter-snow-cap-a { left: 0; width: 190px; height: 80px; background-image: url("/assets/images/winter/snow-09.svg?v=20261209-winterclean"); }
-.slide:nth-child(8n + 6) .winter-snow-cap-b { left: 44%; width: 135px; height: 83px; background-image: url("/assets/images/winter/snow-03.svg?v=20261209-winterclean"); }
-.slide:nth-child(8n + 6) .winter-snow-cap-c { right: 6%; width: 190px; height: 116px; background-image: url("/assets/images/winter/snow-06.svg?v=20261209-winterclean"); }
+.slide:nth-child(8n + 6) .winter-snow-cap-a { left: 3%; width: 125px; height: 42px; background-image: url("/assets/images/winter/snow-09.svg?v=20261209-winterclean"); }
+.slide:nth-child(8n + 6) .winter-snow-cap-b { left: 44%; width: 85px; height: 46px; background-image: url("/assets/images/winter/snow-03.svg?v=20261209-winterclean"); }
+.slide:nth-child(8n + 6) .winter-snow-cap-c { right: 6%; width: 125px; height: 44px; background-image: url("/assets/images/winter/snow-06.svg?v=20261209-winterclean"); }
 .slide:nth-child(8n + 6) .winter-snow-cap-d { display: none; }
-.slide:nth-child(8n + 7) .winter-snow-cap-a { left: 21%; width: 225px; height: 97px; background-image: url("/assets/images/winter/snow-07.svg?v=20261209-winterclean"); }
-.slide:nth-child(8n + 7) .winter-snow-cap-b { left: 0; width: 135px; height: 83px; background-image: url("/assets/images/winter/snow-03.svg?v=20261209-winterclean"); }
-.slide:nth-child(8n + 7) .winter-snow-cap-c { right: 0; width: 140px; height: 78px; background-image: url("/assets/images/winter/snow-08.svg?v=20261209-winterclean"); }
+.slide:nth-child(8n + 7) .winter-snow-cap-a { left: 16%; width: 130px; height: 44px; background-image: url("/assets/images/winter/snow-07.svg?v=20261209-winterclean"); }
+.slide:nth-child(8n + 7) .winter-snow-cap-b { left: 42%; width: 85px; height: 46px; background-image: url("/assets/images/winter/snow-03.svg?v=20261209-winterclean"); }
+.slide:nth-child(8n + 7) .winter-snow-cap-c { right: 3%; width: 110px; height: 40px; background-image: url("/assets/images/winter/snow-08.svg?v=20261209-winterclean"); }
 .slide:nth-child(8n + 7) .winter-snow-cap-d { display: none; }
-.slide:nth-child(8n) .winter-snow-cap-a { left: 0; width: 175px; height: 69px; background-image: url("/assets/images/winter/snow-08.svg?v=20261209-winterclean"); }
-.slide:nth-child(8n) .winter-snow-cap-b { left: 40%; width: 210px; height: 91px; background-image: url("/assets/images/winter/snow-01.svg?v=20261209-winterclean"); }
-.slide:nth-child(8n) .winter-snow-cap-c { right: 4%; width: 130px; height: 52px; background-image: url("/assets/images/winter/snow-09.svg?v=20261209-winterclean"); }
+.slide:nth-child(8n) .winter-snow-cap-a { left: 4%; width: 120px; height: 40px; background-image: url("/assets/images/winter/snow-08.svg?v=20261209-winterclean"); }
+.slide:nth-child(8n) .winter-snow-cap-b { left: 40%; width: 130px; height: 44px; background-image: url("/assets/images/winter/snow-01.svg?v=20261209-winterclean"); }
+.slide:nth-child(8n) .winter-snow-cap-c { right: 4%; width: 105px; height: 38px; background-image: url("/assets/images/winter/snow-09.svg?v=20261209-winterclean"); }
 .slide:nth-child(8n) .winter-snow-cap-d { display: none; }
 
 .movie-card { min-width: 0; padding-top: 0; }
@@ -988,11 +988,11 @@ body.winter-season .brand-tv::before {
   content: "";
   position: absolute;
   z-index: 5;
-  left: -6px; top: -12px;
+  left: -5px; top: -8px;
   width: 22px; height: 16px;
   background: url("/assets/images/winter/santa-hat.svg?v=20261209-winterclean") center / contain no-repeat;
-  transform: rotate(-16deg);
-  transform-origin: 65% 90%;
+  transform: rotate(-14deg);
+  transform-origin: 55% 88%;
   pointer-events: none;
   filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.22));
 }
@@ -1010,10 +1010,10 @@ body.winter-season .brand-tv::before {
     margin-top: 14px;
     margin-bottom: 34px;
   }
-  body.winter-season .winter-snow-cap-a { width: 27vw; height: 13.5vw; }
-  body.winter-season .winter-snow-cap-b { left: 40%; width: 22vw; height: 11vw; }
-  body.winter-season .winter-snow-cap-c { right: 1%; width: 19vw; height: 11.5vw; }
-  body.winter-season .winter-snow-cap-d { width: 17vw; height: 6.8vw; }
+  body.winter-season .winter-snow-cap-a { width: 22vw; height: 8vw; }
+  body.winter-season .winter-snow-cap-b { left: 40%; width: 19vw; height: 7vw; }
+  body.winter-season .winter-snow-cap-c { right: 2%; width: 20vw; height: 7.5vw; }
+  body.winter-season .winter-snow-cap-d { display: none; }
   body.winter-season .movie-card::before { width: 66px; height: 33px; }
   body.winter-season .movie-card:nth-child(8n + 2)::before { width: 48px; height: 26px; }
   body.winter-season .movie-card:nth-child(8n + 3)::before { width: 40px; height: 32px; }
@@ -1031,13 +1031,13 @@ body.winter-season .brand-tv::before {
   body.winter-season .channel-row:nth-child(8n + 6)::before { width: 42px; height: 21px; }
   body.winter-season .channel-row:nth-child(8n + 7)::before { width: 47px; height: 23px; }
   body.winter-season .channel-row:nth-child(8n)::before { width: 39px; height: 20px; }
-  body.winter-season .brand-tv::before { left: -4px; top: -10px; width: 19px; height: 14px; }
+  body.winter-season .brand-tv::before { left: -4px; top: -7px; width: 19px; height: 14px; }
 }
 @media (max-width: 420px) {
   .hero-slider { height: 220px; }
-  body.winter-season .winter-snow-cap-a { width: 27vw; height: 13.5vw; }
-  body.winter-season .winter-snow-cap-b { width: 21vw; height: 10.5vw; }
-  body.winter-season .winter-snow-cap-c { width: 18vw; height: 11vw; }
-  body.winter-season .winter-snow-cap-d { width: 15vw; height: 6vw; }
+  body.winter-season .winter-snow-cap-a { width: 21vw; height: 7.5vw; }
+  body.winter-season .winter-snow-cap-b { width: 18vw; height: 6.5vw; }
+  body.winter-season .winter-snow-cap-c { width: 19vw; height: 7vw; }
+  body.winter-season .winter-snow-cap-d { display: none; }
 }
 
