@@ -989,3 +989,255 @@ body {
   }
 }
 
+/* WINTER SEASON — refined snow trims and full-bleed hero */
+body {
+  isolation: auto;
+}
+
+/* Put snowfall above the page background, but behind every page element. */
+#winterSnowLayer {
+  z-index: 0 !important;
+}
+
+.container,
+.site-footer,
+.loader-screen {
+  position: relative;
+  z-index: 1;
+}
+
+.site-header {
+  z-index: 1000;
+}
+
+/* Full browser-width hero slider, not constrained by the content container. */
+.hero-slider {
+  width: 100vw;
+  max-width: none;
+  height: clamp(280px, 42vw, 660px);
+  margin-top: 24px;
+  margin-bottom: 48px;
+  margin-left: calc(50% - 50vw);
+  margin-right: calc(50% - 50vw);
+  border: 0;
+  border-radius: 0;
+  box-shadow: 0 26px 64px rgba(0, 0, 0, 0.32);
+}
+
+.slider-track,
+.slide {
+  height: 100%;
+}
+
+.slide {
+  aspect-ratio: auto;
+}
+
+.slide-bg {
+  object-fit: cover;
+  object-position: center;
+}
+
+/* A narrow snow bank along the top rim only; no falling snow over the artwork or title. */
+.hero-slider::before {
+  content: "";
+  position: absolute;
+  z-index: 7;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: clamp(24px, 3.1vw, 48px);
+  background: url("/assets/images/winter/snow-ledge-wide.svg") center top / 100% 100% no-repeat;
+  pointer-events: none;
+}
+
+@media (min-width: 1100px) {
+  .hero-slider {
+    height: clamp(440px, 42vw, 680px);
+    margin-top: 30px;
+    margin-bottom: 62px;
+    border-radius: 0;
+  }
+
+  .slide-content {
+    padding-left: clamp(48px, 8vw, 150px);
+  }
+}
+
+@media (max-width: 780px) {
+  .hero-slider {
+    height: clamp(245px, 58vw, 390px);
+    margin-top: 14px;
+    margin-bottom: 34px;
+  }
+
+  .slide {
+    aspect-ratio: auto;
+  }
+
+  .hero-slider::before {
+    height: 24px;
+  }
+}
+
+/* Flat vector Santa hat, placed over the site name. */
+.brand-logo {
+  gap: 0 !important;
+}
+
+.brand-wordmark {
+  position: relative;
+  isolation: isolate;
+  overflow: visible;
+}
+
+.brand-logo .brand-wordmark::before {
+  content: "";
+  position: absolute;
+  z-index: 5;
+  left: 24px;
+  top: -27px;
+  width: 62px;
+  height: 46px;
+  background: url("/assets/images/winter/santa-hat.svg") center / contain no-repeat;
+  pointer-events: none;
+  transform-origin: 72% 88%;
+  animation: winterHatBob 4.8s ease-in-out infinite;
+}
+
+.brand-logo .brand-wordmark::after {
+  content: none;
+  display: none;
+}
+
+@keyframes winterHatBob {
+  0%, 100% { transform: rotate(-4deg) translateY(0); }
+  50% { transform: rotate(-1deg) translateY(-1.5px); }
+}
+
+/* The reference-style snow and icicles sit on the card edges, not on their artwork. */
+.movie-card {
+  position: relative;
+  padding-top: 27px;
+}
+
+.movie-card::before {
+  content: "";
+  position: absolute;
+  z-index: 4;
+  top: 0;
+  left: 1%;
+  width: 98%;
+  height: 34px;
+  border-radius: 0;
+  background: url("/assets/images/winter/snow-ledge-01.svg") center top / 100% 100% no-repeat;
+  filter: drop-shadow(0 3px 2px rgba(18, 40, 64, 0.16));
+  pointer-events: none;
+}
+
+.movie-card:nth-child(4n + 2)::before {
+  left: 7%;
+  width: 88%;
+  height: 29px;
+  background-image: url("/assets/images/winter/snow-ledge-02.svg");
+}
+
+.movie-card:nth-child(4n + 3)::before {
+  left: 0;
+  width: 100%;
+  height: 39px;
+  background-image: url("/assets/images/winter/snow-ledge-03.svg");
+}
+
+.movie-card:nth-child(4n)::before {
+  left: 12%;
+  width: 80%;
+  height: 27px;
+  background-image: url("/assets/images/winter/snow-ledge-02.svg");
+}
+
+.channel-row {
+  position: relative;
+  margin-top: 8px;
+}
+
+.channel-row::before {
+  content: "";
+  position: absolute;
+  z-index: 3;
+  top: -13px;
+  left: 4%;
+  width: 55%;
+  height: 31px;
+  background: url("/assets/images/winter/snow-ledge-02.svg") center top / 100% 100% no-repeat;
+  filter: drop-shadow(0 2px 2px rgba(18, 40, 64, 0.14));
+  pointer-events: none;
+}
+
+.channel-row:nth-child(3n + 2)::before {
+  left: 34%;
+  width: 40%;
+  height: 26px;
+  background-image: url("/assets/images/winter/snow-ledge-03.svg");
+}
+
+.channel-row:nth-child(3n)::before {
+  left: 63%;
+  width: 31%;
+  height: 34px;
+  background-image: url("/assets/images/winter/snow-ledge-01.svg");
+}
+
+.telegram-banner {
+  position: relative;
+  margin-top: 14px;
+}
+
+.telegram-banner::before,
+.telegram-banner::after {
+  content: "";
+  position: absolute;
+  top: -12px;
+  height: 31px;
+  background: url("/assets/images/winter/snow-ledge-wide.svg") center top / 100% 100% no-repeat;
+  filter: drop-shadow(0 2px 2px rgba(18, 40, 64, 0.14));
+  pointer-events: none;
+}
+
+.telegram-banner::before {
+  left: 2%;
+  width: 54%;
+}
+
+.telegram-banner::after {
+  right: 2%;
+  width: 31%;
+  height: 26px;
+  background-image: url("/assets/images/winter/snow-ledge-03.svg");
+}
+
+@media (max-width: 480px) {
+  .brand-logo .brand-wordmark::before {
+    left: 19px;
+    top: -22px;
+    width: 48px;
+    height: 36px;
+  }
+
+  .movie-card {
+    padding-top: 23px;
+  }
+
+  .movie-card::before {
+    height: 29px;
+  }
+
+  .channel-row {
+    margin-top: 6px;
+  }
+
+  .telegram-banner {
+    margin-top: 10px;
+  }
+}
+
