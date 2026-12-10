@@ -231,7 +231,24 @@ const I18N = {
     supportBtn: "Աջակցել",
     nyDays: "Ամանորին մնաց՝ {days} օր",
     typeSeries: "Սերիալ",
-    typeChannel: "Հեռուստաալիք"
+    typeChannel: "Հեռուստաալիք",
+nyToday: "Շնորհավոր Ամանոր",
+    backAllChannels: "← Բոլոր ալիքները",
+    backAllSeries: "← Բոլոր սերիալները",
+    otherChannels: "Այլ հեռուստաալիքներ",
+    otherSeries: "Այլ սերիալներ",
+    share: "Կիսվել",
+    copyLink: "Պատճենել հղումը",
+    watch: "Դիտել",
+    catMovies: "Ֆիլմեր",
+    catGeneral: "Ընդհանուր",
+    catSports: "Սպորտային",
+    catEntertainment: "Ժամանցային",
+    episodeWord: "սերիա",
+    episodesTitle: "Սերիաներ",
+    liveLabel: "Ուղիղ եթեր",
+    closeLabel: "Փակել"
+      
   },
   ru: {
     navHome: "Главная",
@@ -256,7 +273,23 @@ const I18N = {
     supportBtn: "Поддержать",
     nyDays: "До Нового года: {days} дн.",
     typeSeries: "Сериал",
-    typeChannel: "Телеканал"
+    typeChannel: "Телеканал",
+    nyToday: "С Новым годом",
+    backAllChannels: "← Все каналы",
+    backAllSeries: "← Все сериалы",
+    otherChannels: "Другие каналы",
+    otherSeries: "Другие сериалы",
+    share: "Поделиться",
+    copyLink: "Копировать ссылку",
+    watch: "Смотреть",
+    catMovies: "Фильмы",
+    catGeneral: "Общий",
+    catSports: "Спортивный",
+    catEntertainment: "Развлекательный",
+    episodeWord: "серий",
+    episodesTitle: "Серии",
+    liveLabel: "Прямой эфир",
+    closeLabel: "Закрыть"
   },
   en: {
     navHome: "Home",
@@ -281,7 +314,23 @@ const I18N = {
     supportBtn: "Support",
     nyDays: "New Year in: {days} days",
     typeSeries: "Series",
-    typeChannel: "TV Channel"
+    typeChannel: "TV Channel",
+    nyToday: "Happy New Year",
+    backAllChannels: "← All channels",
+    backAllSeries: "← All series",
+    otherChannels: "Other channels",
+    otherSeries: "Other series",
+    share: "Share",
+    copyLink: "Copy link",
+    watch: "Watch",
+    catMovies: "Movies",
+    catGeneral: "General",
+    catSports: "Sports",
+    catEntertainment: "Entertainment",
+    episodeWord: "episodes",
+    episodesTitle: "Episodes",
+    liveLabel: "Live",
+    closeLabel: "Close"
   }
 };
 
@@ -292,10 +341,14 @@ function getInitialLang() {
   } catch (e) {}
   return "hy";
 }
-
+let currentLang = getInitialLang();
+  
 function getNyDaysRemaining() {
   const now = new Date();
-  return Math.ceil((new Date(now.getFullYear() + 1, 0, 1) - now) / 86400000);
+  if (now.getMonth() === 0 && now.getDate() === 1) return 0;
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const jan1 = new Date(now.getFullYear() + 1, 0, 1);
+  return Math.max(1, Math.round((jan1 - today) / 86400000));
 }
 
 function updateFooterNyDays(lang) {
@@ -309,12 +362,21 @@ function updateFooterNyDays(lang) {
     card.appendChild(el);
   }
   const t = I18N[lang] || I18N.hy;
-  el.textContent = t.nyDays.replace("{days}", String(getNyDaysRemaining()));
+  const now = new Date();
+  if (now.getMonth() === 0 && now.getDate() === 1) {
+    el.textContent = t.nyToday;
+  } else {
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const jan1 = new Date(now.getFullYear() + 1, 0, 1);
+    const daysLeft = Math.max(1, Math.round((jan1 - today) / 86400000));
+    el.textContent = t.nyDays.replace("{days}", String(daysLeft));
+  }
 }
 
 function applyLanguage(lang) {
   const code = I18N[lang] ? lang : "hy";
   const t = I18N[code];
+  currentLang = code;
   document.documentElement.lang = code;
   try { localStorage.setItem(LANG_KEY, code); } catch (e) {}
 
@@ -366,8 +428,88 @@ function applyLanguage(lang) {
   document.querySelectorAll(".drawer-support-btn, .support-btn").forEach((btn) => {
     btn.textContent = t.supportBtn;
   });
+  const metaReplacements = [
+    ["Ֆիլմեր", t.catMovies],
+    ["Ընդհանուր", t.catGeneral],
+    ["Սպորտային", t.catSports],
+    ["Ժամանցային", t.catEntertainment],
+    ["Հեռուստաալիք", t.typeChannel],
+    ["Սերիալ", t.typeSeries],
+    ["սերիա", t.episodeWord]
+  ];
+  const exactMap = [
+    [["← Բոլոր ալիքները", "← Все каналы", "← All channels"], t.backAllChannels],
+    [["← Բոլոր սերիալները", "← Все сериалы", "← All series"], t.backAllSeries],
+    [["Այլ հեռուստաալիքներ", "Другие каналы", "Other channels"], t.otherChannels],
+    [["Այլ սերիալներ", "Другие сериалы", "Other series"], t.otherSeries],
+    [["Կիսվել", "Поделиться", "Share"], t.share],
+    [["Պատճենել հղումը", "Копировать ссылку", "Copy link"], t.copyLink],
+    [["Դիտել", "Смотреть", "Watch"], t.watch],
+    [["Սերիաներ", "Серии", "Episodes"], t.episodesTitle],
+    [["Ուղիղ եթեր", "Прямой эфир", "Live"], t.liveLabel],
+    [["Մեր մասին", "О нас", "About Us"], t.modalAbout],
+    [["Կապ", "Контакты", "Contact"], t.modalContact],
+    [["Գովազդ", "Реклама", "Advertising"], t.modalAds],
+    [["Աջակցել կայքին", "Поддержать сайт", "Support the site"], t.supportLabel],
+    [["Աջակցել", "Поддержать", "Support"], t.supportBtn],
+    [["Փակել", "Закрыть", "Close"], t.closeLabel]
+  ];
 
+  isApplyingI18n = true;
+  try {
+    document.querySelectorAll(".movie-meta, .section-subtitle, #channelMeta").forEach((el) => {
+      if (!el.dataset.origText) el.dataset.origText = el.textContent;
+      let txt = el.dataset.origText;
+      metaReplacements.forEach(([src, dst]) => {
+        if (txt.includes(src)) txt = txt.split(src).join(dst);
+      });
+      el.textContent = txt;
+    });
+
+    document.querySelectorAll("a, button, h1, h2, h3, h4, span, .section-title, .modal-title, .modal h2, .modal h3, .modal p, #sliderTrack a, #sliderTrack button").forEach((el) => {
+      if (el.children.length === 0) {
+        const cur = (el.textContent || "").trim();
+        if (!cur) return;
+        if (!el.dataset.origText) el.dataset.origText = cur;
+        const orig = el.dataset.origText;
+        for (let i = 0; i < exactMap.length; i++) {
+          if (exactMap[i][0].includes(orig) || exactMap[i][0].includes(cur)) {
+            el.textContent = exactMap[i][1];
+            break;
+          }
+        }
+      } else {
+        el.childNodes.forEach((node) => {
+          if (node.nodeType !== 3) return;
+          const cur = (node.nodeValue || "").trim();
+          if (!cur) return;
+          for (let i = 0; i < exactMap.length; i++) {
+            if (exactMap[i][0].includes(cur)) {
+              node.nodeValue = node.nodeValue.replace(cur, exactMap[i][1]);
+              break;
+            }
+          }
+        });
+      }
+    });
+  } finally {
+    isApplyingI18n = false;
+  }
   updateFooterNyDays(code);
+}
+let isApplyingI18n = false;
+function initI18nObserver() {
+  const targets = ["#seriesGrid", "#channelStack", "#otherChannelsStack", "#sliderTrack"];
+  let timer = null;
+  const observer = new MutationObserver(() => {
+    if (isApplyingI18n) return;
+    clearTimeout(timer);
+    timer = setTimeout(() => applyLanguage(currentLang), 30);
+  });
+  targets.forEach((sel) => {
+    const node = document.querySelector(sel);
+    if (node) observer.observe(node, { childList: true, subtree: true });
+  });
 }
 
 function initWinterLights() {
@@ -538,8 +680,9 @@ function init() {
   initDrawerControls();
   initFooterSnowman();
   applyLanguage(getInitialLang());
+    initI18nObserver();
   initProtection();
-  window.setInterval(() => updateFooterNyDays(getInitialLang()), 60000);
+  setInterval(() => updateFooterNyDays(currentLang), 60000);
 }
 
 if (document.readyState === "loading") {
