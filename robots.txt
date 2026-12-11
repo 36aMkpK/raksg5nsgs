@@ -5,4 +5,3 @@ Disallow: /data/templates/
 
 Sitemap: https://hayerovtv.online/sitemap.xml
 Disallow: /admin/
-Disallow: /system/runtime/4f9a2c/console/
