@@ -351,7 +351,7 @@ function getNyDaysRemaining() {
   return Math.max(1, Math.round((jan1 - today) / 86400000));
 }
 
-function updateFooterNyDays(lang) {
+function updateFooterDateLocalized(lang) { const el = document.querySelector("#footerDate"); if (!el) return; const code = lang === "ru" ? "ru-RU" : (lang === "en" ? "en-US" : "hy-AM"); const raw = new Intl.DateTimeFormat(code, { weekday: "long", month: "long", day: "numeric" }).format(new Date()); const next = raw ? raw.charAt(0).toUpperCase() + raw.slice(1) : ""; if (next && el.textContent !== next) el.textContent = next; } function updateFooterNyDays(lang) {
   const card = document.querySelector(".footer-clock-card");
   if (!card) return;
   let el = document.getElementById("footerNyDays");
@@ -496,14 +496,14 @@ function applyLanguage(lang) {
     const infoBodyEl = document.getElementById("infoBody"); if (infoBodyEl) { const target = code === "ru" ? "По вопросам и предложениям пишите нам:" : code === "en" ? "For questions and suggestions, write to us:" : "Հարցերի և առաջարկների համար գրեք մեզ՝"; const w = document.createTreeWalker(infoBodyEl, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) { const v = n.nodeValue || ""; if (v.includes("Հարցերի և առաջարկների համար գրեք մեզ՝") || v.includes("По вопросам и предложениям пишите нам:") || v.includes("For questions and suggestions, write to us:")) n.nodeValue = v.replace("Հարցերի և առաջարկների համար գրեք մեզ՝", target).replace("По вопросам и предложениям пишите нам:", target).replace("For questions and suggestions, write to us:", target); } }
     document.querySelectorAll('.back-link, .back-btn, .player-page a[href*="#"], main a[href$="#channels"], main a[href$="#series"]').forEach((el) => { const t = (el.textContent || "").trim(); if (t.includes("Գնալ հետ") || t.includes("Назад") || t.includes("Back")) el.textContent = code === "ru" ? "← Назад" : code === "en" ? "← Back" : "← Գնալ հետ"; });
     document.querySelectorAll("#playerMount span").forEach((el) => { const t = (el.textContent || "").trim(); if (t === "Ֆիլմեր • HD" || t === "Фильмы • HD" || t === "Movies • HD") el.textContent = code === "ru" ? "Фильмы • HD" : code === "en" ? "Movies • HD" : "Ֆիլմեր • HD"; else if (t === "● LIVE" || t === "● Ուղիղ" || t === "● Прямой эфир") el.textContent = code === "ru" ? "● Прямой эфир" : code === "en" ? "● LIVE" : "● Ուղիղ"; });
-  document.querySelectorAll(".channel-row-title, #channelTitle, .drawer-search-results, .drawer-search-results *").forEach((el) => { if (el.children.length === 0) { const txt = el.textContent || ""; if (txt.includes("Հ1 (Առաջին ալիք)") || txt.includes("Արմենիա Թիվի")) { el.textContent = txt.replace(/Հ1 \(Առաջին ալիք\)/g, "H1").replace(/Արմենիա Թիվի/g, "Armenia TV"); } } }); document.querySelectorAll(".channel-row-live").forEach((el) => { const liveTxt = code === "ru" ? "• Эфир" : code === "en" ? "• LIVE" : "• Ուղիղ"; if (el.textContent !== liveTxt) el.textContent = liveTxt; }); const footerDateEl = document.querySelector("#footerDate"); if (footerDateEl) { const curDateTxt = footerDateEl.textContent || ""; if (/[\u0531-\u0587]/.test(curDateTxt) || !footerDateEl.dataset.origText) { footerDateEl.dataset.origText = curDateTxt; } let dTxt = footerDateEl.dataset.origText; if (code === "ru" || code === "en") { [["Կիրակի", "Воскресенье", "Sunday"], ["Երկուշաբթի", "Понедельник", "Monday"], ["Երեքշաբթի", "Вторник", "Tuesday"], ["Չորեքշաբթի", "Среда", "Wednesday"], ["Հինգշաբթի", "Четверг", "Thursday"], ["Ուրբաթ", "Пятница", "Friday"], ["Շաբաթ", "Суббота", "Saturday"], ["Հունվարի", "января", "January"], ["Փետրվարի", "февраля", "February"], ["Մարտի", "марта", "March"], ["Ապրիլի", "апреля", "April"], ["Մայիսի", "мая", "May"], ["Հունիսի", "июня", "June"], ["Հուլիսի", "июля", "July"], ["Օգոստոսի", "августа", "August"], ["Սեպտեմբերի", "сентября", "September"], ["Հոկտեմբերի", "октября", "October"], ["Նոյեմբերի", "ноября", "November"], ["Դեկտեմբերի", "декабря", "December"], ["Հունվար", "Январь", "January"], ["Փետրվար", "Февраль", "February"], ["Մարտ", "Март", "March"], ["Ապրիլ", "Апрель", "April"], ["Մայիս", "Май", "May"], ["Հունիս", "Июнь", "June"], ["Հուլիս", "Июль", "July"], ["Օգոստոս", "Август", "August"], ["Սեպտեմբեր", "Сентябрь", "September"], ["Հոկտեմբեր", "Октябрь", "October"], ["Նոյեմբեր", "Ноябрь", "November"], ["Դեկտեմբեր", "Декабрь", "December"]].forEach(([hy, ru, en]) => { dTxt = dTxt.replace(new RegExp(hy, "gi"), code === "ru" ? ru : en); }); } if (footerDateEl.textContent !== dTxt) footerDateEl.textContent = dTxt; } document.querySelectorAll(".site-footer .footer-bottom *").forEach((el) => { if (el.children.length === 0) { if (!el.dataset.origText) el.dataset.origText = (el.textContent || "").trim(); if (el.dataset.origText.includes("\u0421 \u043b\u044e\u0431\u043e\u0432\u044c\u044e") || el.dataset.origText.includes("With love") || /[\u0531-\u0587]/.test(el.dataset.origText)) { const val = code === "ru" ? "\u0421 \u043b\u044e\u0431\u043e\u0432\u044c\u044e, Hayerov TV" : code === "en" ? "With love, Hayerov TV" : el.dataset.origText; if (el.textContent !== val) el.textContent = val; } } }); document.querySelectorAll(".back-link").forEach((el) => { if (!el.dataset.origText) el.dataset.origText = (el.textContent || "").trim(); const val = code === "ru" ? "← Назад" : code === "en" ? "← Back" : el.dataset.origText; if (el.textContent !== val) el.textContent = val; }); document.querySelectorAll("#playerMount span, #playerMount div, #playerMount strong, #playerMount small").forEach((el) => { if (el.children.length > 0) return; const cur = (el.textContent || "").trim(); if (!cur) return; if (cur.includes("• HD")) { const val = `${t.catMovies} • HD`; if (el.textContent !== val) el.textContent = val; } else if (cur === "● LIVE" || cur === "● Прямой эфир" || cur === "● Live") { const val = code === "ru" ? "● Прямой эфир" : "● LIVE"; if (el.textContent !== val) el.textContent = val; } }); } finally {
+  document.querySelectorAll(".channel-row-title, #channelTitle, .drawer-search-results, .drawer-search-results *").forEach((el) => { if (el.children.length === 0) { const txt = el.textContent || ""; if (txt.includes("Հ1 (Առաջին ալիք)") || txt.includes("Արմենիա Թիվի")) { el.textContent = txt.replace(/Հ1 \(Առաջին ալիք\)/g, "H1").replace(/Արմենիա Թիվի/g, "Armenia TV"); } } }); document.querySelectorAll(".channel-row-live").forEach((el) => { const liveTxt = code === "ru" ? "• Эфир" : code === "en" ? "• LIVE" : "• Ուղիղ"; if (el.textContent !== liveTxt) el.textContent = liveTxt; });   document.querySelectorAll(".site-footer .footer-bottom *").forEach((el) => { if (el.children.length === 0) { if (!el.dataset.origText) el.dataset.origText = (el.textContent || "").trim(); if (el.dataset.origText.includes("\u0421 \u043b\u044e\u0431\u043e\u0432\u044c\u044e") || el.dataset.origText.includes("With love") || /[\u0531-\u0587]/.test(el.dataset.origText)) { const val = code === "ru" ? "\u0421 \u043b\u044e\u0431\u043e\u0432\u044c\u044e, Hayerov TV" : code === "en" ? "With love, Hayerov TV" : el.dataset.origText; if (el.textContent !== val) el.textContent = val; } } }); document.querySelectorAll(".back-link").forEach((el) => { if (!el.dataset.origText) el.dataset.origText = (el.textContent || "").trim(); const val = code === "ru" ? "← Назад" : code === "en" ? "← Back" : el.dataset.origText; if (el.textContent !== val) el.textContent = val; }); document.querySelectorAll("#playerMount span, #playerMount div, #playerMount strong, #playerMount small").forEach((el) => { if (el.children.length > 0) return; const cur = (el.textContent || "").trim(); if (!cur) return; if (cur.includes("• HD")) { const val = `${t.catMovies} • HD`; if (el.textContent !== val) el.textContent = val; } else if (cur === "● LIVE" || cur === "● Прямой эфир" || cur === "● Live") { const val = code === "ru" ? "● Прямой эфир" : "● LIVE"; if (el.textContent !== val) el.textContent = val; } }); } finally {
     isApplyingI18n = false;
   }
-  updateFooterNyDays(code);
+  updateFooterDateLocalized(code); updateFooterNyDays(code);
 }
 let isApplyingI18n = false;
 function initI18nObserver() {
-  const targets = ["#seriesGrid", "#channelStack", "#otherChannelsStack", "#sliderTrack", "#infoOverlay", "#donateOverlay", "#footerDate"];
+  const targets = ["#seriesGrid", "#channelStack", "#otherChannelsStack", "#sliderTrack", "#infoOverlay", "#donateOverlay"];
   let timer = null;
   const observer = new MutationObserver(() => {
     if (isApplyingI18n) return;
@@ -565,36 +565,38 @@ function getSearchItems(lang) {
   const t = I18N[lang] || I18N.hy;
   const items = [];
   const seen = new Set();
-  const addItem = (title, href, type) => {
-    const cleanTitle = (title || "").trim();
-    if (!cleanTitle) return;
-    const key = cleanTitle.toLowerCase() + "|" + (href || "");
-    if (seen.has(key)) return;
-    seen.add(key);
-    items.push({ title: cleanTitle, href: href || "#", type });
-  };
-
-  if (Array.isArray(window.SERIES)) {
-    window.SERIES.forEach((s) => {
-      addItem(translateSeriesTitle(s.title || s.name, lang), s.url || s.href || (s.id ? "#series-" + s.id : "#series"), t.typeSeries);
-    });
-  }
-  if (Array.isArray(window.CHANNELS)) {
-    window.CHANNELS.forEach((c) => {
-      addItem(c.title || c.name, c.url || c.href || (c.id ? "#channel-" + c.id : "#channels"), t.typeChannel);
-    });
-  }
-  document.querySelectorAll(".movie-card").forEach((card) => {
-    const titleEl = card.querySelector(".movie-title, h3, h4, .title") || card;
-    const linkEl = card.closest("a") || card.querySelector("a");
-    addItem(translateSeriesTitle(titleEl.dataset.origTitle || titleEl.textContent, lang), linkEl ? linkEl.getAttribute("href") : "#series", t.typeSeries);
-  });
-  document.querySelectorAll(".channel-row").forEach((row) => {
-    const titleEl = row.querySelector(".channel-name, .channel-title, h4, span") || row;
-    const linkEl = row.closest("a") || row.querySelector("a");
-    addItem(titleEl.textContent, linkEl ? linkEl.getAttribute("href") : "#channels", t.typeChannel);
-  });
-  return items;
+ const addItem = (title, searchText, sub, logo, href) => {
+const cleanTitle = (title || "").trim();
+if (!cleanTitle) return;
+const key = cleanTitle.toLowerCase() + "|" + (href || "");
+if (seen.has(key)) return;
+seen.add(key);
+items.push({ title: cleanTitle, searchText: (searchText || cleanTitle).toLowerCase(), sub: sub || "", logo: logo || "", href: href || "#" });
+};
+const seriesList = Array.isArray(window.HAYEROV_SERIES) ? window.HAYEROV_SERIES : [];
+seriesList.forEach((s) => {
+const rawTitle = (s.title || s.name || "").trim();
+const titles = SERIES_TITLES[rawTitle];
+const displayTitle = translateSeriesTitle(rawTitle, lang);
+const searchText = [rawTitle, displayTitle, titles && titles.hy, titles && titles.ru, titles && titles.en, t.typeSeries].filter(Boolean).join(" ");
+const href = s.landingUrl || s.url || s.href || ("/" + lang + "/#series");
+const logo = s.logo || s.poster || s.image || s.thumb || s.cover || "";
+const sub = [t.typeSeries, s.quality].filter(Boolean).join(" · ");
+addItem(displayTitle, searchText, sub, logo, href);
+});
+const catMap = { general: t.catGeneral, sports: t.catSports, sport: t.catSports, entertainment: t.catEntertainment, movies: t.catMovies, movie: t.catMovies };
+const channelsList = Array.isArray(window.HAYEROV_CHANNELS) ? window.HAYEROV_CHANNELS : [];
+channelsList.forEach((ch) => {
+const title = (ch.name || ch.title || ch.slug || "").trim();
+const catKey = (ch.category || "").toLowerCase().trim();
+const catLabel = catMap[catKey] || ch.category || t.typeChannel;
+const sub = [catLabel, ch.quality].filter(Boolean).join(" · ");
+const searchText = [title, ch.nameHy, ch.nameRu, ch.slug, catLabel, ch.quality, t.typeChannel].filter(Boolean).join(" ");
+const logo = ch.logo || ch.image || ch.icon || ch.thumb || "";
+const href = ch.playerUrl || (ch.slug ? "pages/channels/player.html?ch=" + ch.slug : "/" + lang + "/#channels");
+addItem(title, searchText, sub, logo, href);
+});
+return items;
 }
 
 function initDrawerControls() {
@@ -658,14 +660,17 @@ function initDrawerControls() {
       }
       const lang = getInitialLang();
       const t = I18N[lang] || I18N.hy;
-      const matches = getSearchItems(lang).filter((it) => it.title.toLowerCase().includes(q)).slice(0, 12); const escHtml = (s) => String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-      if (!matches.length) {
-        resultsBox.innerHTML = '<div class="drawer-search-empty">' + t.noResults + '</div>';
-        return;
-      }
-      resultsBox.innerHTML = matches
-       .map((it) => '<a class="drawer-search-item" href="' + escHtml(/^(?:\/|https?:)/i.test(it.href) ? it.href : "#") + '"><span>' + escHtml(it.title) + '</span><small>' + escHtml(it.type) + '</small></a>')
-        .join("");
+ const escHtml = (s) => String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const safeHref = (h) => (/^(?:\/|https?:|pages\/|#)/i.test(String(h || "").trim()) ? String(h).trim() : "#");
+const matches = getSearchItems(lang).filter((it) => it.searchText.includes(q) || it.title.toLowerCase().includes(q) || it.sub.toLowerCase().includes(q)).slice(0, 12);
+if (!matches.length) {
+resultsBox.innerHTML = '<div class="drawer-search-empty">' + escHtml(t.noResults) + '</div>';
+return;
+}
+resultsBox.innerHTML = matches.map((it) => {
+const thumb = it.logo ? '<img class="drawer-search-thumb" src="' + escHtml(it.logo) + '" alt="' + escHtml(it.title) + '" loading="lazy">' : "";
+return '<a class="drawer-search-item" href="' + escHtml(safeHref(it.href)) + '">' + thumb + '<span><span class="drawer-search-title">' + escHtml(it.title) + '</span><span class="drawer-search-sub">' + escHtml(it.sub) + '</span></span></a>';
+}).join("");
     });
   }
 }
@@ -686,7 +691,7 @@ function init() {
   applyLanguage(getInitialLang());
     initI18nObserver();
   initProtection();
-  setInterval(() => updateFooterNyDays(currentLang), 60000);
+  const syncFooterTime = () => { updateFooterDateLocalized(currentLang); updateFooterNyDays(currentLang); }; setInterval(syncFooterTime, 15000); document.addEventListener("visibilitychange", () => { if (!document.hidden) syncFooterTime(); });
 }
 
 if (document.readyState === "loading") {
