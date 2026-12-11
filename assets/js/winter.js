@@ -384,11 +384,11 @@ function applyLanguage(lang) {
     btn.classList.toggle("active", btn.dataset.lang === code);
   });
 
-  document.querySelectorAll(".nav-links a, .drawer-nav a, .footer-links a[href^='#']").forEach((a) => {
+  document.querySelectorAll(".nav-links a, .drawer-nav a, .drawer-link, .drawer-link, .footer-links a[href^='#']").forEach((a) => {
     const href = (a.getAttribute("href") || "").toLowerCase();
-    if (href === "#" || href === "#top" || href === "#home" || href === "index.html") a.textContent = t.navHome;
+    if (href === "#" || href === "#top" || href.includes("#home") || href === "index.html") a.textContent = t.navHome;
     else if (href.includes("series")) a.textContent = t.navSeries;
-    else if (href.includes("channel")) a.textContent = t.navChannels;
+    else if (href.includes("channel")) a.textContent = t.navChannels; else if (href.includes("t.me") || href.includes("telegram")) a.textContent = "Telegram"; else if (href.includes("t.me") || href.includes("telegram")) a.textContent = "Telegram";
   });
 
   const seriesTitle = document.querySelector("#series .section-title, .series-section .section-title");
@@ -396,8 +396,8 @@ function applyLanguage(lang) {
   const channelsTitle = document.querySelector("#channels .section-title, .channels-section .section-title");
   if (channelsTitle) channelsTitle.textContent = t.sectionChannels;
 
-  document.querySelectorAll(".filter-pill, [data-cat], [data-category]").forEach((btn) => {
-    const cat = (btn.dataset.cat || btn.dataset.category || "").toLowerCase();
+  document.querySelectorAll(".filter-pill, [data-cat], [data-category], [data-channel-filter]").forEach((btn) => {
+    const cat = (btn.dataset.cat || btn.dataset.category || btn.dataset.channelFilter || "").toLowerCase();
     if (cat === "all") btn.textContent = t.filterAll;
     else if (cat === "general") btn.textContent = t.filterGeneral;
     else if (cat === "sports" || cat === "sport") btn.textContent = t.filterSports;
@@ -435,7 +435,7 @@ function applyLanguage(lang) {
     ["Ժամանցային", t.catEntertainment],
     ["Հեռուստաալիք", t.typeChannel],
     ["Սերիալ", t.typeSeries],
-    ["սերիա", t.episodeWord]
+    ["Բազմասերիանոց", code === "ru" ? "Многосерийный" : code === "en" ? "Multi-episode" : "Բազմասերիանոց"]
   ];
   const exactMap = [
     [["← Բոլոր ալիքները", "← Все каналы", "← All channels"], t.backAllChannels],
@@ -452,21 +452,21 @@ function applyLanguage(lang) {
     [["Գովազդ", "Реклама", "Advertising"], t.modalAds],
     [["Աջակցել կայքին", "Поддержать сайт", "Support the site"], t.supportLabel],
     [["Աջակցել", "Поддержать", "Support"], t.supportBtn],
-    [["Փակել", "Закрыть", "Close"], t.closeLabel]
+    [["Փակել", "Закрыть", "Close"], t.closeLabel], [["Ընտրեք սերիալի շապիկը՝ Telegram-ում դիտելու համար", "Выберите постер сериала для просмотра в Telegram", "Choose a series poster to watch on Telegram"], code === "ru" ? "Выберите постер сериала для просмотра в Telegram" : code === "en" ? "Choose a series poster to watch on Telegram" : "Ընտրեք սերիալի շապիկը՝ Telegram-ում դիտելու համար"], [["Դիտեք հայկական հեռուստաալիքները ուղիղ եթերով", "Смотрите армянские телеканалы в прямом эфире", "Watch Armenian TV channels live"], code === "ru" ? "Смотрите армянские телеканалы в прямом эфире" : code === "en" ? "Watch Armenian TV channels live" : "Դիտեք հայկական հեռուստաալիքները ուղիղ եթերով"], [["Հայկական սերիալների և հեռուստաալիքների հարմար ու ժամանակակից հարթակ:", "Удобная и современная платформа для просмотра армянских сериалов и телеканалов.", "A convenient and modern platform for watching Armenian series and TV channels."], code === "ru" ? "Удобная и современная платформа для просмотра армянских сериалов и телеканалов." : code === "en" ? "A convenient and modern platform for watching Armenian series and TV channels." : "Հայկական սերիալների և հեռուստաալիքների հարմար ու ժամանակակից հարթակ:"], [["Ցանկանում եք մեր Telegram-ում կամ կայքում գովազդ պատվիրել։", "Хотите заказать рекламу в нашем Telegram или на сайте?", "Want to order advertising on our Telegram or website?"], code === "ru" ? "Хотите заказать рекламу в нашем Telegram или на сайте?" : code === "en" ? "Want to order advertising on our Telegram or website?" : "Ցանկանում եք մեր Telegram-ում կամ կայքում գովազդ պատվիրել։"], [["Սիրով՝ Hayerov TV", "С любовью, Hayerov TV", "With love, Hayerov TV"], code === "ru" ? "С любовью, Hayerov TV" : code === "en" ? "With love, Hayerov TV" : "Սիրով՝ Hayerov TV"]
   ];
 
   isApplyingI18n = true;
   try {
-    document.querySelectorAll(".movie-meta, .section-subtitle, #channelMeta").forEach((el) => {
+    document.querySelectorAll(".movie-meta, .section-subtitle, #channelMeta, .channel-row-meta, .series-meta, .channel-meta, .drawer-search-meta").forEach((el) => {
       if (!el.dataset.origText) el.dataset.origText = el.textContent;
       let txt = el.dataset.origText;
       metaReplacements.forEach(([src, dst]) => {
         if (txt.includes(src)) txt = txt.split(src).join(dst);
       });
-      el.textContent = txt;
+      txt = txt.replace(/(\d+)\s*սերիա/g, code === "ru" ? "$1 серий" : code === "en" ? "$1 episodes" : "$1 սերիա"); el.textContent = txt;
     });
 
-    document.querySelectorAll("a, button, h1, h2, h3, h4, span, .section-title, .modal-title, .modal h2, .modal h3, .modal p, #sliderTrack a, #sliderTrack button").forEach((el) => {
+    document.querySelectorAll("a, button, h1, h2, h3, h4, span, .section-title, .modal-title, .modal h2, .modal h3, .modal p, #sliderTrack a, #sliderTrack button, .section-subtitle").forEach((el) => {
       if (el.children.length === 0) {
         const cur = (el.textContent || "").trim();
         if (!cur) return;
@@ -492,14 +492,14 @@ function applyLanguage(lang) {
         });
       }
     });
-  } finally {
+  document.querySelectorAll(".channel-row-title, #channelTitle, .drawer-search-results, .drawer-search-results *").forEach((el) => { if (el.children.length === 0) { const txt = el.textContent || ""; if (txt.includes("Հ1 (Առաջին ալիք)") || txt.includes("Արմենիա Թիվի")) { el.textContent = txt.replace(/Հ1 \(Առաջին ալիք\)/g, "H1").replace(/Արմենիա Թիվի/g, "Armenia TV"); } } }); document.querySelectorAll(".channel-row-live").forEach((el) => { const liveTxt = code === "ru" ? "• Эфир" : code === "en" ? "• LIVE" : "• Ուղիղ"; if (el.textContent !== liveTxt) el.textContent = liveTxt; }); const footerDateEl = document.querySelector("#footerDate"); if (footerDateEl) { const curDateTxt = footerDateEl.textContent || ""; if (/[\u0531-\u0587]/.test(curDateTxt) || !footerDateEl.dataset.origText) { footerDateEl.dataset.origText = curDateTxt; } let dTxt = footerDateEl.dataset.origText; if (code === "ru" || code === "en") { [["Կիրակի", "Воскресенье", "Sunday"], ["Երկուշաբթի", "Понедельник", "Monday"], ["Երեքշաբթի", "Вторник", "Tuesday"], ["Չորեքշաբթի", "Среда", "Wednesday"], ["Հինգշաբթի", "Четверг", "Thursday"], ["Ուրբաթ", "Пятница", "Friday"], ["Շաբաթ", "Суббота", "Saturday"], ["Հունվարի", "января", "January"], ["Փետրվարի", "февраля", "February"], ["Մարտի", "марта", "March"], ["Ապրիլի", "апреля", "April"], ["Մայիսի", "мая", "May"], ["Հունիսի", "июня", "June"], ["Հուլիսի", "июля", "July"], ["Օգոստոսի", "августа", "August"], ["Սեպտեմբերի", "сентября", "September"], ["Հոկտեմբերի", "октября", "October"], ["Նոյեմբերի", "ноября", "November"], ["Դեկտեմբերի", "декабря", "December"], ["Հունվար", "Январь", "January"], ["Փետրվար", "Февраль", "February"], ["Մարտ", "Март", "March"], ["Ապրիլ", "Апрель", "April"], ["Մայիս", "Май", "May"], ["Հունիս", "Июнь", "June"], ["Հուլիս", "Июль", "July"], ["Օգոստոս", "Август", "August"], ["Սեպտեմբեր", "Сентябрь", "September"], ["Հոկտեմբեր", "Октябрь", "October"], ["Նոյեմբեր", "Ноябрь", "November"], ["Դեկտեմբեր", "Декабрь", "December"]].forEach(([hy, ru, en]) => { dTxt = dTxt.replace(new RegExp(hy, "gi"), code === "ru" ? ru : en); }); } if (footerDateEl.textContent !== dTxt) footerDateEl.textContent = dTxt; } } finally {
     isApplyingI18n = false;
   }
   updateFooterNyDays(code);
 }
 let isApplyingI18n = false;
 function initI18nObserver() {
-  const targets = ["#seriesGrid", "#channelStack", "#otherChannelsStack", "#sliderTrack", "#infoOverlay", "#donateOverlay"];
+  const targets = ["#seriesGrid", "#channelStack", "#otherChannelsStack", "#sliderTrack", "#infoOverlay", "#donateOverlay", "#footerDate"];
   let timer = null;
   const observer = new MutationObserver(() => {
     if (isApplyingI18n) return;
@@ -508,7 +508,7 @@ function initI18nObserver() {
   });
   targets.forEach((sel) => {
     const node = document.querySelector(sel);
-    if (node) observer.observe(node, { childList: true, subtree: true });
+    if (node) observer.observe(node, { childList: true, subtree: true, characterData: true });
   });
 }
 
