@@ -207,7 +207,7 @@
 (function () {
   "use strict";
   const LANG_KEY = "site_lang";
-const I18N = {
+const SERIES_TITLES = { "Վերջին գամբիտ": { hy: "Վերջին գամբիտ", ru: "Последний гамбит", en: "The Last Gambit" }, "Կայսրության թևերը": { hy: "Կայսրության թևերը", ru: "Крылья империи", en: "Wings of the Empire" }, "Հաշվեհարդար": { hy: "Հաշվեհարդար", ru: "Расплата", en: "Reckoning" }, "Վենդետա": { hy: "Վենդետա", ru: "Вендетта", en: "Vendetta" }, "Լուսե": { hy: "Լուսե", ru: "Лусе", en: "Luse" } }; function translateSeriesTitle(title, lang) { const raw = String(title || "").trim(); if (!raw) return raw; if (SERIES_TITLES[raw]) return SERIES_TITLES[raw][lang] || raw; for (const key in SERIES_TITLES) { const entry = SERIES_TITLES[key]; if (entry.hy === raw || entry.ru === raw || entry.en === raw) return entry[lang] || entry.hy; } return raw; } const I18N = {
     hy: {
     navHome: "Գլխավոր",
     navSeries: "Սերիալներ",
@@ -247,7 +247,7 @@ nyToday: "Շնորհավոր Ամանոր",
     episodeWord: "սերիա",
     episodesTitle: "Սերիաներ",
     liveLabel: "Ուղիղ եթեր",
-    closeLabel: "Փակել"
+    closeLabel: "Փակել", donateTitle: "Աջակցել կայքին", donateDesc: "Ձեր աջակցությունը օգնում է պահպանել և զարգացնել հարթակը։", donateFooterNote: "Շնորհակալություն աջակցության համար", donateCopy: "Պատճենել", donateFloat: "Աջակցել", telegramLabel: "Telegram", supportBot: "Աջակցության բոտ", adsDepartment: "Գովազդի բաժին", adsPlatformTitle: "Գովազդներ մեր հարթակում", detailsUpper: "ՄԱՆՐԱՄԱՍՆԵՐ", seoTitle: "ArmTV — Հայկական հեռուստաալիքներ և սերիալներ առցանց", seoDescription: "Դիտեք հայկական հեռուստաալիքներ և սերիալներ առցանց՝ անվճար և բարձր որակով։"
       
   },
   ru: {
@@ -289,7 +289,7 @@ nyToday: "Շնորհավոր Ամանոր",
     episodeWord: "серий",
     episodesTitle: "Серии",
     liveLabel: "Прямой эфир",
-    closeLabel: "Закрыть"
+    closeLabel: "Закрыть", donateTitle: "Поддержать сайт", donateDesc: "Ваша поддержка помогает поддерживать и развивать платформу.", donateFooterNote: "Спасибо за вашу поддержку", donateCopy: "Копировать", donateFloat: "Поддержать", telegramLabel: "Telegram", supportBot: "Бот поддержки", adsDepartment: "Отдел рекламы", adsPlatformTitle: "Реклама на нашей платформе", detailsUpper: "ПОДРОБНЕЕ", seoTitle: "ArmTV — Армянские телеканалы и сериалы онлайн", seoDescription: "Смотрите армянские телеканалы и сериалы онлайн бесплатно и в хорошем качестве."
   },
   en: {
     navHome: "Home",
@@ -330,7 +330,7 @@ nyToday: "Շնորհավոր Ամանոր",
     episodeWord: "episodes",
     episodesTitle: "Episodes",
     liveLabel: "Live",
-    closeLabel: "Close"
+    closeLabel: "Close", donateTitle: "Support the site", donateDesc: "Your support helps maintain and grow the platform.", donateFooterNote: "Thank you for your support", donateCopy: "Copy", donateFloat: "Support", telegramLabel: "Telegram", supportBot: "Support Bot", adsDepartment: "Advertising Department", adsPlatformTitle: "Advertising on our platform", detailsUpper: "DETAILS", seoTitle: "ArmTV — Armenian TV Channels & Series Online", seoDescription: "Watch Armenian TV channels and series online free in high quality."
   }
 };
 
@@ -377,7 +377,7 @@ function applyLanguage(lang) {
   const code = I18N[lang] ? lang : "hy";
   const t = I18N[code];
   currentLang = code;
-  document.documentElement.lang = code;
+  document.documentElement.lang = code; if (t.seoTitle) { document.title = t.seoTitle; const ogTitle = document.querySelector('meta[property="og:title"]'); if (ogTitle) ogTitle.setAttribute("content", t.seoTitle); } if (t.seoDescription) { const metaDesc = document.querySelector('meta[name="description"]'); if (metaDesc) metaDesc.setAttribute("content", t.seoDescription); const ogDesc = document.querySelector('meta[property="og:description"]'); if (ogDesc) ogDesc.setAttribute("content", t.seoDescription); } if (document.body && !document.body.dataset.channelSlug) { document.querySelectorAll(".slide-title, .movie-title, h1, .hero-title, .watch-title, .landing-title").forEach((el) => { const cur = (el.textContent || "").trim(); if (!cur) return; if (!el.dataset.origTitle) el.dataset.origTitle = cur; const translated = translateSeriesTitle(el.dataset.origTitle, code); if (translated !== cur) el.textContent = translated; }); } const donateTitleEl = document.querySelector("#donateTitle"); if (donateTitleEl) donateTitleEl.textContent = t.donateTitle; const donateDescEl = document.querySelector("#donateDesc"); if (donateDescEl) donateDescEl.textContent = t.donateDesc; const donateFooterEl = document.querySelector("#donateFooterNote"); if (donateFooterEl) donateFooterEl.textContent = t.donateFooterNote; document.querySelectorAll("#donateOverlay .donate-copy, .donate-copy").forEach((el) => { el.textContent = t.donateCopy; }); const donateFloatEl = document.querySelector("#donateFloat"); if (donateFloatEl) { if (donateFloatEl.children.length === 0) { donateFloatEl.textContent = t.donateFloat; } else { const labelSpan = donateFloatEl.querySelector("span"); if (labelSpan) labelSpan.textContent = t.donateFloat; donateFloatEl.setAttribute("aria-label", t.donateFloat); donateFloatEl.setAttribute("title", t.donateFloat); } } const infoAdMap = [ [["Մեր մասին", "О нас", "About Us"], t.modalAbout], [["Կապ", "Контакты", "Contact"], t.modalContact], [["Գովազդ", "Реклама", "Advertising"], t.modalAds], [["Telegram"], t.telegramLabel], [["Աջակցության բոտ", "Бот поддержки", "Support Bot"], t.supportBot], [["Գովազդի բաժին", "Отдел рекламы", "Advertising Department"], t.adsDepartment], [["Գովազդներ մեր հարթակում", "Реклама на нашей платформе", "Advertising on our platform"], t.adsPlatformTitle], [["ՄԱՆՐԱՄԱՍՆԵՐ", "ПОДРОБНЕЕ", "DETAILS"], t.detailsUpper] ]; document.querySelectorAll("#infoOverlay *, #advertising *").forEach((el) => { if (el.children.length === 0) { const cur = (el.textContent || "").trim(); if (!cur) return; if (!el.dataset.origText) el.dataset.origText = cur; const orig = el.dataset.origText; for (let i = 0; i < infoAdMap.length; i++) { if (infoAdMap[i][0].includes(orig) || infoAdMap[i][0].includes(cur)) { el.textContent = infoAdMap[i][1]; break; } } } });
   try { localStorage.setItem(LANG_KEY, code); } catch (e) {}
 
   document.querySelectorAll(".drawer-lang-btn").forEach((btn) => {
@@ -499,7 +499,7 @@ function applyLanguage(lang) {
 }
 let isApplyingI18n = false;
 function initI18nObserver() {
-  const targets = ["#seriesGrid", "#channelStack", "#otherChannelsStack", "#sliderTrack"];
+  const targets = ["#seriesGrid", "#channelStack", "#otherChannelsStack", "#sliderTrack", "#infoOverlay", "#donateOverlay"];
   let timer = null;
   const observer = new MutationObserver(() => {
     if (isApplyingI18n) return;
@@ -572,7 +572,7 @@ function getSearchItems(lang) {
 
   if (Array.isArray(window.SERIES)) {
     window.SERIES.forEach((s) => {
-      addItem(s.title || s.name, s.url || s.href || (s.id ? "#series-" + s.id : "#series"), t.typeSeries);
+      addItem(translateSeriesTitle(s.title || s.name, lang), s.url || s.href || (s.id ? "#series-" + s.id : "#series"), t.typeSeries);
     });
   }
   if (Array.isArray(window.CHANNELS)) {
@@ -583,7 +583,7 @@ function getSearchItems(lang) {
   document.querySelectorAll(".movie-card").forEach((card) => {
     const titleEl = card.querySelector(".movie-title, h3, h4, .title") || card;
     const linkEl = card.closest("a") || card.querySelector("a");
-    addItem(titleEl.textContent, linkEl ? linkEl.getAttribute("href") : "#series", t.typeSeries);
+    addItem(translateSeriesTitle(titleEl.dataset.origTitle || titleEl.textContent, lang), linkEl ? linkEl.getAttribute("href") : "#series", t.typeSeries);
   });
   document.querySelectorAll(".channel-row").forEach((row) => {
     const titleEl = row.querySelector(".channel-name, .channel-title, h4, span") || row;
@@ -639,7 +639,7 @@ function initDrawerControls() {
       '</button>';
 
     switcher.querySelectorAll(".drawer-lang-btn").forEach((btn) => {
-      btn.addEventListener("click", () => applyLanguage(btn.dataset.lang));
+      btn.addEventListener("click", () => { const lang = btn.dataset.lang; const p = location.pathname.replace(/\/+$/, "") || "/"; if (["/", "/index.html", "/hy", "/ru", "/en"].includes(p)) { history.pushState(null, "", "/" + lang + "/"); } applyLanguage(lang); });
     });
   }
 
