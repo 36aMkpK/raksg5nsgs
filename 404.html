@@ -8,7 +8,7 @@
   <link rel="icon" type="image/x-icon" href="/favicon.ico">
   <link rel="stylesheet" href="/assets/css/tokens.css?v=20261210">
   <link rel="stylesheet" href="/assets/css/main.css?v=20261209-winterclean">
-</head>
+  <script>(function(){var p=location.pathname,mNo=p.match(/^\/(movies|series|tv|cartoons)\/?$/i);if(mNo){var s='';try{s=localStorage.getItem('site_lang')||localStorage.getItem('hayerov_lang')||'';}catch(e){}var l=/^(hy|ru|en)$/i.test(s)?s.toLowerCase():'hy';location.replace('/'+l+'/'+mNo[1].toLowerCase()+location.search+location.hash);return;}var mLang=p.match(/^\/(hy|ru|en)(\/.*)?$/i);if(mLang){var lang=mLang[1].toLowerCase();try{localStorage.setItem('site_lang',lang);localStorage.setItem('hayerov_lang',lang);}catch(e){}document.documentElement.style.visibility='hidden';fetch('/index.html').then(function(r){if(!r.ok)throw new Error(r.status);return r.text();}).then(function(html){if(!/<base\s/i.test(html)){html=html.replace(/<head(\s[^>]*)?>/i,function(tag){return tag+'<base href="/">';});}document.documentElement.style.visibility='';document.open();document.write(html);document.close();}).catch(function(){document.documentElement.style.visibility='';});}})();</script> </head>
 <body>
   <main class="container" style="min-height:100vh;display:flex;align-items:center;justify-content:center;text-align:center;padding:32px 16px;">
     <div style="max-width:520px;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:40px 28px;box-shadow:var(--shadow);">
