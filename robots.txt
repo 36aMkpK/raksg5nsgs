@@ -3,6 +3,6 @@ Allow: /
 Disallow: /config/
 Disallow: /data/templates/
 
-Sitemap: /sitemap.xml
+Sitemap: https://hayerovtv.online/sitemap.xml
 Disallow: /admin/
 Disallow: /system/runtime/4f9a2c/console/
