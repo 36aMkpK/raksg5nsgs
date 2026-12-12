@@ -4,7 +4,7 @@
 window.HAYEROV_CONFIG = Object.freeze({
   siteName: "Hayerov TV",
   domain: (typeof window !== "undefined" && window.location && window.location.origin && window.location.origin !== "null") ? window.location.origin : "",
-  defaultLang: "ru",
+  defaultLang: "hy",
   redirectDelayMs: 1900,
   dayStartHour: 6,
   nightStartHour: 18,
