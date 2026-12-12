@@ -11,6 +11,7 @@
     files: {},
     channels: [],
     series: [],
+  movies: [],
     settings: {},
     donation: {},
     ads: {},
@@ -23,6 +24,7 @@
     dashboard: "Գլխավոր վահանակ",
     channels: "Հեռուստաալիքներ",
     series: "Սերիալներ",
+  movies: "Ֆիլմեր և մուլտֆիլմեր",
     schedule: "Ժամանակացույց",
     donations: "Նվիրատվություններ",
     settings: "Հիմնական կարգավորումներ",
@@ -387,6 +389,20 @@
       copy._telegramUrl = decodeLink(copy.telegramB64);
       return copy;
     });
+  const moviesFile = await readFile("data/movies.js", true);
+  state.movies = [];
+  if (moviesFile && moviesFile.text && /window\.HAYEROV_MOVIES\s*=\s*\[/.test(moviesFile.text)) {
+    const startIdx = moviesFile.text.indexOf("[");
+    const endIdx = moviesFile.text.lastIndexOf("]");
+    if (startIdx !== -1 && endIdx > startIdx) {
+      try {
+        const parsed = JSON.parse(moviesFile.text.slice(startIdx, endIdx + 1));
+        state.movies = Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        state.movies = [];
+      }
+    }
+  }
     state.settings = parseSettings(map["config/settings.js"].text);
     state.ads = JSON.parse(map["config/ads.json"].text);
     state.donation = parseJsObjectAssignment(map["data/donation/donation-config.js"].text, "HAYEROV_DONATION");
@@ -407,6 +423,8 @@
     $("statDonations").textContent = (state.donation.methods || []).length;
     $("channelNavCount").textContent = state.channels.length;
     $("seriesNavCount").textContent = state.series.length;
+  if ($("statMovies")) $("statMovies").textContent = state.movies.length;
+  if ($("moviesNavCount")) $("moviesNavCount").textContent = state.movies.length;
 
     const recentSeries = state.series.slice(0, 3).map((item) =>
       '<div class="recent-item"><b>' + escapeHtml(item.title) + '</b><small>Սերիալ · ' + escapeHtml(item.year || "—") + '</small></div>'
@@ -523,6 +541,7 @@
     renderDashboard();
     renderChannels();
     renderSeries();
+  renderMovies();
     fillSettings();
     renderDonation();
     $("scheduleJson").value = JSON.stringify(state.schedule, null, 2);
@@ -729,6 +748,203 @@
     html = replaceMeta(html, "og:description", item.description || (item.title + " հայկական սերիալը դիտեք Telegram-ում՝ Hayerov TV հարթակով։"));
     return html;
   }
+function extractIframeSrc(raw) {
+  const value = String(raw || "").trim();
+  if (!value) return "";
+  const match = value.match(/<iframe[^>]*\bsrc\s*=\s*["']([^"']+)["']/i);
+  return match ? match[1].trim() : value;
+}
+
+function slugifyMovie(value) {
+  return String(value || "")
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+async function saveMovies(message) {
+  const content = "window.HAYEROV_MOVIES = " + JSON.stringify(state.movies, null, 2) + ";";
+  await saveText("data/movies.js", content, message || "Update movies via HDFilms admin");
+}
+
+function renderMovies() {
+  renderDashboard();
+  const listEl = $("moviesList");
+  if (!listEl) return;
+  if (!state.movies.length) {
+    listEl.innerHTML = '<div class="empty-row">Ֆիլմեր կամ մուլտֆիլմեր դեռ չկան</div>';
+    return;
+  }
+  listEl.innerHTML = state.movies.map((item, index) => {
+    const title = (item.title && (item.title.hy || item.title.en || item.title.ru)) || item.slug || "Անանուն";
+    const typeLabel = item.type === "cartoon" ? "Մուլտֆիլմ" : "Ֆիլմ";
+    const statusLabel = item.status === "hidden" ? "Թաքցված" : "Հրապարակված";
+    const statusClass = item.status === "hidden" ? "tag" : "tag tag-green";
+    const poster = item.poster ? `<img class="table-thumb" src="${escapeHtml(imageSrc(item.poster))}" alt="${escapeHtml(title)}" onerror="this.style.visibility='hidden'">` : '<div class="table-thumb"></div>';
+    return `<div class="table-item" style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.08);">
+      <div class="table-main" style="display:flex;align-items:center;gap:12px;">
+        ${poster}
+        <div>
+          <strong>${escapeHtml(title)}</strong>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;font-size:12px;opacity:.85;">
+            <span class="tag">${escapeHtml(typeLabel)}</span>
+            <span>${escapeHtml(String(item.year || "—"))}</span>
+            <span class="${statusClass}">${escapeHtml(statusLabel)}</span>
+          </div>
+        </div>
+      </div>
+      <div class="table-actions" style="display:flex;gap:8px;">
+        <button class="btn btn-secondary" type="button" data-edit-movie="${index}">Խմբագրել</button>
+        <button class="btn btn-danger" type="button" data-delete-movie="${index}">Ջնջել</button>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+async function deleteMovie(index) {
+  const item = state.movies[index];
+  if (!item) return;
+  const previousMovies = state.movies.slice();
+  state.movies.splice(index, 1);
+  try {
+    await saveMovies("Delete movie via HDFilms admin");
+  } catch (error) {
+    state.movies = previousMovies;
+    renderMovies();
+    throw error;
+  }
+  renderMovies();
+  showToast("Ֆիլմը ջնջվեց");
+}
+
+function openMovieEditor(index) {
+  const isNew = index == null;
+  const item = isNew ? {
+    type: "movie",
+    origin: "armenian",
+    status: "published",
+    slug: "",
+    title: { hy: "", ru: "", en: "" },
+    description: { hy: "", ru: "", en: "" },
+    year: "",
+    duration: "",
+    genre: { hy: "", ru: "", en: "" },
+    country: { hy: "", ru: "", en: "" },
+    director: "",
+    actors: [],
+    poster: "",
+    iframeUrl: ""
+  } : state.movies[index];
+
+  const titleObj = item.title || {};
+  const descObj = item.description || {};
+  const genreObj = item.genre || {};
+  const countryObj = item.country || {};
+  const actorsStr = Array.isArray(item.actors) ? item.actors.join(", ") : (item.actors || "");
+
+  const body = [
+    makeSelect("Տիպ (Type)", "m_type", item.type || "movie", [
+      { value: "movie", label: "Ֆիլմ (movie)" },
+      { value: "cartoon", label: "Մուլտֆիլմ (cartoon)" }
+    ]),
+    makeSelect("Ծագում / Թարգմանություն", "m_origin", item.origin || "armenian", [
+      { value: "armenian", label: "Հայկական (armenian)" },
+      { value: "dubbed", label: "Հայերեն թարգմանությամբ (dubbed)" },
+      { value: "foreign", label: "Արտասահմանյան (foreign)" }
+    ]),
+    makeSelect("Կարգավիճակ", "m_status", item.status || "published", [
+      { value: "published", label: "Հրապարակված (published)" },
+      { value: "hidden", label: "Թաքցված (hidden)" }
+    ]),
+    makeField("Անուն (Հայերեն)", "m_title_hy", titleObj.hy || ""),
+    makeField("Անուն (Ռուսերեն)", "m_title_ru", titleObj.ru || ""),
+    makeField("Անուն (Անգլերեն)", "m_title_en", titleObj.en || ""),
+    makeField("Slug", "m_slug", item.slug || "", "text", "օր.՝ mimino"),
+    makeTextArea("Նկարագրություն (Հայերեն)", "m_desc_hy", descObj.hy || ""),
+    makeTextArea("Նկարագրություն (Ռուսերեն)", "m_desc_ru", descObj.ru || ""),
+    makeTextArea("Նկարագրություն (Անգլերեն)", "m_desc_en", descObj.en || ""),
+    makeField("Տարեթիվ (Year)", "m_year", item.year || "", "text", "օր.՝ 2024"),
+    makeField("Տևողություն (Duration)", "m_duration", item.duration || "", "text", "օր.՝ 1 ժ 45 ր"),
+    makeField("Ժանր (Հայերեն)", "m_genre_hy", genreObj.hy || ""),
+    makeField("Ժանր (Ռուսերեն)", "m_genre_ru", genreObj.ru || ""),
+    makeField("Ժանր (Անգլերեն)", "m_genre_en", genreObj.en || ""),
+    makeField("Երկիր (Հայերեն)", "m_country_hy", countryObj.hy || ""),
+    makeField("Երկիր (Ռուսերեն)", "m_country_ru", countryObj.ru || ""),
+    makeField("Երկիր (Անգլերեն)", "m_country_en", countryObj.en || ""),
+    makeField("Ռեժիսոր (Director)", "m_director", item.director || ""),
+    makeField("Դերասաններ (ստորակետով բաժանված)", "m_actors", actorsStr),
+    makeAssetField("Պաստառ (Poster URL կամ ներբեռնում)", "m_poster", item.poster || "", "assets/images/movies", "poster"),
+    makeField("Iframe URL կամ <iframe src=\"...\">", "m_iframeUrl", item.iframeUrl || "", "text", "https://...")
+  ].join("");
+
+  openModal(isNew ? "Ավելացնել ֆիլմ / մուլտֆիլմ" : "Խմբագրել ֆիլմը / մուլտֆիլմը", body, saveMovieFromModal, "movie", index);
+}
+
+async function saveMovieFromModal() {
+  const index = state.editor.index;
+  const titleHy = $("m_title_hy").value.trim();
+  const titleRu = $("m_title_ru").value.trim();
+  const titleEn = $("m_title_en").value.trim();
+  if (!titleHy && !titleRu && !titleEn) {
+    throw new Error("Լրացրեք առնվազն մեկ անուն");
+  }
+  const iframeUrl = extractIframeSrc($("m_iframeUrl").value);
+  if (!iframeUrl || !iframeUrl.startsWith("https://")) {
+    throw new Error("iframe հղումը պետք է սկսվի https://-ով");
+  }
+  const rawSlug = $("m_slug").value.trim();
+  const slug = rawSlug || slugifyMovie(titleEn || titleHy || titleRu) || ("movie-" + Date.now());
+  const yearVal = $("m_year").value.trim();
+  const movieItem = {
+    type: $("m_type").value,
+    origin: $("m_origin").value,
+    status: $("m_status").value,
+    slug: slug,
+    title: {
+      hy: titleHy,
+      ru: titleRu,
+      en: titleEn
+    },
+    description: {
+      hy: $("m_desc_hy").value.trim(),
+      ru: $("m_desc_ru").value.trim(),
+      en: $("m_desc_en").value.trim()
+    },
+    year: /^\d{4}$/.test(yearVal) ? Number(yearVal) : yearVal,
+    duration: $("m_duration").value.trim(),
+    genre: {
+      hy: $("m_genre_hy").value.trim(),
+      ru: $("m_genre_ru").value.trim(),
+      en: $("m_genre_en").value.trim()
+    },
+    country: {
+      hy: $("m_country_hy").value.trim(),
+      ru: $("m_country_ru").value.trim(),
+      en: $("m_country_en").value.trim()
+    },
+    director: $("m_director").value.trim(),
+    actors: $("m_actors").value.split(",").map((s) => s.trim()).filter(Boolean),
+    poster: $("m_poster").value.trim(),
+    iframeUrl: iframeUrl
+  };
+
+  const previousMovies = state.movies.slice();
+  if (index == null) state.movies.push(movieItem);
+  else state.movies[index] = movieItem;
+
+  try {
+    await saveMovies(index == null ? "Add movie via HDFilms admin" : "Update movie via HDFilms admin");
+  } catch (error) {
+    state.movies = previousMovies;
+    renderMovies();
+    throw error;
+  }
+  renderMovies();
+  closeModal();
+  showToast(index == null ? "Ֆիլմը ավելացվեց" : "Ֆիլմը թարմացվեց");
+}
+
 
   async function saveSeries() {
     const index = state.editor.index;
@@ -1101,6 +1317,15 @@
     $("seriesSearch").addEventListener("input", renderSeries);
     $("addChannelBtn").addEventListener("click", () => openChannelEditor(null));
     $("addSeriesBtn").addEventListener("click", () => openSeriesEditor(null));
+  if ($("addMovieBtn")) $("addMovieBtn").addEventListener("click", () => openMovieEditor(null));
+  if ($("moviesList")) {
+    $("moviesList").addEventListener("click", (event) => {
+      const edit = event.target.closest("[data-edit-movie]");
+      const del = event.target.closest("[data-delete-movie]");
+      if (edit) openMovieEditor(Number(edit.dataset.editMovie));
+      if (del) runSave(null, () => deleteMovie(Number(del.dataset.deleteMovie)));
+    });
+  }
 
     $("channelsTable").addEventListener("click", (event) => {
       const edit = event.target.closest("[data-edit-channel]");
