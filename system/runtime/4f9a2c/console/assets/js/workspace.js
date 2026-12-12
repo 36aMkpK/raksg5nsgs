@@ -85,14 +85,7 @@
     catch (_) { return ""; }
   }
 
-  function generatePageToken() {
-    const chars = "abcdefghijklmnopqrstuvwxyz0123456789";
-    let token = "pt_";
-    for (let i = 0; i < 10; i++) {
-      token += chars.charAt(Math.floor(Math.random() * chars.length));
-    }
-    return token;
-  }
+  function generatePageToken() { const used = new Set([].concat(state.movies || [], state.series || []).map((x) => String((x && (x.pageToken || x.id)) || "")).filter(Boolean)); for (let i = 0; i < 200; i++) { const token = String(7001 + Math.floor(Math.random() * 92999)); if (!used.has(token)) return token; } return String(10000 + Math.floor(Math.random() * 89999)); }
 
   function decodeLink(value) {
     try { return value ? b64ToText(value) : ""; }
@@ -352,9 +345,9 @@
     catch (_) { data = { message: raw }; }
 
     if (!response.ok) {
-      let message = data.message || ("GitHub API error " + response.status);
+      let message = data.message || ("API error " + response.status);
       if (response.status === 401) message = "Token-ը սխալ է կամ ժամկետանց է։";
-      if (response.status === 403) message = "GitHub-ը մերժեց գործողությունը․ ստուգեք Contents: Read and write իրավունքը։";
+      if (response.status === 403) message = "Մուտքը մերժվեց․ ստուգեք իրավունքները։";
       if (response.status === 404) message = "Ֆայլը կամ ռեպոզիտորին չի գտնվել։";
       throw new Error(message);
     }
@@ -497,7 +490,7 @@
         ? '<img class="table-thumb" src="' + escapeHtml(imageSrc(image)) + '" alt="" onerror="this.style.visibility=\'hidden\'">'
         : '<span class="table-thumb"></span>';
       return '<tr><td><div class="table-item">' + thumb +
-        '<div><b>' + escapeHtml(item.title) + '</b><small>' + escapeHtml(item.slug) + '</small></div></div></td>' +
+        '<div><b>' + escapeHtml(item.title) + '</b><small>' + escapeHtml(item.slug) + '</small><div style="margin-top:6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;"><code style="opacity:.85;word-break:break-all;">' + escapeHtml(window.location.origin + "/watch/?id=" + (item.pageToken || item.id) + "&lang=hy") + '</code><button class="btn btn-secondary btn-sm" type="button" data-copy-link="' + escapeHtml(window.location.origin + "/watch/?id=" + (item.pageToken || item.id) + "&lang=hy") + '">Պատճենել հղումը</button></div></div></div></td>' +
         '<td><span class="category-pill">' + escapeHtml(item.categoryName || item.category || "—") + '</span></td>' +
         '<td>' + escapeHtml(item.quality || "—") + '</td><td>' + status + '</td>' +
         '<td class="action-cell"><button class="icon-action" data-edit-channel="' + index + '" title="Խմբագրել">✎</button>' +
@@ -523,7 +516,7 @@
         ? '<img class="table-thumb" src="' + escapeHtml(imageSrc(image)) + '" alt="" onerror="this.style.visibility=\'hidden\'">'
         : '<span class="table-thumb"></span>';
       return '<tr><td><div class="table-item">' + thumb +
-        '<div><b>' + escapeHtml(item.title) + '</b><small>' + escapeHtml(item.slug) + '</small></div></div></td>' +
+        '<div><b>' + escapeHtml(item.title) + '</b><small>' + escapeHtml(item.slug) + '</small><div style="margin-top:6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;"><code style="opacity:.85;word-break:break-all;">' + escapeHtml(window.location.origin + "/watch/?id=" + (item.pageToken || item.id) + "&lang=hy") + '</code><button class="btn btn-secondary btn-sm" type="button" data-copy-link="' + escapeHtml(window.location.origin + "/watch/?id=" + (item.pageToken || item.id) + "&lang=hy") + '">Պատճենել հղումը</button></div></div></div></td>' +
         '<td>' + escapeHtml(item.year || "—") + '</td><td>' + escapeHtml(item.episodes || "—") + '</td><td>' + status + '</td>' +
         '<td class="action-cell"><button class="icon-action" data-edit-series="' + index + '" title="Խմբագրել">✎</button>' +
         '<button class="icon-action delete" data-delete-series="' + index + '" title="Ջնջել">×</button></td></tr>';
@@ -839,7 +832,7 @@
     }
     renderAll();
     closeModal();
-    showToast(index == null ? "Ալիքը ավելացվեց և պահպանվեց GitHub-ում։" : "Ալիքի փոփոխությունները պահպանվեցին։");
+    showToast(index == null ? "Ալիքը ավելացվեց և պահպանվեց։" : "Ալիքի փոփոխությունները պահպանվեցին։");
   }
 
   function updateLandingHtml(source, item) {
@@ -911,8 +904,7 @@
             <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;font-size:12px;opacity:.85;">
               <span class="tag">${escapeHtml(typeLabel)}</span>
               <span>${escapeHtml(String(item.year || "—"))}</span>
-              <span class="${statusClass}">${escapeHtml(statusLabel)}</span>
-            </div>
+              <span class="${statusClass}">${escapeHtml(statusLabel)}</span></div><div style="margin-top:6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;"><code style="opacity:.85;word-break:break-all;">${escapeHtml(window.location.origin + "/watch/?id=" + (item.pageToken || item.id) + "&lang=hy")}</code><button class="btn btn-secondary btn-sm" type="button" data-copy-link="${escapeHtml(window.location.origin + "/watch/?id=" + (item.pageToken || item.id) + "&lang=hy")}">Պատճենել հղումը</button></div>
           </div>
         </div>
         <div class="table-actions" style="display:flex;gap:8px;">
@@ -1179,7 +1171,7 @@
 
     renderAll();
     closeModal();
-    showToast(index == null ? "Սերիալն ու landing էջը պահպանվեցին GitHub-ում։" : "Սերիալի փոփոխությունները պահպանվեցին։");
+    showToast(index == null ? "Սերիալն ու landing էջը պահպանվեցին։" : "Սերիալի փոփոխությունները պահպանվեցին։");
   }
 
   async function deleteChannel(index) {
@@ -1415,7 +1407,7 @@
     }
     const token = $("tokenInput").value.trim();
     if (!token) {
-      $("loginError").textContent = "Մուտքագրեք GitHub token-ը։";
+      $("loginError").textContent = "Մուտքագրեք գաղտնաբառը։";
       return;
     }
     state.token = token;
@@ -1433,7 +1425,7 @@
       showToast("Միացումը հաջողվեց։ Տվյալները բեռնված են main ճյուղից։");
     } catch (error) {
       state.token = "";
-      $("loginError").textContent = error.message || "GitHub-ին միանալ չհաջողվեց։";
+      $("loginError").textContent = error.message || "Մուտք գործել չհաջողվեց։";
     } finally {
       setBusy($("connectBtn"), false);
     }
@@ -1444,7 +1436,7 @@
     setBusy(button, true, "Բեռնվում է…");
     try {
       await loadAllData();
-      showToast("Տվյալները թարմացվեցին GitHub-ից։");
+      showToast("Տվյալները թարմացվեցին։");
     } catch (error) {
       showToast(error.message, "error");
     } finally {
@@ -1487,7 +1479,7 @@
     if ($("addMovieBtn")) $("addMovieBtn").addEventListener("click", () => openMovieEditor(null));
     if ($("moviesList")) {
       $("moviesList").addEventListener("click", (event) => {
-        const edit = event.target.closest("[data-edit-movie]");
+        const copyBtn = event.target.closest("[data-copy-link]"); if (copyBtn) { const url = copyBtn.dataset.copyLink || ""; if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(url).then(() => showToast("Հղումը պատճենվեց")).catch(() => {}); } else { showToast(url); } return; } const edit = event.target.closest("[data-edit-movie]");
         const del = event.target.closest("[data-delete-movie]");
         if (edit) openMovieEditor(Number(edit.dataset.editMovie));
         if (del) runSave(null, () => deleteMovie(Number(del.dataset.deleteMovie)));
@@ -1501,7 +1493,7 @@
       if (del) runSave(null, () => deleteChannel(Number(del.dataset.deleteChannel)));
     });
     $("seriesTable").addEventListener("click", (event) => {
-      const edit = event.target.closest("[data-edit-series]");
+      const copyBtn = event.target.closest("[data-copy-link]"); if (copyBtn) { const url = copyBtn.dataset.copyLink || ""; if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(url).then(() => showToast("Հղումը պատճենվեց")).catch(() => {}); } else { showToast(url); } return; } const edit = event.target.closest("[data-edit-series]");
       const del = event.target.closest("[data-delete-series]");
       if (edit) openSeriesEditor(Number(edit.dataset.editSeries));
       if (del) runSave(null, () => deleteSeries(Number(del.dataset.deleteSeries)));
