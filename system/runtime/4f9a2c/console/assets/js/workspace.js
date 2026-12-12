@@ -1263,7 +1263,7 @@ async function saveMovieFromModal() {
     setBusy($("connectBtn"), true, "Միանում է…");
     try {
       const repo = await ghRequest("GET", "");
-      if (repo.full_name && repo.full_name.toLowerCase() !== REPO) {
+      if (repo.full_name && repo.full_name.toLowerCase() !== REPO.toLowerCase()) {
         throw new Error("Միացված ռեպոզիտորին սխալ է։");
       }
       await loadAllData();
