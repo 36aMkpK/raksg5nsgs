@@ -41,6 +41,7 @@
         <button class="nav-item active" data-tab="dashboard"><span class="nav-icon">▦</span> Գլխավոր վահանակ</button>
         <button class="nav-item" data-tab="channels"><span class="nav-icon">▣</span> Հեռուստաալիքներ <span id="channelNavCount" class="nav-count">0</span></button>
         <button class="nav-item" data-tab="series"><span class="nav-icon">▤</span> Սերիալներ <span id="seriesNavCount" class="nav-count">0</span></button>
+        <button class="nav-item" data-tab="movies"><span class="nav-icon">▶</span> Ֆիլմեր և Մուլտֆիլմեր</button>
         <button class="nav-item" data-tab="schedule"><span class="nav-icon">◷</span> Ժամանակացույց</button>
       </nav>
       <div class="side-caption side-caption-spaced">ԿԱՅՔԻ ԿԱՐԳԱՎՈՐՈՒՄՆԵՐ</div>
@@ -90,7 +91,11 @@
         <div class="section-toolbar"><div><div class="eyebrow">ԲՈՎԱՆԴԱԿՈՒԹՅՈՒՆ</div><h2>Սերիալներ</h2><p class="muted">Կառավարեք սերիալների անվանումները, նկարները և Telegram վերահղումները։</p></div><button id="addSeriesBtn" class="btn btn-primary" type="button">＋ Ավելացնել սերիալ</button></div>
         <div class="content-card table-card"><div class="table-toolbar"><input id="seriesSearch" class="search-input" type="search" placeholder="Որոնել սերիալի անունով…"><span id="seriesCountLabel" class="muted small-text"></span></div><div class="table-wrap"><table><thead><tr><th>ՍԵՐԻԱԼ</th><th>ՏԱՐԻ</th><th>ՍԵՐԻԱՆԵՐ</th><th>TELEGRAM</th><th></th></tr></thead><tbody id="seriesTable"></tbody></table></div></div>
       </section>
-
+      <section id="tab-movies" class="panel" data-panel="movies">
+          <div class="section-toolbar"><div><div class="eyebrow">Կատալոգ</div><h2>Ֆիլմեր և Մուլտֆիլմեր</h2></div><button id="addMovieBtn" class="btn btn-primary" type="button">+ Ավելացնել ֆիլմ / մուլտֆիլմ</button></div>
+        <div class="content-card"><div id="moviesList"></div></div>
+      </section>
+      
       <section class="panel" data-panel="schedule">
         <div class="section-toolbar"><div><div class="eyebrow">ՏՎՅԱԼՆԵՐ</div><h2>Ժամանակացույց</h2><p class="muted">Խմբագրեք data/schedule.js ֆայլի գրառումները JSON ձևաչափով։</p></div><button id="saveScheduleBtn" class="btn btn-primary" type="button">Պահպանել փոփոխությունները</button></div>
         <div class="content-card"><div class="field-block"><label for="scheduleJson">Ժամանակացույցի տվյալներ (JSON զանգված)</label><textarea id="scheduleJson" class="code-input" spellcheck="false" rows="14" placeholder="[]"></textarea><small>Օգտագործեք միայն հաստատված ժամերն ու իրական հաղորդումների տվյալները։ Դատարկ զանգվածը նույնպես վավեր է։</small></div></div>
