@@ -4,9 +4,6 @@
   // The admin panel controls this JSON file. No site HTML needs to contain vendor-specific code.
   if (window.__HAYEROV_GLOBAL_AD_LOADER__) return;
   window.__HAYEROV_GLOBAL_AD_LOADER__ = true;
-  const AD_COOLDOWN_KEY = "hayerov_ad_last_ts";
-  const AD_COOLDOWN_MS = 5 * 60 * 1000;
-  try { const lastAdTs = Number(localStorage.getItem(AD_COOLDOWN_KEY) || "0"); if (lastAdTs && Date.now() - lastAdTs < AD_COOLDOWN_MS) return; } catch (e) {}
   
   fetch("/config/ads.json?v=20261209", { cache: "no-store" })
     .then((response) => {
@@ -47,7 +44,7 @@
       });
 
       script.setAttribute("data-hayerov-global-ad", "true");
-      (document.head || document.body || document.documentElement).appendChild(script); try { localStorage.setItem(AD_COOLDOWN_KEY, String(Date.now())); } catch (e) {}
+      (document.head || document.body || document.documentElement).appendChild(script);
     })
     .catch(() => {
       // Ads are optional: a missing config or blocked ad host must not break the website.
