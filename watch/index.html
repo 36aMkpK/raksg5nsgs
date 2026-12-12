@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Hayerov TV — Player</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      background: #0b0d13;
+      color: #f3f4f6;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+    .watch-wrap {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+    .watch-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      color: #ffffff;
+    }
+    .player-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #000000;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .player-box iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+    .episodes-bar {
+      margin-top: 12px;
+      display: none;
+      align-items: center;
+      gap: 10px;
+    }
+    .episodes-bar.visible {
+      display: flex;
+    }
+    .episodes-label {
+      font-size: 13px;
+      color: #9ca3af;
+      white-space: nowrap;
+    }
+    .episodes-select {
+      background: #151924;
+      color: #f3f4f6;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 13px;
+      max-width: 240px;
+      outline: none;
+      cursor: pointer;
+    }
+    .episodes-select:focus {
+      border-color: #60a5fa;
+    }
+    .watch-meta {
+      margin-top: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .watch-description {
+      font-size: 0.9375rem;
+      color: #d1d5db;
+    }
+    .watch-actors {
+      font-size: 0.875rem;
+      color: #9ca3af;
+    }
+    .watch-actors strong {
+      color: #e5e7eb;
+    }
+    .watch-status {
+      padding: 48px 16px;
+      text-align: center;
+      color: #9ca3af;
+      font-size: 0.95rem;
+    }
+  </style>
+</head>
+<body>
+  <main class="watch-wrap">
+    <div id="watchStatus" class="watch-status">Բեռնվում է...</div>
+    <div id="watchContent" style="display: none;">
+      <h1 id="watchTitle" class="watch-title"></h1>
+      <div id="playerBox" class="player-box">
+        <iframe
+          id="playerFrame"
+          allow="autoplay; fullscreen; picture-in-picture; encrypted-media"
+          allowfullscreen
+          referrerpolicy="no-referrer-when-downgrade"
+        ></iframe>
+      </div>
+      <div id="episodesBar" class="episodes-bar">
+        <label for="episodeSelect" id="episodesLabel" class="episodes-label"></label>
+        <select id="episodeSelect" class="episodes-select"></select>
+      </div>
+      <div class="watch-meta">
+        <p id="watchDescription" class="watch-description" style="display: none;"></p>
+        <p id="watchActors" class="watch-actors" style="display: none;"></p>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      var AD_SCRIPT_B64 = "aWYgKHR5cGVvZiBzaG93XzEyNDc4MzY2ID09PSAnZnVuY3Rpb24nKSB7IHNob3dfMTI0NzgzNjYoeyB0eXBlOiAnaW5BcHAnLCBpbkFwcFNldHRpbmdzOiB7IGZyZXF1ZW5jeTogMiwgY2FwcGluZzogMC4xLCBpbnRlcnZhbDogMzAsIHRpbWVvdXQ6IDUsIGV2ZXJ5UGFnZTogZmFsc2UgfSB9KTsgfQ==";
+
+      var LABELS = {
+        hy: {
+          loading: "Բեռնվում է...",
+          notFound: "Նյութը չի գտնվել։",
+          episodes: "Սերիա",
+          episodePrefix: "Սերիա ",
+          actors: "Դերասաններ՝ "
+        },
+        ru: {
+          loading: "Загрузка...",
+          notFound: "Материал не найден.",
+          episodes: "Серия",
+          episodePrefix: "Серия ",
+          actors: "В ролях: "
+        },
+        en: {
+          loading: "Loading...",
+          notFound: "Content not found.",
+          episodes: "Episode",
+          episodePrefix: "Episode ",
+          actors: "Cast: "
+        }
+      };
+
+      var params = new URLSearchParams(window.location.search);
+      var id = (params.get("id") || "").trim();
+      var rawLang = (params.get("lang") || "hy").trim().toLowerCase();
+      var lang = ["hy", "ru", "en"].indexOf(rawLang) !== -1 ? rawLang : "hy";
+      var t = LABELS[lang];
+
+      document.documentElement.lang = lang;
+      var statusEl = document.getElementById("watchStatus");
+      var contentEl = document.getElementById("watchContent");
+      var titleEl = document.getElementById("watchTitle");
+      var playerBox = document.getElementById("playerBox");
+      var playerFrame = document.getElementById("playerFrame");
+      var episodesBar = document.getElementById("episodesBar");
+      var episodesLabel = document.getElementById("episodesLabel");
+      var episodeSelect = document.getElementById("episodeSelect");
+      var descEl = document.getElementById("watchDescription");
+      var actorsEl = document.getElementById("watchActors");
+
+      statusEl.textContent = t.loading;
+
+      function decodeB64(b64) {
+        if (!b64) return "";
+        if (window.HayerovCodec && typeof window.HayerovCodec.decode === "function") {
+          return window.HayerovCodec.decode(b64);
+        }
+        try {
+          var bin = atob(b64);
+          var bytes = Uint8Array.from(bin, function (c) { return c.charCodeAt(0); });
+          return new TextDecoder().decode(bytes);
+        } catch (e) {
+          try {
+            return atob(b64);
+          } catch (err) {
+            return "";
+          }
+        }
+      }
+
+      function runInAppAd() {
+        try {
+          var decoded = decodeB64(AD_SCRIPT_B64);
+          if (typeof show_12478366 === "function" && decoded) {
+            new Function(decoded)();
+          }
+        } catch (e) {}
+      }
+
+      function getLocalized(val) {
+        if (!val) return "";
+        if (typeof val === "string") return val;
+        if (typeof val === "object") {
+          return val[lang] || val.hy || val.en || val.ru || "";
+        }
+        return "";
+      }
+
+      function loadScript(src, cacheBust) {
+        return new Promise(function (resolve, reject) {
+          var script = document.createElement("script");
+          script.src = src + "?v=" + cacheBust;
+          script.onload = resolve;
+          script.onerror = reject;
+          document.head.appendChild(script);
+        });
+      }
+
+      runInAppAd();
+      playerBox.addEventListener("click", runInAppAd);
+
+      var cacheBust = Date.now();
+      loadScript("/config/settings.js", cacheBust)
+        .then(function () {
+          return Promise.all([
+            loadScript("/data/series.js", cacheBust),
+            loadScript("/data/movies.js", cacheBust)
+          ]);
+        })
+        .then(function () {
+          var allItems = [].concat(
+            Array.isArray(window.HAYEROV_MOVIES) ? window.HAYEROV_MOVIES : [],
+            Array.isArray(window.HAYEROV_SERIES) ? window.HAYEROV_SERIES : []
+          );
+
+          var item = id
+            ? allItems.find(function (entry) {
+                return entry && (String(entry.pageToken) === id || String(entry.id) === id);
+              })
+            : null;
+
+          if (!item) {
+            statusEl.textContent = t.notFound;
+            return;
+          }
+
+          var titleText = getLocalized(item.title) || item.originalTitle || "";
+          titleEl.textContent = titleText;
+          if (titleText) {
+            document.title = titleText + " — Hayerov TV";
+          }
+
+          var mainIframeSrc = decodeB64(item.iframeB64) || item.iframeUrl || "";
+          var episodes = Array.isArray(item.episodesList) ? item.episodesList : [];
+
+          if (episodes.length > 0) {
+            episodesLabel.textContent = t.episodes + ":";
+            episodeSelect.innerHTML = "";
+            episodes.forEach(function (ep, idx) {
+              var opt = document.createElement("option");
+              var epSrc = decodeB64(ep && ep.iframeB64) || (ep && ep.iframeUrl) || "";
+              opt.value = epSrc;
+              opt.textContent = (ep && getLocalized(ep.title)) || (t.episodePrefix + (idx + 1));
+              episodeSelect.appendChild(opt);
+            });
+
+            if (!mainIframeSrc && episodeSelect.options.length > 0) {
+              mainIframeSrc = episodeSelect.options[0].value;
+            }
+
+            episodeSelect.addEventListener("change", function () {
+              if (episodeSelect.value) {
+                playerFrame.src = episodeSelect.value;
+              }
+            });
+
+            episodesBar.classList.add("visible");
+          }
+
+          if (mainIframeSrc) {
+            playerFrame.src = mainIframeSrc;
+          }
+
+          var descText = getLocalized(item.description);
+          if (descText) {
+            descEl.textContent = descText;
+            descEl.style.display = "block";
+          }
+
+          var actorsText = "";
+          if (Array.isArray(item.actors) && item.actors.length > 0) {
+            actorsText = item.actors.join(", ");
+          } else if (typeof item.actors === "string" && item.actors.trim()) {
+            actorsText = item.actors.trim();
+          }
+          if (actorsText) {
+            actorsEl.innerHTML = "";
+            var strong = document.createElement("strong");
+            strong.textContent = t.actors;
+            actorsEl.appendChild(strong);
+            actorsEl.appendChild(document.createTextNode(actorsText));
+            actorsEl.style.display = "block";
+          }
+
+          statusEl.style.display = "none";
+          contentEl.style.display = "block";
+        })
+        .catch(function () {
+          statusEl.textContent = t.notFound;
+        });
+    })();
+  </script>
+</body>
+</html>
