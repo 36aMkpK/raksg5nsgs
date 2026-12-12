@@ -593,12 +593,12 @@
 
   function openSidebarDrawer() {
     if ($("consoleSidebar")) $("consoleSidebar").classList.add("is-open");
-    if ($("sidebarBackdrop")) $("sidebarBackdrop").classList.add("is-open");
+    if ($("sidebarBackdrop")) $("sidebarBackdrop").classList.add("is-open"); if ($("consoleMenuBtn")) $("consoleMenuBtn").setAttribute("aria-expanded", "true");
   }
 
   function closeSidebarDrawer() {
     if ($("consoleSidebar")) $("consoleSidebar").classList.remove("is-open");
-    if ($("sidebarBackdrop")) $("sidebarBackdrop").classList.remove("is-open");
+    if ($("sidebarBackdrop")) $("sidebarBackdrop").classList.remove("is-open"); if ($("consoleMenuBtn")) $("consoleMenuBtn").setAttribute("aria-expanded", "false");
   }
 
   function toggleSidebarDrawer() {
@@ -1465,7 +1465,7 @@
     $("connectBtn").addEventListener("click", connect);
     $("tokenInput").addEventListener("keydown", (event) => { if (event.key === "Enter") connect(); });
     if ($("loginUsername")) {
-      $("loginUsername").addEventListener("keydown", (event) => { if (event.key === "Enter") connect(); });
+      $("loginUsername").addEventListener("keydown", (event) => { if (event.key === "Enter") { event.preventDefault(); if ($("tokenInput") && !$("tokenInput").value.trim()) $("tokenInput").focus(); else connect(); } });
     }
     $("disconnectBtn").addEventListener("click", disconnect);
     $("refreshBtn").addEventListener("click", refresh);
@@ -1556,7 +1556,7 @@
     });
 
     document.addEventListener("keydown", (event) => {
-      if (event.key === "Escape" && !$("modalOverlay").hidden) closeModal();
+      if (event.key === "Escape") { if (!$("modalOverlay").hidden) closeModal(); closeSidebarDrawer(); }
     });
   }
 
