@@ -211,7 +211,7 @@ const SERIES_TITLES = { "Վերջին գամբիտ": { hy: "Վերջին գամ�
     hy: {
     navHome: "Գլխավոր",
     navSeries: "Սերիալներ",
-    navChannels: "Հեռուստաալիքներ",
+    navChannels: "Հեռուստաալիքներ", navMovies: "Ֆիլմեր", navCartoons: "Մուլտֆիլմեր",
     sectionSeries: "Սերիալներ",
     sectionChannels: "Հեռուստաալիքներ",
     filterAll: "Բոլորը",
@@ -231,7 +231,7 @@ const SERIES_TITLES = { "Վերջին գամբիտ": { hy: "Վերջին գամ�
     supportBtn: "Աջակցել",
     nyDays: "Ամանորին մնաց՝ {days} օր",
     typeSeries: "Սերիալ",
-    typeChannel: "Հեռուստաալիք",
+    typeChannel: "Հեռուստաալիք", typeMovie: "Ֆիլմ", typeCartoon: "Մուլտֆիլմ",
 nyToday: "Շնորհավոր Ամանոր",
     backAllChannels: "← Բոլոր ալիքները",
     backAllSeries: "← Բոլոր սերիալները",
@@ -253,7 +253,7 @@ nyToday: "Շնորհավոր Ամանոր",
   ru: {
     navHome: "Главная",
     navSeries: "Сериалы",
-    navChannels: "Телеканалы",
+    navChannels: "Телеканалы", navMovies: "Фильмы", navCartoons: "Мультфильмы",
     sectionSeries: "Сериалы",
     sectionChannels: "Телеканалы",
     filterAll: "Все",
@@ -273,7 +273,7 @@ nyToday: "Շնորհավոր Ամանոր",
     supportBtn: "Поддержать",
     nyDays: "До Нового года: {days} дн.",
     typeSeries: "Сериал",
-    typeChannel: "Телеканал",
+    typeChannel: "Телеканал", typeMovie: "Фильм", typeCartoon: "Мультфильм",
     nyToday: "С Новым годом",
     backAllChannels: "← Все каналы",
     backAllSeries: "← Все сериалы",
@@ -294,7 +294,7 @@ nyToday: "Շնորհավոր Ամանոր",
   en: {
     navHome: "Home",
     navSeries: "Series",
-    navChannels: "TV Channels",
+    navChannels: "TV Channels", navMovies: "Movies", navCartoons: "Cartoons",
     sectionSeries: "Series",
     sectionChannels: "TV Channels",
     filterAll: "All",
@@ -314,7 +314,7 @@ nyToday: "Շնորհավոր Ամանոր",
     supportBtn: "Support",
     nyDays: "New Year in: {days} days",
     typeSeries: "Series",
-    typeChannel: "TV Channel",
+    typeChannel: "TV Channel", typeMovie: "Movie", typeCartoon: "Cartoon",
     nyToday: "Happy New Year",
     backAllChannels: "← All channels",
     backAllSeries: "← All series",
@@ -383,12 +383,12 @@ function applyLanguage(lang) {
   document.querySelectorAll(".drawer-lang-btn").forEach((btn) => {
     btn.classList.toggle("active", btn.dataset.lang === code);
   });
-
+    const drawerNav = document.querySelector(".drawer-nav"); if (drawerNav) { const cls = (drawerNav.querySelector("a") && drawerNav.querySelector("a").className) || "drawer-link"; const tgLink = drawerNav.querySelector('a[href*="t.me"], a[href*="telegram"]'); if (!drawerNav.querySelector('a[href="#moviesSection"]')) { const a = document.createElement("a"); a.className = cls; a.setAttribute("href", "#moviesSection"); if (tgLink) drawerNav.insertBefore(a, tgLink); else drawerNav.appendChild(a); } if (!drawerNav.querySelector('a[href="#cartoonsSection"]')) { const a = document.createElement("a"); a.className = cls; a.setAttribute("href", "#cartoonsSection"); if (tgLink) drawerNav.insertBefore(a, tgLink); else drawerNav.appendChild(a); } }
   document.querySelectorAll(".nav-links a, .drawer-nav a, .drawer-link, .drawer-link, .footer-links a[href^='#'], .footer-links a[href*='#home'], .footer-links a[href*='#series'], .footer-links a[href*='#channels']").forEach((a) => {
     const href = (a.getAttribute("href") || "").toLowerCase();
     if (href === "#" || href === "#top" || href.includes("#home") || href === "index.html") a.textContent = t.navHome;
     else if (href.includes("series")) a.textContent = t.navSeries;
-    else if (href.includes("channel")) a.textContent = t.navChannels; else if (href.includes("t.me") || href.includes("telegram")) a.textContent = "Telegram"; else if (href.includes("t.me") || href.includes("telegram")) a.textContent = "Telegram";
+    else if (href.includes("channel")) a.textContent = t.navChannels; else if (href.includes("movies")) a.textContent = t.navMovies; else if (href.includes("cartoons")) a.textContent = t.navCartoons; else if (href.includes("t.me") || href.includes("telegram")) a.textContent = "Telegram"; else if (href.includes("t.me") || href.includes("telegram")) a.textContent = "Telegram";
   });
 
   const seriesTitle = document.querySelector("#series .section-title, .series-section .section-title");
@@ -565,13 +565,13 @@ function getSearchItems(lang) {
   const t = I18N[lang] || I18N.hy;
   const items = [];
   const seen = new Set();
- const addItem = (title, searchText, sub, logo, href) => {
+ const addItem = (title, searchText, sub, logo, href, movieSlug) => {
 const cleanTitle = (title || "").trim();
 if (!cleanTitle) return;
-const key = cleanTitle.toLowerCase() + "|" + (href || "");
+const key = cleanTitle.toLowerCase() + "|" + (href || "") + (movieSlug ? "|" + movieSlug : "");
 if (seen.has(key)) return;
 seen.add(key);
-items.push({ title: cleanTitle, searchText: (searchText || cleanTitle).toLowerCase(), sub: sub || "", logo: logo || "", href: href || "#" });
+items.push({ title: cleanTitle, searchText: (searchText || cleanTitle).toLowerCase(), sub: sub || "", logo: logo || "", href: href || "#", movieSlug: movieSlug || "" });
 };
 const seriesList = Array.isArray(window.HAYEROV_SERIES) ? window.HAYEROV_SERIES : [];
 seriesList.forEach((s) => {
@@ -596,7 +596,7 @@ const logo = ch.logo || ch.image || ch.icon || ch.thumb || "";
 const href = ch.playerUrl || (ch.slug ? "pages/channels/player.html?ch=" + ch.slug : "/" + lang + "/#channels");
 addItem(title, searchText, sub, logo, href);
 });
-return items;
+    const moviesList = Array.isArray(window.HAYEROV_MOVIES) ? window.HAYEROV_MOVIES : []; moviesList.forEach((m) => { if (!m || m.status === "hidden") return; const title = (m.title && (m.title[lang] || m.title.hy)) || m.slug; const typeLabel = m.type === "cartoon" ? t.typeCartoon : t.typeMovie; const searchText = [title, m.title && m.title.hy, m.title && m.title.ru, m.title && m.title.en, m.slug, typeLabel].filter(Boolean).join(" "); const href = m.type === "cartoon" ? "#cartoonsSection" : "#moviesSection"; addItem(title, searchText, typeLabel, m.poster || "", href, m.slug || ""); }); return items;
 }
 
 function initDrawerControls() {
@@ -669,10 +669,10 @@ return;
 }
 resultsBox.innerHTML = matches.map((it) => {
 const thumb = it.logo ? '<img class="drawer-search-thumb" src="' + escHtml(it.logo) + '" alt="' + escHtml(it.title) + '" loading="lazy">' : "";
-return '<a class="drawer-search-item" style="display:flex;align-items:center;gap:10px;" href="' + escHtml(safeHref(it.href)) + '">' + thumb + '<span class="drawer-search-info" style="display:flex;flex-direction:column;min-width:0;"><span class="drawer-search-title">' + escHtml(it.title) + '</span><span class="drawer-search-sub">' + escHtml(it.sub) + '</span></span></a>';
+return '<a class="drawer-search-item" style="display:flex;align-items:center;gap:10px;" href="' + escHtml(safeHref(it.href)) + '"' + (it.movieSlug ? ' data-movie-slug="' + escHtml(it.movieSlug) + '"' : '') + '>' + thumb + '<span class="drawer-search-info" style="display:flex;flex-direction:column;min-width:0;"><span class="drawer-search-title">' + escHtml(it.title) + '</span><span class="drawer-search-sub">' + escHtml(it.sub) + '</span></span></a>';
 }).join("");
     });
-  }
+  resultsBox.addEventListener("click", (e) => { const item = e.target.closest(".drawer-search-item[data-movie-slug]"); if (!item) return; e.preventDefault(); const slug = item.getAttribute("data-movie-slug"); const drawer = document.querySelector(".drawer"); if (drawer) drawer.classList.remove("open"); if (slug) window.HayerovCatalog && window.HayerovCatalog.openMovieModal(slug); }); }
 }
 
 function initProtection() {
