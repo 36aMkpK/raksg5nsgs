@@ -11,7 +11,7 @@
     files: {},
     channels: [],
     series: [],
-  movies: [],
+    movies: [],
     settings: {},
     donation: {},
     ads: {},
@@ -24,7 +24,7 @@
     dashboard: "Գլխավոր վահանակ",
     channels: "Հեռուստաալիքներ",
     series: "Սերիալներ",
-  movies: "Ֆիլմեր և մուլտֆիլմեր",
+    movies: "Ֆիլմեր և մուլտֆիլմեր",
     schedule: "Ժամանակացույց",
     donations: "Նվիրատվություններ",
     settings: "Հիմնական կարգավորումներ",
@@ -70,6 +70,28 @@
     let binary = "";
     for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
     return btoa(binary);
+  }
+
+  function encodeB64(str) {
+    const raw = String(str == null ? "" : str);
+    if (!raw) return "";
+    return textToB64(raw);
+  }
+
+  function decodeB64(str) {
+    const raw = String(str == null ? "" : str).trim();
+    if (!raw) return "";
+    try { return b64ToText(raw); }
+    catch (_) { return ""; }
+  }
+
+  function generatePageToken() {
+    const chars = "abcdefghijklmnopqrstuvwxyz0123456789";
+    let token = "pt_";
+    for (let i = 0; i < 10; i++) {
+      token += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    return token;
   }
 
   function decodeLink(value) {
@@ -275,7 +297,28 @@
       const output = Object.assign({}, item);
       const telegramUrl = output._telegramUrl || "";
       delete output._telegramUrl;
-      output.telegramB64 = textToB64(telegramUrl);
+      delete output.telegramUrl;
+      output.telegramB64 = encodeB64(telegramUrl);
+      if (output._iframeUrl !== undefined) {
+        output.iframeB64 = encodeB64(output._iframeUrl);
+        delete output._iframeUrl;
+      } else if (!output.iframeB64 && output.iframeUrl) {
+        output.iframeB64 = encodeB64(extractIframeSrc(output.iframeUrl));
+      }
+      delete output.iframeUrl;
+      if (Array.isArray(output.episodesList)) {
+        output.episodesList = output.episodesList.map((ep) => {
+          const epOut = Object.assign({}, ep);
+          if (epOut._iframeUrl !== undefined) {
+            epOut.iframeB64 = encodeB64(epOut._iframeUrl);
+            delete epOut._iframeUrl;
+          } else if (!epOut.iframeB64 && epOut.iframeUrl) {
+            epOut.iframeB64 = encodeB64(extractIframeSrc(epOut.iframeUrl));
+          }
+          delete epOut.iframeUrl;
+          return epOut;
+        });
+      }
       return output;
     });
     return encodeListFile("HAYEROV_SERIES", items, "HAYEROV_SERIES");
@@ -386,23 +429,24 @@
     });
     state.series = parseEncodedArray(map["data/series.js"].text, "HAYEROV_SERIES").map((item) => {
       const copy = Object.assign({}, item);
-      copy._telegramUrl = decodeLink(copy.telegramB64);
+      copy._telegramUrl = decodeB64(copy.telegramB64);
+      if (copy.iframeB64) copy._iframeUrl = decodeB64(copy.iframeB64);
       return copy;
     });
-  const moviesFile = await readFile("data/movies.js", true);
-  state.movies = [];
-  if (moviesFile && moviesFile.text && /window\.HAYEROV_MOVIES\s*=\s*\[/.test(moviesFile.text)) {
-    const startIdx = moviesFile.text.indexOf("[");
-    const endIdx = moviesFile.text.lastIndexOf("]");
-    if (startIdx !== -1 && endIdx > startIdx) {
-      try {
-        const parsed = JSON.parse(moviesFile.text.slice(startIdx, endIdx + 1));
-        state.movies = Array.isArray(parsed) ? parsed : [];
-      } catch (e) {
-        state.movies = [];
+    const moviesFile = await readFile("data/movies.js", true);
+    state.movies = [];
+    if (moviesFile && moviesFile.text && /window\.HAYEROV_MOVIES\s*=\s*\[/.test(moviesFile.text)) {
+      const startIdx = moviesFile.text.indexOf("[");
+      const endIdx = moviesFile.text.lastIndexOf("]");
+      if (startIdx !== -1 && endIdx > startIdx) {
+        try {
+          const parsed = JSON.parse(moviesFile.text.slice(startIdx, endIdx + 1));
+          state.movies = Array.isArray(parsed) ? parsed : [];
+        } catch (e) {
+          state.movies = [];
+        }
       }
     }
-  }
     state.settings = parseSettings(map["config/settings.js"].text);
     state.ads = JSON.parse(map["config/ads.json"].text);
     state.donation = parseJsObjectAssignment(map["data/donation/donation-config.js"].text, "HAYEROV_DONATION");
@@ -423,8 +467,8 @@
     $("statDonations").textContent = (state.donation.methods || []).length;
     $("channelNavCount").textContent = state.channels.length;
     $("seriesNavCount").textContent = state.series.length;
-  if ($("statMovies")) $("statMovies").textContent = state.movies.length;
-  if ($("moviesNavCount")) $("moviesNavCount").textContent = state.movies.length;
+    if ($("statMovies")) $("statMovies").textContent = state.movies.length;
+    if ($("moviesNavCount")) $("moviesNavCount").textContent = state.movies.length;
 
     const recentSeries = state.series.slice(0, 3).map((item) =>
       '<div class="recent-item"><b>' + escapeHtml(item.title) + '</b><small>Սերիալ · ' + escapeHtml(item.year || "—") + '</small></div>'
@@ -541,10 +585,27 @@
     renderDashboard();
     renderChannels();
     renderSeries();
-  renderMovies();
+    renderMovies();
     fillSettings();
     renderDonation();
     $("scheduleJson").value = JSON.stringify(state.schedule, null, 2);
+  }
+
+  function openSidebarDrawer() {
+    if ($("consoleSidebar")) $("consoleSidebar").classList.add("is-open");
+    if ($("sidebarBackdrop")) $("sidebarBackdrop").classList.add("is-open");
+  }
+
+  function closeSidebarDrawer() {
+    if ($("consoleSidebar")) $("consoleSidebar").classList.remove("is-open");
+    if ($("sidebarBackdrop")) $("sidebarBackdrop").classList.remove("is-open");
+  }
+
+  function toggleSidebarDrawer() {
+    const sidebar = $("consoleSidebar");
+    if (!sidebar) return;
+    if (sidebar.classList.contains("is-open")) closeSidebarDrawer();
+    else openSidebarDrawer();
   }
 
   function switchTab(tab) {
@@ -552,6 +613,7 @@
     document.querySelectorAll(".nav-item[data-tab]").forEach((button) => button.classList.toggle("active", button.dataset.tab === tab));
     document.querySelectorAll(".panel[data-panel]").forEach((panel) => panel.classList.toggle("active", panel.dataset.panel === tab));
     $("pageTitle").textContent = tabTitles[tab];
+    closeSidebarDrawer();
   }
 
   function makeField(label, id, value, placeholder, help) {
@@ -574,11 +636,32 @@
     return '<div class="field-block"><label for="' + id + '">' + escapeHtml(label) + '</label><select class="text-input" id="' + id + '">' + html + '</select></div>';
   }
 
+  function makeCheckbox(label, id, checked, help) {
+    return '<div class="field-block full-field"><label class="checkbox-label" style="display:flex;align-items:center;gap:10px;cursor:pointer;">' +
+      '<input type="checkbox" id="' + id + '"' + (checked ? " checked" : "") + ' style="width:18px;height:18px;accent-color:#ff4d1c;">' +
+      '<span>' + escapeHtml(label) + '</span></label>' +
+      (help ? '<small>' + escapeHtml(help) + '</small>' : "") + '</div>';
+  }
+
   function makeAssetField(label, id, value, folder, role) {
     return '<div class="field-block"><label for="' + id + '">' + escapeHtml(label) + '</label><div class="input-with-upload">' +
       '<input class="text-input" id="' + id + '" value="' + escapeHtml(value || "") + '" placeholder="assets/images/...">' +
       '<button class="upload-btn" type="button" data-upload-target="' + id + '" data-upload-folder="' + folder + '" data-upload-role="' + role + '">↑ Ներբեռնել</button>' +
       '</div><small>Կարող եք նշել արդեն առկա ֆայլի ուղին կամ վերբեռնել նոր նկար։</small></div>';
+  }
+
+  function makeSeriesEpisodeRow(ep, index) {
+    const item = ep || {};
+    const iframeDecoded = item.iframeB64 ? decodeB64(item.iframeB64) : (item.iframeUrl || "");
+    const seasonVal = item.season != null && item.season !== "" ? item.season : 1;
+    const epVal = item.episode != null && item.episode !== "" ? item.episode : (index + 1);
+    return '<div class="series-episode-row" style="display:grid;grid-template-columns:80px 80px 1fr 1.4fr auto;gap:8px;align-items:center;margin-bottom:8px;">' +
+      '<input type="number" min="1" class="text-input ep-season" placeholder="Սեզոն" title="Սեզոն" value="' + escapeHtml(seasonVal) + '">' +
+      '<input type="number" min="1" class="text-input ep-episode" placeholder="Սերիա" title="Սերիա" value="' + escapeHtml(epVal) + '">' +
+      '<input type="text" class="text-input ep-title" placeholder="Անվանում" title="Անվանում" value="' + escapeHtml(item.title || "") + '">' +
+      '<input type="text" class="text-input ep-iframe" placeholder="Iframe URL կամ <iframe src=&quot;...&quot;>" title="Iframe հղում" value="' + escapeHtml(iframeDecoded) + '">' +
+      '<button type="button" class="btn btn-danger ep-delete-btn" title="Ջնջել" style="padding:8px 12px;">✕</button>' +
+      '</div>';
   }
 
   function openModal(title, body, saveHandler, kind, index) {
@@ -627,20 +710,40 @@
 
   function openSeriesEditor(index) {
     const old = index == null ? null : state.series[index];
+    const descObj = (old && typeof old.description === "object" && old.description !== null)
+      ? old.description
+      : { hy: (old && old.description) || "", ru: "", en: "" };
+    const actorsStr = old && Array.isArray(old.actors) ? old.actors.join(", ") : ((old && old.actors) || "");
+    const telegramVal = old ? (old.telegramB64 ? decodeB64(old.telegramB64) : (old._telegramUrl || "")) : "";
+    const showOnHome = !old || old.showOnHome !== false;
+    const episodesList = old && Array.isArray(old.episodesList) ? old.episodesList : [];
+    const episodesHtml = episodesList.map((ep, idx) => makeSeriesEpisodeRow(ep, idx)).join("");
+
     const body = '<div class="form-grid">' +
       makeField("Սերիալի անվանում", "f-title", old && old.title, "Օրինակ՝ Նոր սերիալ") +
       makeField("URL անուն (slug)", "f-slug", old && old.slug, "օրինակ՝ nor-serial", "Օգտագործվում է էջի հասցեում։ Խմբագրելիս չի փոխվում։") +
       makeField("Օրիգինալ անվանում", "f-original", old && old.originalTitle, "Original title") +
       makeField("Թողարկման տարի", "f-year", old && old.year || new Date().getFullYear(), "2026") +
       makeField("Սերիաների քանակ", "f-episodes", old && old.episodes, "Օրինակ՝ 12 սերիա") +
-      makeTextArea("Նկարագրություն", "f-description", old && old.description, "Կարճ նկարագրություն հայերենով") +
+      makeField("Դերասաններ (ստորակետով բաժանված)", "f-actors", actorsStr, "Օրինակ՝ Դերասան 1, Դերասան 2") +
+      makeTextArea("Նկարագրություն (Հայերեն)", "f-desc-hy", descObj.hy || "", "Կարճ նկարագրություն հայերենով") +
+      makeTextArea("Նկարագրություն (Ռուսերեն)", "f-desc-ru", descObj.ru || "", "Краткое описание на русском") +
+      makeTextArea("Նկարագրություն (Անգլերեն)", "f-desc-en", descObj.en || "", "Short description in English") +
       makeAssetField("Տեղային շապիկ (Poster)", "f-poster", old && old.poster, "series", "poster") +
       makeAssetField("Լայն շապիկ (Banner)", "f-wide", old && old.wideBanner, "series", "wide") +
       makeField("Արտաքին շապիկի հղում", "f-remote-poster", old && old.remotePoster, "https://...") +
       makeField("Արտաքին լայն նկարի հղում", "f-remote-wide", old && old.remoteWide, "https://...") +
-      makeTextArea("Telegram հղում", "f-telegram", old && old._telegramUrl, "https://t.me/...", "Հղումը կոդավորվում է Base64 ձևաչափով։") +
+      makeTextArea("Telegram հղում", "f-telegram", telegramVal, "https://t." + "me/...", "Հղումը կոդավորվում է Base64 ձևաչափով։") +
+      makeCheckbox("Ցուցադրել գլխավոր էջում", "f-showOnHome", showOnHome) +
+      '<div class="field-block full-field">' +
+        '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px;">' +
+          '<label style="margin:0;">Սերիաներ (episodesList)</label>' +
+          '<button type="button" class="btn btn-secondary" id="addSeriesEpisodeBtn">+ Ավելացնել սերիա</button>' +
+        '</div>' +
+        '<div id="seriesEpisodesList">' + episodesHtml + '</div>' +
+      '</div>' +
       '</div><div class="modal-note">Նոր սերիալի համար կստեղծվի առանձին landing էջ՝ կայքի արդեն առկա էջի ձևաչափով։</div>';
-    openModal(old ? "Խմբագրել սերիալը" : "Ավելացնել սերիալ", body, saveSeries, "series", index);
+    openModal(old ? "Խմբագրել սերիալը" : "Ավելացնել սերիալ", body, saveSeriesFromModal, "series", index);
     if (old) $("f-slug").disabled = true;
   }
 
@@ -741,212 +844,242 @@
 
   function updateLandingHtml(source, item) {
     let html = source;
+    const descText = (item.description && typeof item.description === "object")
+      ? (item.description.hy || item.description.en || item.description.ru || "")
+      : (item.description || "");
     html = html.replace(/data-series-slug=['"][^'"]*['"]/i, 'data-series-slug="' + item.slug + '"');
     html = html.replace(/<title>[\s\S]*?<\/title>/i, "<title>" + escapeHtml(item.title) + " — Դիտել անվճար Telegram-ում | Hayerov TV</title>");
-    html = replaceMeta(html, "description", item.description || (item.title + " հայկական սերիալը դիտեք Telegram-ում՝ Hayerov TV հարթակով։"));
+    html = replaceMeta(html, "description", descText || (item.title + " հայկական սերիալը դիտեք Telegram-ում՝ Hayerov TV հարթակով։"));
     html = replaceMeta(html, "og:title", item.title + " — Դիտել անվճար Telegram-ում | Hayerov TV");
-    html = replaceMeta(html, "og:description", item.description || (item.title + " հայկական սերիալը դիտեք Telegram-ում՝ Hayerov TV հարթակով։"));
+    html = replaceMeta(html, "og:description", descText || (item.title + " հայկական սերիալը դիտեք Telegram-ում՝ Hayerov TV հարթակով։"));
     return html;
   }
-function extractIframeSrc(raw) {
-  const value = String(raw || "").trim();
-  if (!value) return "";
-  const match = value.match(/<iframe[^>]*\bsrc\s*=\s*["']([^"']+)["']/i);
-  return match ? match[1].trim() : value;
-}
 
-function slugifyMovie(value) {
-  return String(value || "")
-    .trim()
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
-}
-
-async function saveMovies(message) {
-  const content = "window.HAYEROV_MOVIES = " + JSON.stringify(state.movies, null, 2) + ";";
-  await saveText("data/movies.js", content, message || "Update movies via HDFilms admin");
-}
-
-function renderMovies() {
-  renderDashboard();
-  const listEl = $("moviesList");
-  if (!listEl) return;
-  if (!state.movies.length) {
-    listEl.innerHTML = '<div class="empty-row">Ֆիլմեր կամ մուլտֆիլմեր դեռ չկան</div>';
-    return;
+  function extractIframeSrc(raw) {
+    const value = String(raw || "").trim();
+    if (!value) return "";
+    const match = value.match(/<iframe[^>]*\bsrc\s*=\s*["']([^"']+)["']/i);
+    return match ? match[1].trim() : value;
   }
-  listEl.innerHTML = state.movies.map((item, index) => {
-    const title = (item.title && (item.title.hy || item.title.en || item.title.ru)) || item.slug || "Անանուն";
-    const typeLabel = item.type === "cartoon" ? "Մուլտֆիլմ" : "Ֆիլմ";
-    const statusLabel = item.status === "hidden" ? "Թաքցված" : "Հրապարակված";
-    const statusClass = item.status === "hidden" ? "tag" : "tag tag-green";
-    const poster = item.poster ? `<img class="table-thumb" src="${escapeHtml(imageSrc(item.poster))}" alt="${escapeHtml(title)}" onerror="this.style.visibility='hidden'">` : '<div class="table-thumb"></div>';
-    return `<div class="table-item" style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.08);">
-      <div class="table-main" style="display:flex;align-items:center;gap:12px;">
-        ${poster}
-        <div>
-          <strong>${escapeHtml(title)}</strong>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;font-size:12px;opacity:.85;">
-            <span class="tag">${escapeHtml(typeLabel)}</span>
-            <span>${escapeHtml(String(item.year || "—"))}</span>
-            <span class="${statusClass}">${escapeHtml(statusLabel)}</span>
+
+  function slugifyMovie(value) {
+    return String(value || "")
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "");
+  }
+
+  async function saveMovies(message) {
+    const sanitized = state.movies.map((item) => {
+      const copy = Object.assign({}, item);
+      if (!copy.pageToken) copy.pageToken = generatePageToken();
+      if (!copy.iframeB64 && copy.iframeUrl) {
+        copy.iframeB64 = encodeB64(extractIframeSrc(copy.iframeUrl));
+      }
+      delete copy.iframeUrl;
+      if (!copy.telegramB64 && copy.telegramUrl) {
+        copy.telegramB64 = encodeB64(copy.telegramUrl);
+      }
+      delete copy.telegramUrl;
+      return copy;
+    });
+    state.movies = sanitized;
+    const content = "window.HAYEROV_MOVIES = " + JSON.stringify(sanitized, null, 2) + ";";
+    await saveText("data/movies.js", content, message || "Update movies via HDFilms admin");
+  }
+
+  function renderMovies() {
+    renderDashboard();
+    const listEl = $("moviesList");
+    if (!listEl) return;
+    if (!state.movies.length) {
+      listEl.innerHTML = '<div class="empty-row">Ֆիլմեր կամ մուլտֆիլմեր դեռ չկան</div>';
+      return;
+    }
+    listEl.innerHTML = state.movies.map((item, index) => {
+      const title = (item.title && (item.title.hy || item.title.en || item.title.ru)) || item.slug || "Անանուն";
+      const typeLabel = item.type === "cartoon" ? "Մուլտֆիլմ" : "Ֆիլմ";
+      const statusLabel = item.status === "hidden" ? "Թաքցված" : "Հրապարակված";
+      const statusClass = item.status === "hidden" ? "tag" : "tag tag-green";
+      const poster = item.poster ? `<img class="table-thumb" src="${escapeHtml(imageSrc(item.poster))}" alt="${escapeHtml(title)}" onerror="this.style.visibility='hidden'">` : '<div class="table-thumb"></div>';
+      return `<div class="table-item" style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.08);">
+        <div class="table-main" style="display:flex;align-items:center;gap:12px;">
+          ${poster}
+          <div>
+            <strong>${escapeHtml(title)}</strong>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;font-size:12px;opacity:.85;">
+              <span class="tag">${escapeHtml(typeLabel)}</span>
+              <span>${escapeHtml(String(item.year || "—"))}</span>
+              <span class="${statusClass}">${escapeHtml(statusLabel)}</span>
+            </div>
           </div>
         </div>
-      </div>
-      <div class="table-actions" style="display:flex;gap:8px;">
-        <button class="btn btn-secondary" type="button" data-edit-movie="${index}">Խմբագրել</button>
-        <button class="btn btn-danger" type="button" data-delete-movie="${index}">Ջնջել</button>
-      </div>
-    </div>`;
-  }).join("");
-}
+        <div class="table-actions" style="display:flex;gap:8px;">
+          <button class="btn btn-secondary" type="button" data-edit-movie="${index}">Խմբագրել</button>
+          <button class="btn btn-danger" type="button" data-delete-movie="${index}">Ջնջել</button>
+        </div>
+      </div>`;
+    }).join("");
+  }
 
-async function deleteMovie(index) {
-  const item = state.movies[index];
-  if (!item) return;
-  const previousMovies = state.movies.slice();
-  state.movies.splice(index, 1);
-  try {
-    await saveMovies("Delete movie via HDFilms admin");
-  } catch (error) {
-    state.movies = previousMovies;
+  async function deleteMovie(index) {
+    const item = state.movies[index];
+    if (!item) return;
+    const previousMovies = state.movies.slice();
+    state.movies.splice(index, 1);
+    try {
+      await saveMovies("Delete movie via HDFilms admin");
+    } catch (error) {
+      state.movies = previousMovies;
+      renderMovies();
+      throw error;
+    }
     renderMovies();
-    throw error;
+    showToast("Ֆիլմը ջնջվեց");
   }
-  renderMovies();
-  showToast("Ֆիլմը ջնջվեց");
-}
 
-function openMovieEditor(index) {
-  const isNew = index == null;
-  const item = isNew ? {
-    type: "movie",
-    origin: "armenian",
-    status: "published",
-    slug: "",
-    title: { hy: "", ru: "", en: "" },
-    description: { hy: "", ru: "", en: "" },
-    year: "",
-    duration: "",
-    genre: { hy: "", ru: "", en: "" },
-    country: { hy: "", ru: "", en: "" },
-    director: "",
-    actors: [],
-    poster: "",
-    iframeUrl: ""
-  } : state.movies[index];
+  function openMovieEditor(index) {
+    const isNew = index == null;
+    const item = isNew ? {
+      type: "movie",
+      origin: "armenian",
+      status: "published",
+      showOnHome: true,
+      pageToken: generatePageToken(),
+      slug: "",
+      title: { hy: "", ru: "", en: "" },
+      description: { hy: "", ru: "", en: "" },
+      year: "",
+      duration: "",
+      genre: { hy: "", ru: "", en: "" },
+      country: { hy: "", ru: "", en: "" },
+      director: "",
+      actors: [],
+      poster: "",
+      iframeB64: ""
+    } : state.movies[index];
 
-  const titleObj = item.title || {};
-  const descObj = item.description || {};
-  const genreObj = item.genre || {};
-  const countryObj = item.country || {};
-  const actorsStr = Array.isArray(item.actors) ? item.actors.join(", ") : (item.actors || "");
+    const titleObj = item.title || {};
+    const descObj = item.description || {};
+    const genreObj = item.genre || {};
+    const countryObj = item.country || {};
+    const actorsStr = Array.isArray(item.actors) ? item.actors.join(", ") : (item.actors || "");
+    const iframeVal = item.iframeB64 ? decodeB64(item.iframeB64) : (item.iframeUrl || "");
+    const showOnHome = item.showOnHome !== false;
 
-  const body = [
-    makeSelect("Տիպ (Type)", "m_type", item.type || "movie", [
-      { value: "movie", label: "Ֆիլմ (movie)" },
-      { value: "cartoon", label: "Մուլտֆիլմ (cartoon)" }
-    ]),
-    makeSelect("Ծագում / Թարգմանություն", "m_origin", item.origin || "armenian", [
-      { value: "armenian", label: "Հայկական (armenian)" },
-      { value: "dubbed", label: "Հայերեն թարգմանությամբ (dubbed)" },
-      { value: "foreign", label: "Արտասահմանյան (foreign)" }
-    ]),
-    makeSelect("Կարգավիճակ", "m_status", item.status || "published", [
-      { value: "published", label: "Հրապարակված (published)" },
-      { value: "hidden", label: "Թաքցված (hidden)" }
-    ]),
-    makeField("Անուն (Հայերեն)", "m_title_hy", titleObj.hy || ""),
-    makeField("Անուն (Ռուսերեն)", "m_title_ru", titleObj.ru || ""),
-    makeField("Անուն (Անգլերեն)", "m_title_en", titleObj.en || ""),
-    makeField("Slug", "m_slug", item.slug || "", "text", "օր.՝ mimino"),
-    makeTextArea("Նկարագրություն (Հայերեն)", "m_desc_hy", descObj.hy || ""),
-    makeTextArea("Նկարագրություն (Ռուսերեն)", "m_desc_ru", descObj.ru || ""),
-    makeTextArea("Նկարագրություն (Անգլերեն)", "m_desc_en", descObj.en || ""),
-    makeField("Տարեթիվ (Year)", "m_year", item.year || "", "text", "օր.՝ 2024"),
-    makeField("Տևողություն (Duration)", "m_duration", item.duration || "", "text", "օր.՝ 1 ժ 45 ր"),
-    makeField("Ժանր (Հայերեն)", "m_genre_hy", genreObj.hy || ""),
-    makeField("Ժանր (Ռուսերեն)", "m_genre_ru", genreObj.ru || ""),
-    makeField("Ժանր (Անգլերեն)", "m_genre_en", genreObj.en || ""),
-    makeField("Երկիր (Հայերեն)", "m_country_hy", countryObj.hy || ""),
-    makeField("Երկիր (Ռուսերեն)", "m_country_ru", countryObj.ru || ""),
-    makeField("Երկիր (Անգլերեն)", "m_country_en", countryObj.en || ""),
-    makeField("Ռեժիսոր (Director)", "m_director", item.director || ""),
-    makeField("Դերասաններ (ստորակետով բաժանված)", "m_actors", actorsStr),
-    makeAssetField("Պաստառ (Poster URL կամ ներբեռնում)", "m_poster", item.poster || "", "assets/images/movies", "poster"),
-    makeField("Iframe URL կամ <iframe src=\"...\">", "m_iframeUrl", item.iframeUrl || "", "text", "https://...")
-  ].join("");
+    const body = '<div class="form-grid">' + [
+      makeSelect("Տիպ (Type)", "m_type", item.type || "movie", [
+        { value: "movie", label: "Ֆիլմ (movie)" },
+        { value: "cartoon", label: "Մուլտֆիլմ (cartoon)" }
+      ]),
+      makeSelect("Ծագում / Թարգմանություն", "m_origin", item.origin || "armenian", [
+        { value: "armenian", label: "Հայկական (armenian)" },
+        { value: "dubbed", label: "Հայերեն թարգմանությամբ (dubbed)" },
+        { value: "foreign", label: "Արտասահմանյան (foreign)" }
+      ]),
+      makeSelect("Կարգավիճակ", "m_status", item.status || "published", [
+        { value: "published", label: "Հրապարակված (published)" },
+        { value: "hidden", label: "Թաքցված (hidden)" }
+      ]),
+      makeField("Անուն (Հայերեն)", "m_title_hy", titleObj.hy || ""),
+      makeField("Անուն (Ռուսերեն)", "m_title_ru", titleObj.ru || ""),
+      makeField("Անուն (Անգլերեն)", "m_title_en", titleObj.en || ""),
+      makeField("Slug", "m_slug", item.slug || "", "text", "օր.՝ mimino"),
+      makeTextArea("Նկարագրություն (Հայերեն)", "m_desc_hy", descObj.hy || ""),
+      makeTextArea("Նկարագրություն (Ռուսերեն)", "m_desc_ru", descObj.ru || ""),
+      makeTextArea("Նկարագրություն (Անգլերեն)", "m_desc_en", descObj.en || ""),
+      makeField("Տարեթիվ (Year)", "m_year", item.year || "", "text", "օր.՝ 2024"),
+      makeField("Տևողություն (Duration)", "m_duration", item.duration || "", "text", "օր.՝ 1 ժ 45 ր"),
+      makeField("Ժանր (Հայերեն)", "m_genre_hy", genreObj.hy || ""),
+      makeField("Ժանր (Ռուսերեն)", "m_genre_ru", genreObj.ru || ""),
+      makeField("Ժանր (Անգլերեն)", "m_genre_en", genreObj.en || ""),
+      makeField("Երկիր (Հայերեն)", "m_country_hy", countryObj.hy || ""),
+      makeField("Երկիր (Ռուսերեն)", "m_country_ru", countryObj.ru || ""),
+      makeField("Երկիր (Անգլերեն)", "m_country_en", countryObj.en || ""),
+      makeField("Ռեժիսոր (Director)", "m_director", item.director || ""),
+      makeField("Դերասաններ (ստորակետով բաժանված)", "m_actors", actorsStr),
+      makeAssetField("Պաստառ (Poster URL կամ ներբեռնում)", "m_poster", item.poster || "", "assets/images/movies", "poster"),
+      makeField("Iframe URL կամ <iframe src=\"...\">", "m_iframeUrl", iframeVal, "text", "https://..."),
+      makeCheckbox("Ցուցադրել գլխավոր էջում", "m_showOnHome", showOnHome)
+    ].join("") + '</div>';
 
-  openModal(isNew ? "Ավելացնել ֆիլմ / մուլտֆիլմ" : "Խմբագրել ֆիլմը / մուլտֆիլմը", body, saveMovieFromModal, "movie", index);
-}
-
-async function saveMovieFromModal() {
-  const index = state.editor.index;
-  const titleHy = $("m_title_hy").value.trim();
-  const titleRu = $("m_title_ru").value.trim();
-  const titleEn = $("m_title_en").value.trim();
-  if (!titleHy && !titleRu && !titleEn) {
-    throw new Error("Լրացրեք առնվազն մեկ անուն");
+    openModal(isNew ? "Ավելացնել ֆիլմ / մուլտֆիլմ" : "Խմբագրել ֆիլմը / մուլտֆիլմը", body, saveMovieFromModal, "movie", index);
   }
-  const iframeUrl = extractIframeSrc($("m_iframeUrl").value);
-  if (!iframeUrl || !iframeUrl.startsWith("https://")) {
-    throw new Error("iframe հղումը պետք է սկսվի https://-ով");
-  }
-  const rawSlug = $("m_slug").value.trim();
-  const slug = rawSlug || slugifyMovie(titleEn || titleHy || titleRu) || ("movie-" + Date.now());
-  const yearVal = $("m_year").value.trim();
-  const movieItem = {
-    type: $("m_type").value,
-    origin: $("m_origin").value,
-    status: $("m_status").value,
-    slug: slug,
-    title: {
-      hy: titleHy,
-      ru: titleRu,
-      en: titleEn
-    },
-    description: {
-      hy: $("m_desc_hy").value.trim(),
-      ru: $("m_desc_ru").value.trim(),
-      en: $("m_desc_en").value.trim()
-    },
-    year: /^\d{4}$/.test(yearVal) ? Number(yearVal) : yearVal,
-    duration: $("m_duration").value.trim(),
-    genre: {
-      hy: $("m_genre_hy").value.trim(),
-      ru: $("m_genre_ru").value.trim(),
-      en: $("m_genre_en").value.trim()
-    },
-    country: {
-      hy: $("m_country_hy").value.trim(),
-      ru: $("m_country_ru").value.trim(),
-      en: $("m_country_en").value.trim()
-    },
-    director: $("m_director").value.trim(),
-    actors: $("m_actors").value.split(",").map((s) => s.trim()).filter(Boolean),
-    poster: $("m_poster").value.trim(),
-    iframeUrl: iframeUrl
-  };
 
-  const previousMovies = state.movies.slice();
-  if (index == null) state.movies.push(movieItem);
-  else state.movies[index] = movieItem;
+  async function saveMovieFromModal() {
+    const index = state.editor.index;
+    const old = index == null ? null : state.movies[index];
+    const titleHy = $("m_title_hy").value.trim();
+    const titleRu = $("m_title_ru").value.trim();
+    const titleEn = $("m_title_en").value.trim();
+    if (!titleHy && !titleRu && !titleEn) {
+      throw new Error("Լրացրեք առնվազն մեկ անուն");
+    }
+    const iframeUrl = extractIframeSrc($("m_iframeUrl").value);
+    if (!iframeUrl || !iframeUrl.startsWith("https://")) {
+      throw new Error("iframe հղումը պետք է սկսվի https://-ով");
+    }
+    const rawSlug = $("m_slug").value.trim();
+    const slug = rawSlug || slugifyMovie(titleEn || titleHy || titleRu) || ("movie-" + Date.now());
+    const yearVal = $("m_year").value.trim();
+    const movieItem = Object.assign({}, old || {}, {
+      pageToken: (old && old.pageToken) || generatePageToken(),
+      type: $("m_type").value,
+      origin: $("m_origin").value,
+      status: $("m_status").value,
+      showOnHome: $("m_showOnHome") ? $("m_showOnHome").checked : true,
+      slug: slug,
+      title: {
+        hy: titleHy,
+        ru: titleRu,
+        en: titleEn
+      },
+      description: {
+        hy: $("m_desc_hy").value.trim(),
+        ru: $("m_desc_ru").value.trim(),
+        en: $("m_desc_en").value.trim()
+      },
+      year: /^\d{4}$/.test(yearVal) ? Number(yearVal) : yearVal,
+      duration: $("m_duration").value.trim(),
+      genre: {
+        hy: $("m_genre_hy").value.trim(),
+        ru: $("m_genre_ru").value.trim(),
+        en: $("m_genre_en").value.trim()
+      },
+      country: {
+        hy: $("m_country_hy").value.trim(),
+        ru: $("m_country_ru").value.trim(),
+        en: $("m_country_en").value.trim()
+      },
+      director: $("m_director").value.trim(),
+      actors: $("m_actors").value.split(",").map((s) => s.trim()).filter(Boolean),
+      poster: $("m_poster").value.trim(),
+      iframeB64: encodeB64(iframeUrl)
+    });
+    delete movieItem.iframeUrl;
+    if (movieItem.telegramUrl) {
+      movieItem.telegramB64 = encodeB64(movieItem.telegramUrl);
+      delete movieItem.telegramUrl;
+    }
 
-  try {
-    await saveMovies(index == null ? "Add movie via HDFilms admin" : "Update movie via HDFilms admin");
-  } catch (error) {
-    state.movies = previousMovies;
+    const previousMovies = state.movies.slice();
+    if (index == null) state.movies.push(movieItem);
+    else state.movies[index] = movieItem;
+
+    try {
+      await saveMovies(index == null ? "Add movie via HDFilms admin" : "Update movie via HDFilms admin");
+    } catch (error) {
+      state.movies = previousMovies;
+      renderMovies();
+      throw error;
+    }
     renderMovies();
-    throw error;
+    closeModal();
+    showToast(index == null ? "Ֆիլմը ավելացվեց" : "Ֆիլմը թարմացվեց");
   }
-  renderMovies();
-  closeModal();
-  showToast(index == null ? "Ֆիլմը ավելացվեց" : "Ֆիլմը թարմացվեց");
-}
 
-
-  async function saveSeries() {
+  async function saveSeriesFromModal() {
     const index = state.editor.index;
     const old = index == null ? {} : state.series[index];
     const title = $("f-title").value.trim();
@@ -955,21 +1088,46 @@ async function saveMovieFromModal() {
     if (!validSlug(slug)) throw new Error("Slug-ը պետք է լինի անգլերեն փոքրատառեր և գծիկներ։");
     if (index == null && state.series.some((item) => item.slug === slug)) throw new Error("Այս slug-ով սերիալ արդեն կա։");
 
+    const episodesList = Array.from(document.querySelectorAll("#seriesEpisodesList .series-episode-row")).map((row) => {
+      const season = Number(row.querySelector(".ep-season").value) || 1;
+      const episode = Number(row.querySelector(".ep-episode").value) || 1;
+      const epTitle = row.querySelector(".ep-title").value.trim();
+      const iframeSrc = extractIframeSrc(row.querySelector(".ep-iframe").value);
+      return {
+        season: season,
+        episode: episode,
+        title: epTitle,
+        iframeB64: encodeB64(iframeSrc)
+      };
+    }).filter((ep) => ep.title || ep.iframeB64);
+
+    const telegramUrl = $("f-telegram").value.trim();
     const item = Object.assign({}, old, {
       id: index == null ? Math.max(100, ...state.series.map((x) => Number(x.id) || 0)) + 1 : old.id,
+      pageToken: old.pageToken || generatePageToken(),
       slug: slug,
       title: title,
       originalTitle: $("f-original").value.trim(),
       year: $("f-year").value.trim(),
       episodes: $("f-episodes").value.trim(),
-      description: $("f-description").value.trim(),
+      description: {
+        hy: $("f-desc-hy").value.trim(),
+        ru: $("f-desc-ru").value.trim(),
+        en: $("f-desc-en").value.trim()
+      },
+      actors: $("f-actors").value.split(",").map((s) => s.trim()).filter(Boolean),
       poster: $("f-poster").value.trim(),
       wideBanner: $("f-wide").value.trim(),
       remotePoster: $("f-remote-poster").value.trim(),
       remoteWide: $("f-remote-wide").value.trim(),
+      showOnHome: $("f-showOnHome") ? $("f-showOnHome").checked : true,
+      episodesList: episodesList,
       landingUrl: old.landingUrl || ("pages/landing/" + slug + ".html"),
-      _telegramUrl: $("f-telegram").value.trim()
+      _telegramUrl: telegramUrl,
+      telegramB64: encodeB64(telegramUrl)
     });
+    delete item.iframeUrl;
+    delete item.telegramUrl;
 
     if (item._telegramUrl && !/^https?:\/\//i.test(item._telegramUrl)) {
       throw new Error("Telegram հղումը պետք է սկսվի https:// կամ http://-ով։");
@@ -1113,7 +1271,6 @@ async function saveMovieFromModal() {
     showToast("Հիմնական կարգավորումները պահպանվեցին։");
   }
 
-
   function validateAdScript(source) {
     if (!source) return;
     const parsed = new DOMParser().parseFromString(source, "text/html");
@@ -1253,6 +1410,9 @@ async function saveMovieFromModal() {
   }
 
   async function connect() {
+    if ($("loginUsername")) {
+      $("loginUsername").value = $("loginUsername").value.trim();
+    }
     const token = $("tokenInput").value.trim();
     if (!token) {
       $("loginError").textContent = "Մուտքագրեք GitHub token-ը։";
@@ -1295,6 +1455,7 @@ async function saveMovieFromModal() {
   function disconnect() {
     state.token = "";
     state.files = {};
+    closeSidebarDrawer();
     $("appView").hidden = true;
     $("loginView").hidden = false;
     $("tokenInput").value = "";
@@ -1303,8 +1464,14 @@ async function saveMovieFromModal() {
   function bindEvents() {
     $("connectBtn").addEventListener("click", connect);
     $("tokenInput").addEventListener("keydown", (event) => { if (event.key === "Enter") connect(); });
+    if ($("loginUsername")) {
+      $("loginUsername").addEventListener("keydown", (event) => { if (event.key === "Enter") connect(); });
+    }
     $("disconnectBtn").addEventListener("click", disconnect);
     $("refreshBtn").addEventListener("click", refresh);
+
+    if ($("consoleMenuBtn")) $("consoleMenuBtn").addEventListener("click", toggleSidebarDrawer);
+    if ($("sidebarBackdrop")) $("sidebarBackdrop").addEventListener("click", closeSidebarDrawer);
 
     document.querySelectorAll("[data-tab]").forEach((button) =>
       button.addEventListener("click", () => switchTab(button.dataset.tab))
@@ -1317,15 +1484,15 @@ async function saveMovieFromModal() {
     $("seriesSearch").addEventListener("input", renderSeries);
     $("addChannelBtn").addEventListener("click", () => openChannelEditor(null));
     $("addSeriesBtn").addEventListener("click", () => openSeriesEditor(null));
-  if ($("addMovieBtn")) $("addMovieBtn").addEventListener("click", () => openMovieEditor(null));
-  if ($("moviesList")) {
-    $("moviesList").addEventListener("click", (event) => {
-      const edit = event.target.closest("[data-edit-movie]");
-      const del = event.target.closest("[data-delete-movie]");
-      if (edit) openMovieEditor(Number(edit.dataset.editMovie));
-      if (del) runSave(null, () => deleteMovie(Number(del.dataset.deleteMovie)));
-    });
-  }
+    if ($("addMovieBtn")) $("addMovieBtn").addEventListener("click", () => openMovieEditor(null));
+    if ($("moviesList")) {
+      $("moviesList").addEventListener("click", (event) => {
+        const edit = event.target.closest("[data-edit-movie]");
+        const del = event.target.closest("[data-delete-movie]");
+        if (edit) openMovieEditor(Number(edit.dataset.editMovie));
+        if (del) runSave(null, () => deleteMovie(Number(del.dataset.deleteMovie)));
+      });
+    }
 
     $("channelsTable").addEventListener("click", (event) => {
       const edit = event.target.closest("[data-edit-channel]");
@@ -1351,6 +1518,16 @@ async function saveMovieFromModal() {
     $("modalBody").addEventListener("click", (event) => {
       const upload = event.target.closest("[data-upload-target]");
       if (upload) openUpload(upload.dataset.uploadTarget, upload.dataset.uploadFolder, upload.dataset.uploadRole);
+      const addEp = event.target.closest("#addSeriesEpisodeBtn");
+      if (addEp && $("seriesEpisodesList")) {
+        const count = $("seriesEpisodesList").querySelectorAll(".series-episode-row").length;
+        $("seriesEpisodesList").insertAdjacentHTML("beforeend", makeSeriesEpisodeRow({ season: 1, episode: count + 1, title: "", iframeUrl: "" }, count));
+      }
+      const delEp = event.target.closest(".ep-delete-btn");
+      if (delEp) {
+        const row = delEp.closest(".series-episode-row");
+        if (row) row.remove();
+      }
     });
     $("assetFileInput").addEventListener("change", (event) => {
       const file = event.target.files && event.target.files[0];
