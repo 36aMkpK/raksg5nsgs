@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta name="robots" content="noindex, nofollow">
   <title>Hayerov TV — Player</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script>if (window.Telegram && window.Telegram.WebApp) { Telegram.WebApp.ready(); Telegram.WebApp.expand(); }</script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
@@ -225,9 +227,31 @@
       function runWatchAd(scriptB64) {
         try {
           var decoded = decodeB64(scriptB64 || AD_SCRIPT_B64);
-          if (typeof show_12478366 === "function" && decoded) {
-            new Function(decoded)();
-          }
+var match = decoded ? decoded.match(/show_(\d+)/) : null;
+var zoneId = match ? match[1] : "12478366";
+var fnName = "show_" + zoneId;
+function execAd() {
+try {
+if (decoded) {
+new Function(decoded)();
+} else if (typeof window[fnName] === "function") {
+window[fnName]();
+}
+} catch (e) {}
+}
+if (typeof window[fnName] !== "function") {
+var sdkScript = document.createElement("script");
+sdkScript.src = "https://libtl.com/sdk.js";
+sdkScript.setAttribute("data-zone", zoneId);
+sdkScript.setAttribute("data-sdk", fnName);
+sdkScript.async = true;
+sdkScript.onload = function () {
+execAd();
+};
+document.head.appendChild(sdkScript);
+} else {
+execAd();
+}
         } catch (e) {}
       }
 
