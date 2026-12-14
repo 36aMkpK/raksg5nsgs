@@ -15,6 +15,7 @@
     settings: {},
     donation: {},
     ads: {},
+    watchAds: {},
     schedule: [],
     editor: null,
     uploadTarget: null
@@ -26,6 +27,7 @@
     series: "Սերիալներ",
     movies: "Ֆիլմեր և մուլտֆիլմեր",
     schedule: "Ժամանակացույց",
+    watchpages: "Տելեգրամ / Գաղտնի էջեր",
     donations: "Նվիրատվություններ",
     settings: "Հիմնական կարգավորումներ",
     seo: "SEO կարգավորումներ"
@@ -280,6 +282,12 @@
       delete output._streamUrl;
       delete output.streamB64;
       output.streamParts = splitAndShuffleLink(streamUrl);
+      if (output._iframeUrl !== undefined) {
+        const iframeUrl = String(output._iframeUrl || "").trim();
+        delete output._iframeUrl;
+        if (iframeUrl) output.iframeB64 = encodeB64(iframeUrl);
+        else delete output.iframeB64;
+      }
       return output;
     });
     return encodeListFile("HAYEROV_CHANNELS", items, "HAYEROV_CHANNELS");
@@ -418,6 +426,8 @@
     state.channels = parseEncodedArray(map["data/channels.js"].text, "HAYEROV_CHANNELS").map((item) => {
       const copy = Object.assign({}, item);
       copy._streamUrl = copy.streamParts ? joinShuffledLink(copy.streamParts) : decodeLegacyStream(copy.streamB64);
+      if (copy.iframeB64) copy._iframeUrl = decodeB64(copy.iframeB64);
+      else if (copy.iframeUrl) copy._iframeUrl = copy.iframeUrl;
       return copy;
     });
     state.series = parseEncodedArray(map["data/series.js"].text, "HAYEROV_SERIES").map((item) => {
@@ -442,6 +452,16 @@
     }
     state.settings = parseSettings(map["config/settings.js"].text);
     state.ads = JSON.parse(map["config/ads.json"].text);
+    const watchAdsFile = await readFile("config/watch-ads.json", true);
+    state.watchAds = {};
+    if (watchAdsFile && watchAdsFile.text) {
+      try {
+        const parsedWatchAds = JSON.parse(watchAdsFile.text);
+        if (parsedWatchAds && typeof parsedWatchAds === "object") state.watchAds = parsedWatchAds;
+      } catch (_) {
+        state.watchAds = {};
+      }
+    }
     state.donation = parseJsObjectAssignment(map["data/donation/donation-config.js"].text, "HAYEROV_DONATION");
     state.schedule = parseSchedule(map["data/schedule.js"].text);
     renderAll();
@@ -574,6 +594,113 @@
     }).filter((item) => item.name || item.address);
   }
 
+  function fillWatchAds() {
+    const cfg = state.watchAds || {};
+    const elEnabled = document.getElementById("watchAdsEnabled");
+    const elOverlay = document.getElementById("watchAdsOverlay");
+    const elScript = document.getElementById("watchAdsScript");
+    if (elEnabled) elEnabled.checked = !!cfg.enabled;
+    if (elOverlay) elOverlay.checked = cfg.overlay !== undefined ? !!cfg.overlay : !!cfg.overlayClick;
+    if (elScript) elScript.value = cfg.scriptB64 ? decodeB64(cfg.scriptB64) : (cfg.script || "");
+  }
+
+  async function saveWatchAds() {
+    const elEnabled = document.getElementById("watchAdsEnabled");
+    const elOverlay = document.getElementById("watchAdsOverlay");
+    const elScript = document.getElementById("watchAdsScript");
+    const enabled = elEnabled ? elEnabled.checked : false;
+    const overlay = elOverlay ? elOverlay.checked : false;
+    const script = elScript ? elScript.value.trim() : "";
+    const config = {
+      enabled: enabled,
+      overlay: overlay,
+      scriptB64: encodeB64(script)
+    };
+    await saveText("config/watch-ads.json", JSON.stringify(config, null, 2) + "\n", "Update watch ads config via admin");
+    state.watchAds = config;
+    showToast("Գաղտնի էջերի գովազդը պահպանվեց։");
+  }
+
+  function renderWatchPages() {
+    const listEl = document.getElementById("watchPagesList");
+    if (!listEl) return;
+    const entries = [];
+    (state.movies || []).forEach((item, index) => {
+      if (!item) return;
+      const token = item.pageToken || item.id;
+      if (!token) return;
+      const title = (item.title && typeof item.title === "object") ? (item.title.hy || item.title.en || item.title.ru || item.slug) : (item.title || item.slug);
+      entries.push({
+        kind: "movie",
+        index: index,
+        title: title || "Անանուն",
+        typeLabel: item.type === "cartoon" ? "Մուլտֆիլմ" : "Ֆիլմ",
+        showOnHome: item.showOnHome !== false,
+        poster: item.remotePoster || item.poster || "",
+        watchUrl: window.location.origin + "/watch/?id=" + token + "&lang=hy"
+      });
+    });
+    (state.series || []).forEach((item, index) => {
+      if (!item) return;
+      const token = item.pageToken || item.id;
+      if (!token) return;
+      entries.push({
+        kind: "series",
+        index: index,
+        title: item.title || item.originalTitle || item.slug || "Անանուն",
+        typeLabel: "Սերիալ",
+        showOnHome: item.showOnHome !== false,
+        poster: item.remotePoster || item.poster || "",
+        watchUrl: window.location.origin + "/watch/?id=" + token + "&lang=hy"
+      });
+    });
+    if (!entries.length) {
+      listEl.innerHTML = '<div class="empty-row">Գաղտնի /watch/ էջեր դեռ չկան։</div>';
+      return;
+    }
+    listEl.innerHTML = entries.map((entry) => {
+      const thumb = entry.poster
+        ? '<img class="table-thumb" src="' + escapeHtml(imageSrc(entry.poster)) + '" alt="" onerror="this.style.visibility=\'hidden\'">'
+        : '<div class="table-thumb"></div>';
+      const visBadge = entry.showOnHome
+        ? '<span class="tag tag-green">Գլխավոր էջում</span>'
+        : '<span class="tag">Միայն գաղտնի հղում</span>';
+      return '<div class="table-item" style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.08);flex-wrap:wrap;">' +
+        '<div class="table-main" style="display:flex;align-items:center;gap:12px;">' +
+          thumb +
+          '<div>' +
+            '<strong>' + escapeHtml(entry.title) + '</strong>' +
+            '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;font-size:12px;opacity:.85;">' +
+              '<span class="tag">' + escapeHtml(entry.typeLabel) + '</span>' +
+              visBadge +
+            '</div>' +
+            '<div style="margin-top:6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;">' +
+              '<code style="opacity:.85;word-break:break-all;">' + escapeHtml(entry.watchUrl) + '</code>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="table-actions" style="display:flex;gap:8px;flex-wrap:wrap;">' +
+          '<button class="btn btn-secondary btn-sm" type="button" data-copy-link="' + escapeHtml(entry.watchUrl) + '">Պատճենել</button>' +
+          '<a class="btn btn-secondary btn-sm" href="' + escapeHtml(entry.watchUrl) + '" target="_blank" rel="noopener">Բացել</a>' +
+          '<button class="btn btn-secondary btn-sm" type="button" data-edit-watch-kind="' + entry.kind + '" data-edit-watch-index="' + entry.index + '">Խմբագրել</button>' +
+        '</div>' +
+      '</div>';
+    }).join("");
+  }
+
+  function openWatchPageCreator() {
+    const body = '<div class="form-grid">' +
+      '<div class="field-block full-field">' +
+        '<p class="muted" style="margin:0 0 12px;">Ընտրեք գաղտնի էջի տեսակը։ Լռելյայն անջատված կլինի «Ցուցադրել գլխավոր էջում» նշումը, որպեսզի էջը հասանելի լինի միայն գաղտնի հղումով։</p>' +
+        '<div style="display:flex;gap:12px;flex-wrap:wrap;">' +
+          '<button type="button" class="btn btn-primary" id="createWatchMovieBtn">+ Նոր գաղտնի Ֆիլմ / Մուլտֆիլմ</button>' +
+          '<button type="button" class="btn btn-primary" id="createWatchSeriesBtn">+ Նոր գաղտնի Սերիալ</button>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+    openModal("Ստեղծել գաղտնի էջ (/watch/?id=...)", body, null, "watchpage", null);
+  }
+
   function renderAll() {
     renderDashboard();
     renderChannels();
@@ -581,6 +708,8 @@
     renderMovies();
     fillSettings();
     renderDonation();
+    fillWatchAds();
+    renderWatchPages();
     $("scheduleJson").value = JSON.stringify(state.schedule, null, 2);
   }
 
@@ -663,7 +792,8 @@
     $("modalBody").innerHTML = body;
     $("modalOverlay").hidden = false;
     document.body.style.overflow = "hidden";
-    $("modalSave").disabled = false;
+    document.getElementById("modalSave").hidden = !saveHandler;
+    document.getElementById("modalSave").disabled = false;
     $("modalSave").textContent = "Պահպանել";
   }
 
@@ -680,7 +810,7 @@
     const old = index == null ? null : state.channels[index];
     const body = '<div class="form-grid">' +
       makeField("Ալիքի անվանում", "f-title", old && old.title, "Օրինակ՝ Հ1 (Առաջին ալիք)") +
-      makeField("URL անուն (slug)", "f-slug", old && old.slug, "օրինակ՝ news-tv", "Օգտագործվում է հասցեներում։ Խմբագրելիս չի փոխվում։") +
+      makeField("Ֆայլի անուն / URL slug", "f-slug", old && old.slug, "օրինակ՝ news-tv", "Օգտագործվում է pages/channels/<slug>.html հասցեում։") +
       makeSelect("Կատեգորիա", "f-category", old && old.category || "general", [
         { value: "general", label: "Ընդհանուր" },
         { value: "sports", label: "Սպորտային" },
@@ -694,21 +824,22 @@
         { value: "hls", label: "HLS (.m3u8)" }, { value: "mp4", label: "MP4" }
       ]) +
       makeTextArea("Հեռարձակման հղում (Stream URL)", "f-stream", old && old._streamUrl, "https://example.com/live.m3u8", "Մուտքագրեք սովորական հղումը․ համակարգը այն կպահի բաժանված և խառնված մասերով։") +
-      makeAssetField("Տեղային լոգո", "f-logo", old && old.logo, "channels", "logo") +
+      makeTextArea("Iframe հղում (ըստ ցանկության)", "f-iframeUrl", old && (old._iframeUrl || (old.iframeB64 ? decodeB64(old.iframeB64) : old.iframeUrl) || ""), "https://... կամ <iframe src=\"...\">", "Կարող եք տեղադրել Iframe URL կամ <iframe src=\"...\"> կոդ։") +
+      makeField("Նվագարկչի էջի հղում (playerUrl)", "f-playerUrl", old && old.playerUrl, "/pages/channels/news-tv.html", "Ավտոմատ թարմացվում է, երբ slug-ը փոխվում է կամ նոր ալիք է ստեղծվում։") +
+      makeAssetField("Լոգո (URL կամ ներբեռնում)", "f-logo", old && old.logo, "channels", "logo") +
       makeField("Արտաքին լոգոյի հղում (ըստ ցանկության)", "f-remote", old && old.remotePoster, "https://...") +
       '</div><div class="modal-note">Ալիքը կօգտագործի կայքում արդեն առկա ընդհանուր նվագարկչի էջը։</div>';
     openModal(old ? "Խմբագրել հեռուստաալիքը" : "Ավելացնել հեռուստաալիք", body, saveChannel, "channel", index);
-    if (old) $("f-slug").disabled = true;
   }
 
-  function openSeriesEditor(index) {
+  function openSeriesEditor(index, options) {
     const old = index == null ? null : state.series[index];
     const descObj = (old && typeof old.description === "object" && old.description !== null)
       ? old.description
       : { hy: (old && old.description) || "", ru: "", en: "" };
     const actorsStr = old && Array.isArray(old.actors) ? old.actors.join(", ") : ((old && old.actors) || "");
     const telegramVal = old ? (old.telegramB64 ? decodeB64(old.telegramB64) : (old._telegramUrl || "")) : "";
-    const showOnHome = !old || old.showOnHome !== false;
+    const showOnHome = old ? old.showOnHome !== false : !(options && options.showOnHome === false);
     const episodesList = old && Array.isArray(old.episodesList) ? old.episodesList : [];
     const episodesHtml = episodesList.map((ep, idx) => makeSeriesEpisodeRow(ep, idx)).join("");
 
@@ -783,6 +914,12 @@
       "$1" + escapeHtml(title) + "$2");
     html = html.replace(/(<p[^>]*id="channelMeta"[^>]*>)[\s\S]*?(<\/p>)/i,
       "$1" + escapeHtml(description) + "$2");
+    if (item._iframeUrl) {
+      html = html.replace(/(<iframe[^>]*\bsrc=["'])[^"']*(["'][^>]*>)/i, function (_, a, b) { return a + escapeHtml(item._iframeUrl) + b; });
+    }
+    if (item._streamUrl) {
+      html = html.replace(/(data-stream-url=["'])[^"']*(["'])/i, function (_, a, b) { return a + escapeHtml(item._streamUrl) + b; });
+    }
     return html;
   }
 
@@ -790,13 +927,17 @@
     const index = state.editor.index;
     const old = index == null ? {} : state.channels[index];
     const title = $("f-title").value.trim();
-    const slug = index == null ? sanitizeSlug($("f-slug").value) : old.slug;
-    const stream = $("f-stream").value.trim();
+    const slug = sanitizeSlug(document.getElementById("f-slug").value);
+    const stream = document.getElementById("f-stream").value.trim();
+    const rawIframe = document.getElementById("f-iframeUrl") ? document.getElementById("f-iframeUrl").value.trim() : "";
+    const iframeUrl = rawIframe ? extractIframeSrc(rawIframe) : "";
 
     if (!title) throw new Error("Մուտքագրեք ալիքի անվանումը։");
     if (!validSlug(slug)) throw new Error("Slug-ը պետք է լինի անգլերեն փոքրատառեր և գծիկներ։");
-    if (!stream || !/^https?:\/\//i.test(stream)) throw new Error("Մուտքագրեք ճիշտ Stream URL հղում։");
-    if (index == null && state.channels.some((item) => item.slug === slug)) throw new Error("Այս slug-ով ալիք արդեն կա։");
+    if (!stream && !iframeUrl) throw new Error("Մուտքագրեք Stream URL կամ Iframe հղում։");
+    if (stream && !/^https?:\/\//i.test(stream)) throw new Error("Մուտքագրեք ճիշտ Stream URL հղում։");
+    if (iframeUrl && !/^https?:\/\//i.test(iframeUrl)) throw new Error("Մուտքագրեք ճիշտ Iframe հղում։");
+    if (state.channels.some((item, i) => i !== index && item.slug === slug)) throw new Error("Այս slug-ով ալիք արդեն կա։");
 
     const item = Object.assign({}, old, {
       id: index == null ? Math.max(200, ...state.channels.map((x) => Number(x.id) || 0)) + 1 : old.id,
@@ -809,11 +950,14 @@
       logo: $("f-logo").value.trim(),
       remotePoster: $("f-remote").value.trim(),
       playerUrl: (() => {
-        const oldPath = String(old.playerUrl || "").split("?")[0].replace(/^\/+/, "");
-        const hasOwnPage = /^pages\/channels\/[a-z0-9-]+\.html$/i.test(oldPath) && oldPath !== "pages/channels/player.html";
-        return "/" + (hasOwnPage ? oldPath : ("pages/channels/" + slug + ".html"));
+        const slugChanged = index != null && old.slug !== slug;
+        const manualPlayerUrl = document.getElementById("f-playerUrl") ? document.getElementById("f-playerUrl").value.trim() : "";
+        const defaultPlayerUrl = "/pages/channels/" + slug + ".html";
+        if (index == null || slugChanged || !manualPlayerUrl) return defaultPlayerUrl;
+        return (manualPlayerUrl.startsWith("/") || /^https?:\/\//i.test(manualPlayerUrl)) ? manualPlayerUrl : ("/" + manualPlayerUrl);
       })(),
-      _streamUrl: stream
+      _streamUrl: stream,
+      _iframeUrl: iframeUrl
     });
 
     const previousChannels = state.channels.slice();
@@ -821,9 +965,14 @@
     else state.channels[index] = item;
 
     try {
-      const pagePath = item.playerUrl.replace(/^\/+/, "").split("?")[0];
-      const pageTemplate = await readFile("pages/channels/player.html", false);
-      await saveText(pagePath, buildChannelPage(pageTemplate.text, item), "Create or update channel page via HDFilms admin");
+      const pagePath = "pages/channels/" + slug + ".html";
+      let templateFile = await readFile("pages/channels/player.html", true);
+      if (!templateFile && old && old.slug) templateFile = await readFile("pages/channels/" + old.slug + ".html", true);
+      if (!templateFile) templateFile = await readFile("channels/hayerov-tv.html", true);
+      if (!templateFile) templateFile = await readFile("pages/channels/h1.html", true);
+      const fallbackTemplate = '<!DOCTYPE html><html lang="hy"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="index, follow"><title>Channel</title><link rel="canonical" href=""><meta name="description" content=""><meta name="keywords" content=""><meta property="og:title" content=""><meta property="og:description" content=""><meta property="og:url" content=""><meta property="og:image" content=""><meta name="twitter:image" content=""></head><body data-channel-slug=""><h1 id="channelTitle"></h1><p id="channelMeta"></p>' + (iframeUrl ? '<iframe src="' + escapeHtml(iframeUrl) + '" allowfullscreen style="width:100%;height:480px;border:0;"></iframe>' : '') + '</body></html>';
+      const templateText = templateFile && templateFile.text ? templateFile.text : fallbackTemplate;
+      await saveText(pagePath, buildChannelPage(templateText, item), "Create or update channel page via HDFilms admin");
       await saveText("data/channels.js", encodeChannels(), "Update TV channels via HDFilms admin");
     } catch (error) {
       state.channels = previousChannels;
@@ -834,6 +983,8 @@
     closeModal();
     showToast(index == null ? "Ալիքը ավելացվեց և պահպանվեց։" : "Ալիքի փոփոխությունները պահպանվեցին։");
   }
+
+  const saveChannelFromModal = saveChannel;
 
   function updateLandingHtml(source, item) {
     let html = source;
@@ -931,13 +1082,13 @@
     showToast("Ֆիլմը ջնջվեց");
   }
 
-  function openMovieEditor(index) {
+  function openMovieEditor(index, options) {
     const isNew = index == null;
     const item = isNew ? {
       type: "movie",
       origin: "armenian",
       status: "published",
-      showOnHome: true,
+      showOnHome: !(options && options.showOnHome === false),
       pageToken: generatePageToken(),
       slug: "",
       title: { hy: "", ru: "", en: "" },
@@ -1475,7 +1626,31 @@
     $("channelSearch").addEventListener("input", renderChannels);
     $("seriesSearch").addEventListener("input", renderSeries);
     $("addChannelBtn").addEventListener("click", () => openChannelEditor(null));
-    $("addSeriesBtn").addEventListener("click", () => openSeriesEditor(null));
+    document.getElementById("addSeriesBtn").addEventListener("click", () => openSeriesEditor(null));
+    if (document.getElementById("addWatchPageBtn")) {
+      document.getElementById("addWatchPageBtn").addEventListener("click", openWatchPageCreator);
+    }
+    if (document.getElementById("watchPagesList")) {
+      document.getElementById("watchPagesList").addEventListener("click", (event) => {
+        const copyBtn = event.target.closest("[data-copy-link]");
+        if (copyBtn) {
+          const url = copyBtn.dataset.copyLink || "";
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(url).then(() => showToast("Հղումը պատճենվեց")).catch(() => {});
+          } else {
+            showToast(url);
+          }
+          return;
+        }
+        const editWatch = event.target.closest("[data-edit-watch-kind]");
+        if (editWatch) {
+          const kind = editWatch.dataset.editWatchKind;
+          const idx = Number(editWatch.dataset.editWatchIndex);
+          if (kind === "movie") openMovieEditor(idx);
+          else if (kind === "series") openSeriesEditor(idx);
+        }
+      });
+    }
     if ($("addMovieBtn")) $("addMovieBtn").addEventListener("click", () => openMovieEditor(null));
     if ($("moviesList")) {
       $("moviesList").addEventListener("click", (event) => {
@@ -1508,6 +1683,16 @@
       if (state.editor && state.editor.save) runSave($("modalSave"), state.editor.save);
     });
     $("modalBody").addEventListener("click", (event) => {
+      const createWatchMovie = event.target.closest("#createWatchMovieBtn");
+      if (createWatchMovie) {
+        openMovieEditor(null, { showOnHome: false });
+        return;
+      }
+      const createWatchSeries = event.target.closest("#createWatchSeriesBtn");
+      if (createWatchSeries) {
+        openSeriesEditor(null, { showOnHome: false });
+        return;
+      }
       const upload = event.target.closest("[data-upload-target]");
       if (upload) openUpload(upload.dataset.uploadTarget, upload.dataset.uploadFolder, upload.dataset.uploadRole);
       const addEp = event.target.closest("#addSeriesEpisodeBtn");
@@ -1529,7 +1714,10 @@
     $("saveScheduleBtn").addEventListener("click", () => runSave($("saveScheduleBtn"), saveSchedule));
     $("saveDonationBtn").addEventListener("click", () => runSave($("saveDonationBtn"), saveDonation));
     $("saveSettingsBtn").addEventListener("click", () => runSave($("saveSettingsBtn"), saveSettings));
-    $("saveAdScriptBtn").addEventListener("click", () => runSave($("saveAdScriptBtn"), saveAdScript));
+    document.getElementById("saveAdScriptBtn").addEventListener("click", () => runSave(document.getElementById("saveAdScriptBtn"), saveAdScript));
+    if (document.getElementById("saveWatchAdsBtn")) {
+      document.getElementById("saveWatchAdsBtn").addEventListener("click", () => runSave(document.getElementById("saveWatchAdsBtn"), saveWatchAds));
+    }
     $("saveSeoBtn").addEventListener("click", () => runSave($("saveSeoBtn"), saveSeo));
 
     $("addWalletBtn").addEventListener("click", () => {
