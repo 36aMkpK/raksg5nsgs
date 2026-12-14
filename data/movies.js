@@ -46,7 +46,7 @@ window.HAYEROV_MOVIES = [
   {
     "pageToken": "26107",
     "type": "movie",
-    "origin": "armenian",
+    "origin": "dubbed",
     "status": "published",
     "showOnHome": true,
     "slug": "vrijarunery-verjnaxax",
