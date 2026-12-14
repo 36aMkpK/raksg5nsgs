@@ -29,6 +29,7 @@
       const target = document.head || document.body || document.documentElement;
       if (!target) return;
 
+      let adIndex = 0;
       rawScripts.forEach((rawScript) => {
         const parsed = new DOMParser().parseFromString(rawScript, "text/html");
         const sourceTags = parsed.querySelectorAll("script");
@@ -40,9 +41,14 @@
           if (!/^https:\/\//i.test(src)) return;
           if ((sourceTag.textContent || "").trim()) return;
 
-          const alreadyInjected = Array.from(document.querySelectorAll("script[src]")).some(
-            (existing) => existing.getAttribute("src") === src || existing.src === src
-          );
+          adIndex += 1;
+          const adId = String(adIndex);
+
+          const alreadyInjected =
+            document.querySelector('script[data-hayerov-global-ad="' + adId + '"]') ||
+            Array.from(document.querySelectorAll("script[src]")).some(
+              (existing) => existing.getAttribute("src") === src || existing.src === src
+            );
           if (alreadyInjected) return;
 
           const script = document.createElement("script");
@@ -65,7 +71,7 @@
             }
           });
 
-          script.setAttribute("data-hayerov-global-ad", "true");
+          script.setAttribute("data-hayerov-global-ad", adId);
           target.appendChild(script);
         });
       });
