@@ -249,12 +249,12 @@
 
   <header class="site-header">
     <div class="container header-inner">
-      <a href="/" class="brand-logo" aria-label="Hayerov TV Գլխավոր">
+      <div class="brand-logo" aria-label="Hayerov TV">
         <span class="brand-wordmark">
           <span>H</span><span>a</span><span>y</span><span>e</span><span>r</span><span>o</span><span>v</span>
           <span class="brand-tv">TV</span>
         </span>
-      </a>
+      </div>
 
       <div class="header-actions">
         <button class="icon-btn" id="themeToggle" type="button" aria-label="Փոխել թեման">
@@ -301,34 +301,20 @@
             <span class="brand-wordmark"><span>H</span><span>a</span><span>y</span><span>e</span><span>r</span><span>o</span><span>v</span><span class="brand-tv">TV</span></span>
           </div>
           <p class="movie-meta">Հայկական սերիալների և հեռուստաալիքների հարմար ու ժամանակակից հարթակ։</p>
-          <div class="footer-social-links">
-            <a class="footer-social-btn" href="https://vk.ru/hayerov_tv" target="_blank" rel="noopener noreferrer" aria-label="VK" title="VK">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.785 16.241s.288-.032.436-.194c.136-.148.132-.427.132-.427s-.02-1.304.576-1.496c.588-.188 1.344 1.26 2.144 1.816.605.42 1.064.328 1.064.328l2.14-.03s1.12-.07.59-.962c-.044-.074-.31-.66-1.594-1.868-1.344-1.264-1.164-1.06.456-3.246.988-1.334 1.384-2.148 1.26-2.496-.118-.332-.848-.244-.848-.244l-2.408.015s-.178-.025-.31.055c-.128.078-.212.26-.212.26s-.38 1.028-.89 1.904c-1.072 1.842-1.502 1.94-1.678 1.825-.408-.266-.306-1.07-.306-1.64 0-1.784.268-2.528-.522-2.72-.262-.064-.456-.106-1.126-.113-.86-.008-1.588.003-2 .206-.274.136-.486.44-.358.458.16.021.522.099.714.364.248.342.24 1.11.24 1.11s.142 2.114-.334 2.376c-.326.18-.774-.188-1.736-1.872-.492-.858-.864-1.808-.864-1.808s-.072-.178-.2-.274c-.156-.116-.374-.152-.374-.152l-2.288.015s-.344.01-.47.16c-.112.134-.008.412-.008.412s1.792 4.246 3.82 6.384c1.86 1.96 3.974 1.832 3.974 1.832h.958z"/></svg>
-            </a>
-            <a class="footer-social-btn" href="https://t.me/tvhayerov" target="_blank" rel="noopener noreferrer" aria-label="Telegram" title="Telegram">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/></svg>
-            </a>
-          </div>
+         
         </div>
-        <div>
-          <div class="footer-heading">ԲԱԺԻՆՆԵՐ</div>
-          <div class="footer-links">
-            <a href="/#home">Գլխավոր</a>
-            <a href="/#series">Սերիալներ</a>
-            <a href="/#channels">Հեռուստաալիքներ</a>
-          </div>
-        </div>
+        
         <div>
           <div class="footer-heading">ԱՅՍՕՐՎԱ ԺԱՄ ԵՎ ԱՄՍԱԹԻՎ</div>
           <div class="footer-clock-card">
             <div class="footer-clock-time" id="footerTime">--:--:--</div>
-            <div class="footer-clock-date" id="footerDate"></div>
+            <div class="footer-clock-date" id="footerDate"></div><div class="footer-ny-days" id="footerNyDays"></div>
           </div>
         </div>
       </div>
       <div class="footer-bottom">
         <div>© <span id="year">2026</span> Hayerov TV</div>
-        <div>Սիրով՝ Hayerov TV</div>
+        
       </div>
     </div>
   </footer>
@@ -391,7 +377,7 @@
         var dows = ["Կիրակի", "Երկուշաբթի", "Երեքշաբթի", "Չորեքշաբթի", "Հինգշաբթի", "Ուրբաթ", "Շաբաթ"];
         function pad(n) { return n < 10 ? "0" + n : String(n); }
         function update() {
-          var now = new Date();
+          var realNow = new Date(); var now = new Date(realNow.toLocaleString("en-US", { timeZone: "Asia/Yerevan" })); var ymd = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Yerevan", year: "numeric", month: "2-digit", day: "2-digit" }).format(realNow); var pts = ymd.split("-"); var yy = parseInt(pts[0], 10), mm = parseInt(pts[1], 10), dd = parseInt(pts[2], 10); var todayUtc = Date.UTC(yy, mm - 1, dd); var dec31Utc = Date.UTC(yy, 11, 31); if (todayUtc > dec31Utc) dec31Utc = Date.UTC(yy + 1, 11, 31); var nyEl = document.getElementById("footerNyDays"); if (nyEl) nyEl.textContent = "Ամանորին մնաց՝ " + Math.max(0, Math.round((dec31Utc - todayUtc) / 86400000)) + " օր";
           timeEl.textContent = pad(now.getHours()) + ":" + pad(now.getMinutes()) + ":" + pad(now.getSeconds());
           dateEl.textContent = dows[now.getDay()] + ", " + now.getDate() + " " + months[now.getMonth()] + " " + now.getFullYear();
         }
@@ -497,7 +483,7 @@
 
       var watchAdCfg = null;
       var shieldRestoreTimer = null;
-      var inAppInitialized = false;
+      
       var sdkLoading = false;
       var sdkWaiters = [];
 
@@ -512,19 +498,12 @@
         };
       }
 
-      function initInAppOnce(decoded) {
-        if (!isTelegramMiniApp || inAppInitialized || !decoded) return;
-        inAppInitialized = true;
-        try {
-          new Function(decoded)();
-        } catch (e) {}
-      }
 
       function ensureWatchSdk(scriptB64, onReady) {
         if (!isTelegramMiniApp) return;
         var info = parseWatchAd(scriptB64);
         if (typeof window[info.fnName] === "function") {
-          initInAppOnce(info.decoded);
+          
           if (typeof onReady === "function") onReady(info);
           return;
         }
@@ -540,7 +519,7 @@
         sdkScript.async = true;
         sdkScript.onload = function () {
           sdkLoading = false;
-          initInAppOnce(info.decoded);
+          
           var waiters = sdkWaiters.splice(0, sdkWaiters.length);
           waiters.forEach(function (cb) {
             try { cb(info); } catch (e) {}
