@@ -137,13 +137,15 @@
   var nyObserver = null;
 
   function getDaysUntilDec31() {
-    var now = new Date();
-    var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    var dec31 = new Date(now.getFullYear(), 11, 31);
-    if (today > dec31) {
-      dec31 = new Date(now.getFullYear() + 1, 11, 31);
-    }
-    return Math.max(0, Math.round((dec31.getTime() - today.getTime()) / 86400000));
+      var ymd = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Yerevan', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+    var parts = ymd.split('-');
+    var y = parseInt(parts[0], 10);
+    var m = parseInt(parts[1], 10);
+    var d = parseInt(parts[2], 10);
+    var todayUtc = Date.UTC(y, m - 1, d);
+    var dec31Utc = Date.UTC(y, 11, 31);
+    if (todayUtc > dec31Utc) dec31Utc = Date.UTC(y + 1, 11, 31);
+    return Math.max(0, Math.round((dec31Utc - todayUtc) / 86400000));
   }
 
   function formatNyText(lang, days) {
