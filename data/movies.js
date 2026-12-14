@@ -49,7 +49,7 @@ window.HAYEROV_MOVIES = [
     "origin": "armenian",
     "status": "published",
     "showOnHome": true,
-    "slug": "vrijarunery-verjnaxax-2019",
+    "slug": "vrijarunery-verjnaxax",
     "title": {
       "hy": "Վրիժառուները: Վերջնախաղ | Vrijarunery. verjnaxax (2019)",
       "ru": "",
@@ -60,7 +60,7 @@ window.HAYEROV_MOVIES = [
       "ru": "",
       "en": ""
     },
-    "year": "virjarunery-verjnaxax",
+    "year": 2019,
     "duration": "2:54:09",
     "genre": {
       "hy": "Մարտաֆիլմ, Արկածային, ֆանտաստիկա, Դրամա",
