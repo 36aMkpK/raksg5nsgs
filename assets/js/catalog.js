@@ -248,9 +248,9 @@
     style.id = 'hayerov-catalog-styles';
     style.textContent = [
       '.catalog-section{margin-top:40px;}',
-      '.catalog-section .section-head,#series .section-head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;}',
+      '.section-head,.catalog-section .section-head,#series .section-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;}',
       '.catalog-head-actions{display:flex;align-items:center;gap:10px;margin-left:auto;}',
-      '.catalog-back-btn{background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.16);color:#fff;padding:8px 15px;border-radius:999px;font-size:13px;font-weight:600;cursor:pointer;transition:all .2s ease;white-space:nowrap;}','.catalog-view-all-btn{background:rgba(229,9,20,0.16);border:1px solid rgba(229,9,20,0.45);color:#fff;border-radius:999px;padding:6px 14px;font-size:13px;font-weight:700;cursor:pointer;transition:all .2s ease;white-space:nowrap;}',
+      '.catalog-back-btn{background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.16);color:#fff;padding:8px 15px;border-radius:999px;font-size:13px;font-weight:600;cursor:pointer;transition:all .2s ease;white-space:nowrap;}','.catalog-view-all-btn{background:rgba(229,9,20,0.16);border:1px solid rgba(229,9,20,0.45);color:#fff;border-radius:999px;padding:6px 14px;font-size:13px;font-weight:700;cursor:pointer;transition:all .2s ease;white-space:nowrap;flex-shrink:0;}',
       '.catalog-view-all-btn:hover,.catalog-back-btn:hover{background:#e50914;border-color:#e50914;color:#fff;}',
       '.catalog-back-wrap{margin-bottom:16px;}',
       '.catalog-filters{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 20px;}',
@@ -263,7 +263,7 @@
       'body.light .catalog-empty{color:#3f3f46;}',
       'body.light .catalog-card-title{color:#18181b;}',
       'body.light .catalog-card-meta{color:rgba(24,24,27,0.68);}',
-      '.catalog-empty{background:rgba(255,255,255,0.03);border:1px dashed rgba(255,255,255,0.14);border-radius:16px;padding:36px 20px;text-align:center;color:rgba(255,255,255,0.72);font-size:15px;}',
+      '.catalog-empty{padding:18px 16px;border:1px solid rgba(255,255,255,0.08);background:rgba(255,255,255,0.02);border-radius:14px;font-size:14px;text-align:center;color:rgba(255,255,255,0.72);}',
       '.catalog-card-poster{position:relative;aspect-ratio:2/3;border-radius:12px;overflow:hidden;background:rgba(255,255,255,0.05);}',
       '.catalog-card-poster img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .3s ease;}',
       '.movie-card:hover .catalog-card-poster img{transform:scale(1.04);}',
