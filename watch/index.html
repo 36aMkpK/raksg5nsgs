@@ -10,31 +10,98 @@
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
-      background: #0b0d13;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 20% 10%, rgba(56, 189, 248, 0.14), transparent 45%),
+        radial-gradient(circle at 80% 0%, rgba(125, 211, 252, 0.10), transparent 40%),
+        linear-gradient(180deg, #060b16 0%, #0b1324 55%, #070b14 100%);
       color: #f3f4f6;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
-      min-height: 100vh;
       line-height: 1.5;
+      user-select: none;
+      -webkit-user-select: none;
+      overflow-x: hidden;
+    }
+    input, select, textarea {
+      user-select: auto;
+      -webkit-user-select: auto;
+    }
+    #watchSnow {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .watch-header {
+      position: relative;
+      z-index: 2;
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 18px 16px 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .watch-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 18px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(186, 230, 253, 0.22);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .watch-brand-icon {
+      font-size: 1rem;
+      color: #bae6fd;
+      text-shadow: 0 0 10px rgba(125, 211, 252, 0.65);
+    }
+    .watch-brand-text {
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      background: linear-gradient(135deg, #ffffff 0%, #bae6fd 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
     }
     .watch-wrap {
-      max-width: 960px;
+      position: relative;
+      z-index: 2;
+      max-width: 980px;
       margin: 0 auto;
-      padding: 16px;
+      padding: 14px 16px 32px;
+    }
+    .watch-card {
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(186, 230, 253, 0.16);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
     }
     .watch-title {
-      font-size: 1.25rem;
+      font-size: 1.35rem;
       font-weight: 700;
-      margin-bottom: 12px;
-      color: #ffffff;
+      margin-bottom: 14px;
+      color: #f8fafc;
+      letter-spacing: -0.01em;
     }
     .player-box {
       position: relative;
       width: 100%;
       aspect-ratio: 16 / 9;
       background: #000000;
-      border-radius: 12px;
+      border-radius: 14px;
       overflow: hidden;
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(186, 230, 253, 0.16);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
     }
     .player-box iframe {
       position: absolute;
@@ -52,86 +119,189 @@
       display: none;
     }
     .episodes-bar {
-      margin-top: 12px;
+      margin-top: 16px;
       display: none;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
+      flex-wrap: wrap;
     }
     .episodes-bar.visible {
       display: flex;
     }
     .episodes-label {
-      font-size: 13px;
-      color: #9ca3af;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: #bae6fd;
       white-space: nowrap;
     }
     .episodes-select {
-      background: #151924;
-      color: #f3f4f6;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 8px;
-      padding: 6px 10px;
-      font-size: 13px;
-      max-width: 240px;
+      appearance: none;
+      -webkit-appearance: none;
+      background-color: rgba(15, 23, 42, 0.9);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23bae6fd' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      color: #f8fafc;
+      border: 1px solid rgba(186, 230, 253, 0.24);
+      border-radius: 10px;
+      padding: 8px 36px 8px 14px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      min-width: 180px;
+      max-width: 280px;
       outline: none;
       cursor: pointer;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .episodes-select:hover {
+      border-color: rgba(125, 211, 252, 0.5);
     }
     .episodes-select:focus {
-      border-color: #60a5fa;
+      border-color: #7dd3fc;
+      box-shadow: 0 0 0 3px rgba(125, 211, 252, 0.18);
     }
     .watch-meta {
-      margin-top: 16px;
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(186, 230, 253, 0.12);
       display: flex;
       flex-direction: column;
       gap: 10px;
     }
     .watch-description {
-      font-size: 0.9375rem;
-      color: #d1d5db;
+      font-size: 0.95rem;
+      color: #cbd5e1;
+      line-height: 1.6;
     }
     .watch-actors {
       font-size: 0.875rem;
-      color: #9ca3af;
+      color: #94a3b8;
     }
     .watch-actors strong {
-      color: #e5e7eb;
+      color: #e2e8f0;
     }
     .watch-status {
-      padding: 48px 16px;
+      padding: 64px 16px;
       text-align: center;
-      color: #9ca3af;
+      color: #bae6fd;
       font-size: 0.95rem;
+    }
+    @media (max-width: 600px) {
+      .watch-card {
+        padding: 14px;
+        border-radius: 16px;
+      }
+      .watch-title {
+        font-size: 1.15rem;
+      }
     }
   </style>
 </head>
 <body>
+  <canvas id="watchSnow" aria-hidden="true"></canvas>
+
+  <header class="watch-header">
+    <div class="watch-brand">
+      <span class="watch-brand-icon" aria-hidden="true">&#10052;</span>
+      <span class="watch-brand-text">Hayerov TV</span>
+    </div>
+  </header>
+
   <main class="watch-wrap">
-    <div id="watchStatus" class="watch-status">Բեռնվում է...</div>
-    <div id="watchContent" style="display: none;">
-      <h1 id="watchTitle" class="watch-title"></h1>
-      <div id="playerBox" class="player-box">
-        <iframe
-          id="playerFrame"
-          allow="autoplay; fullscreen; picture-in-picture; encrypted-media"
-          allowfullscreen
-          referrerpolicy="no-referrer-when-downgrade"
-        ></iframe>
-        <div id="playerAdShield"></div>
-      </div>
-      <div id="episodesBar" class="episodes-bar">
-        <label for="episodeSelect" id="episodesLabel" class="episodes-label"></label>
-        <select id="episodeSelect" class="episodes-select"></select>
-      </div>
-      <div class="watch-meta">
-        <p id="watchDescription" class="watch-description" style="display: none;"></p>
-        <p id="watchActors" class="watch-actors" style="display: none;"></p>
+    <div class="watch-card">
+      <div id="watchStatus" class="watch-status">Բեռնվում է...</div>
+      <div id="watchContent" style="display: none;">
+        <h1 id="watchTitle" class="watch-title"></h1>
+        <div id="playerBox" class="player-box">
+          <iframe
+            id="playerFrame"
+            allow="autoplay; fullscreen; picture-in-picture; encrypted-media"
+            allowfullscreen
+            referrerpolicy="no-referrer-when-downgrade"
+          ></iframe>
+          <div id="playerAdShield"></div>
+        </div>
+        <div id="episodesBar" class="episodes-bar">
+          <label for="episodeSelect" id="episodesLabel" class="episodes-label"></label>
+          <select id="episodeSelect" class="episodes-select"></select>
+        </div>
+        <div class="watch-meta" id="watchMeta" style="display: none;">
+          <p id="watchDescription" class="watch-description" style="display: none;"></p>
+          <p id="watchActors" class="watch-actors" style="display: none;"></p>
+        </div>
       </div>
     </div>
   </main>
 
   <script>
     (function () {
+      document.addEventListener("contextmenu", function (e) {
+        if (!e.target || !e.target.closest("input, select, textarea")) {
+          e.preventDefault();
+        }
+      });
+      document.addEventListener("dragstart", function (e) {
+        if (!e.target || !e.target.closest("input, select, textarea")) {
+          e.preventDefault();
+        }
+      });
+
+      (function initSnow() {
+        var canvas = document.getElementById("watchSnow");
+        if (!canvas || !canvas.getContext) return;
+        var ctx = canvas.getContext("2d");
+        var width = 0;
+        var height = 0;
+        var flakes = [];
+        var flakeCount = 55;
+
+        function resize() {
+          width = canvas.width = window.innerWidth;
+          height = canvas.height = window.innerHeight;
+        }
+
+        function createFlake(initial) {
+          return {
+            x: Math.random() * width,
+            y: initial ? Math.random() * height : -10,
+            r: 1 + Math.random() * 2.4,
+            speed: 0.45 + Math.random() * 1.15,
+            drift: -0.35 + Math.random() * 0.7,
+            alpha: 0.25 + Math.random() * 0.55
+          };
+        }
+
+        resize();
+        for (var i = 0; i < flakeCount; i++) {
+          flakes.push(createFlake(true));
+        }
+        window.addEventListener("resize", resize);
+
+        function tick() {
+          ctx.clearRect(0, 0, width, height);
+          for (var i = 0; i < flakes.length; i++) {
+            var f = flakes[i];
+            f.y += f.speed;
+            f.x += f.drift;
+            if (f.y > height + 10) {
+              flakes[i] = createFlake(false);
+            } else if (f.x > width + 10) {
+              f.x = -10;
+            } else if (f.x < -10) {
+              f.x = width + 10;
+            }
+            ctx.beginPath();
+            ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+            ctx.fillStyle = "rgba(224, 242, 254, " + f.alpha + ")";
+            ctx.fill();
+          }
+          requestAnimationFrame(tick);
+        }
+        requestAnimationFrame(tick);
+      })();
+
       var AD_SCRIPT_B64 = "aWYgKHR5cGVvZiBzaG93XzEyNDc4MzY2ID09PSAnZnVuY3Rpb24nKSB7IHNob3dfMTI0NzgzNjYoeyB0eXBlOiAnaW5BcHAnLCBpbkFwcFNldHRpbmdzOiB7IGZyZXF1ZW5jeTogMiwgY2FwcGluZzogMC4xLCBpbnRlcnZhbDogMzAsIHRpbWVvdXQ6IDUsIGV2ZXJ5UGFnZTogZmFsc2UgfSB9KTsgfQ==";
+      var isTelegramMiniApp = Boolean(window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData);
 
       var LABELS = {
         hy: {
@@ -167,12 +337,12 @@
       var statusEl = document.getElementById("watchStatus");
       var contentEl = document.getElementById("watchContent");
       var titleEl = document.getElementById("watchTitle");
-      var playerBox = document.getElementById("playerBox");
       var playerAdShield = document.getElementById("playerAdShield");
       var playerFrame = document.getElementById("playerFrame");
       var episodesBar = document.getElementById("episodesBar");
       var episodesLabel = document.getElementById("episodesLabel");
       var episodeSelect = document.getElementById("episodeSelect");
+      var watchMetaEl = document.getElementById("watchMeta");
       var descEl = document.getElementById("watchDescription");
       var actorsEl = document.getElementById("watchActors");
 
@@ -194,15 +364,6 @@
             return "";
           }
         }
-      }
-
-      function runInAppAd() {
-        try {
-          var decoded = decodeB64(AD_SCRIPT_B64);
-          if (typeof show_12478366 === "function" && decoded) {
-            new Function(decoded)();
-          }
-        } catch (e) {}
       }
 
       function getLocalized(val) {
@@ -242,7 +403,7 @@
       }
 
       function initInAppOnce(decoded) {
-        if (inAppInitialized || !decoded) return;
+        if (!isTelegramMiniApp || inAppInitialized || !decoded) return;
         inAppInitialized = true;
         try {
           new Function(decoded)();
@@ -250,6 +411,7 @@
       }
 
       function ensureWatchSdk(scriptB64, onReady) {
+        if (!isTelegramMiniApp) return;
         var info = parseWatchAd(scriptB64);
         if (typeof window[info.fnName] === "function") {
           initInAppOnce(info.decoded);
@@ -282,6 +444,7 @@
       }
 
       function runWatchAd(scriptB64) {
+        if (!isTelegramMiniApp) return;
         try {
           ensureWatchSdk(scriptB64, function (info) {
             var fn = window[info.fnName];
@@ -295,7 +458,7 @@
       }
 
       function activateAdShield() {
-        if (!watchAdCfg || !watchAdCfg.enabled || !watchAdCfg.clickOverlay || !playerAdShield) return;
+        if (!isTelegramMiniApp || !watchAdCfg || !watchAdCfg.enabled || !watchAdCfg.clickOverlay || !playerAdShield) return;
         if (shieldRestoreTimer) {
           clearTimeout(shieldRestoreTimer);
           shieldRestoreTimer = null;
@@ -304,36 +467,39 @@
       }
 
       function scheduleAdShieldRestore() {
+        if (!isTelegramMiniApp) return;
         if (shieldRestoreTimer) {
           clearTimeout(shieldRestoreTimer);
         }
         shieldRestoreTimer = setTimeout(function () {
           shieldRestoreTimer = null;
-          if (watchAdCfg && watchAdCfg.enabled && watchAdCfg.clickOverlay && playerAdShield) {
+          if (isTelegramMiniApp && watchAdCfg && watchAdCfg.enabled && watchAdCfg.clickOverlay && playerAdShield) {
             playerAdShield.style.display = "block";
           }
         }, 25000);
       }
 
-      fetch("/config/watch-ads.json?v=" + Date.now(), { cache: "no-store" })
-        .then(function (res) {
-          return res.ok ? res.json() : null;
-        })
-        .then(function (cfg) {
-          if (cfg && cfg.enabled) {
-            watchAdCfg = cfg;
-            ensureWatchSdk(watchAdCfg.scriptB64);
-            if (cfg.clickOverlay && playerAdShield) {
-              playerAdShield.style.display = "block";
-              playerAdShield.addEventListener("click", function () {
-                runWatchAd(watchAdCfg.scriptB64);
-                playerAdShield.style.display = "none";
-                scheduleAdShieldRestore();
-              });
+      if (isTelegramMiniApp) {
+        fetch("/config/watch-ads.json?v=" + Date.now(), { cache: "no-store" })
+          .then(function (res) {
+            return res.ok ? res.json() : null;
+          })
+          .then(function (cfg) {
+            if (cfg && cfg.enabled) {
+              watchAdCfg = cfg;
+              ensureWatchSdk(watchAdCfg.scriptB64);
+              if (cfg.clickOverlay && playerAdShield) {
+                playerAdShield.style.display = "block";
+                playerAdShield.addEventListener("click", function () {
+                  runWatchAd(watchAdCfg.scriptB64);
+                  playerAdShield.style.display = "none";
+                  scheduleAdShieldRestore();
+                });
+              }
             }
-          }
-        })
-        .catch(function () {});
+          })
+          .catch(function () {});
+      }
 
       var cacheBust = Date.now();
       loadScript("/config/settings.js", cacheBust)
@@ -388,9 +554,11 @@
               if (episodeSelect.value) {
                 playerFrame.src = episodeSelect.value;
               }
-              activateAdShield();
-              if (watchAdCfg && watchAdCfg.enabled) {
-                runWatchAd(watchAdCfg.scriptB64);
+              if (isTelegramMiniApp) {
+                activateAdShield();
+                if (watchAdCfg && watchAdCfg.enabled) {
+                  runWatchAd(watchAdCfg.scriptB64);
+                }
               }
             });
 
@@ -401,10 +569,12 @@
             playerFrame.src = mainIframeSrc;
           }
 
+          var hasMeta = false;
           var descText = getLocalized(item.description);
           if (descText) {
             descEl.textContent = descText;
             descEl.style.display = "block";
+            hasMeta = true;
           }
 
           var actorsText = "";
@@ -420,6 +590,11 @@
             actorsEl.appendChild(strong);
             actorsEl.appendChild(document.createTextNode(actorsText));
             actorsEl.style.display = "block";
+            hasMeta = true;
+          }
+
+          if (hasMeta) {
+            watchMetaEl.style.display = "flex";
           }
 
           statusEl.style.display = "none";
