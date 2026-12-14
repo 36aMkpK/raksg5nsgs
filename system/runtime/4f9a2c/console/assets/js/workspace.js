@@ -6,12 +6,28 @@
   const API = "https://api.github.com/repos/" + REPO;
   const $ = (id) => document.getElementById(id);
 
+  const DEFAULT_GENRES = [
+    { hy: "Դրամա", ru: "Драма", en: "Drama" },
+    { hy: "Կատակերգություն", ru: "Комедия", en: "Comedy" },
+    { hy: "Մարտաֆիլմ", ru: "Боевик", en: "Action" },
+    { hy: "Թրիլեր", ru: "Триллер", en: "Thriller" },
+    { hy: "Մելոդրամա", ru: "Мелодрама", en: "Melodrama" },
+    { hy: "Քրեական", ru: "Криминал", en: "Crime" },
+    { hy: "Արկածային", ru: "Приключения", en: "Adventure" },
+    { hy: "Ֆանտաստիկա", ru: "Фантастика", en: "Sci-Fi" },
+    { hy: "Սարսափ", ru: "Ужасы", en: "Horror" },
+    { hy: "Ընտանեկան", ru: "Семейный", en: "Family" },
+    { hy: "Մուլտֆիլմ", ru: "Мультфильм", en: "Animation" },
+    { hy: "Փաստագրական", ru: "Документальный", en: "Documentary" }
+  ];
+
   const state = {
     token: "",
     files: {},
     channels: [],
     series: [],
     movies: [],
+    genres: [],
     settings: {},
     donation: {},
     ads: {},
@@ -408,6 +424,124 @@
     delete state.files[path];
   }
 
+  function normalizeGenreEntry(entry) {
+    if (!entry) return null;
+    if (typeof entry === "string") {
+      const clean = entry.trim();
+      return clean ? { hy: clean, ru: "", en: "" } : null;
+    }
+    if (typeof entry === "object") {
+      const hy = String(entry.hy || "").trim();
+      const ru = String(entry.ru || "").trim();
+      const en = String(entry.en || "").trim();
+      if (!hy && !ru && !en) return null;
+      return { hy: hy || en || ru, ru: ru, en: en };
+    }
+    return null;
+  }
+
+  function mergeGenresList(baseList, mediaItems) {
+    const map = new Map();
+    function add(entry) {
+      const norm = normalizeGenreEntry(entry);
+      if (!norm) return;
+      const key = norm.hy.toLowerCase();
+      if (!map.has(key)) {
+        map.set(key, norm);
+      } else {
+        const cur = map.get(key);
+        if (!cur.ru && norm.ru) cur.ru = norm.ru;
+        if (!cur.en && norm.en) cur.en = norm.en;
+      }
+    }
+    DEFAULT_GENRES.forEach(add);
+    (Array.isArray(baseList) ? baseList : []).forEach(add);
+    (Array.isArray(mediaItems) ? mediaItems : []).forEach((item) => {
+      if (!item || !item.genre) return;
+      if (typeof item.genre === "string") {
+        item.genre.split(",").forEach((part) => add(part));
+      } else if (typeof item.genre === "object") {
+        const hyParts = String(item.genre.hy || "").split(",").map((s) => s.trim()).filter(Boolean);
+        const ruParts = String(item.genre.ru || "").split(",").map((s) => s.trim());
+        const enParts = String(item.genre.en || "").split(",").map((s) => s.trim());
+        hyParts.forEach((hy, idx) => add({ hy: hy, ru: ruParts[idx] || "", en: enParts[idx] || "" }));
+      }
+    });
+    return Array.from(map.values());
+  }
+
+  async function saveGenresFile() {
+    const content = "window.HAYEROV_GENRES = " + JSON.stringify(state.genres, null, 2) + ";\n";
+    await saveText("data/genres.js", content, "Update genres via HDFilms admin");
+  }
+
+  function parseGenreTokens(val) {
+    return String(val || "").split(",").map((s) => s.trim()).filter(Boolean);
+  }
+
+  function getGenreFieldIds(prefix) {
+    return prefix === "m_genre"
+      ? { hy: "m_genre_hy", ru: "m_genre_ru", en: "m_genre_en" }
+      : { hy: "f-genre-hy", ru: "f-genre-ru", en: "f-genre-en" };
+  }
+
+  function renderGenreChipsHtml(prefix) {
+    const ids = getGenreFieldIds(prefix);
+    const hyInput = $(ids.hy);
+    const selected = new Set(parseGenreTokens(hyInput ? hyInput.value : "").map((s) => s.toLowerCase()));
+    return (state.genres || []).map((g) => {
+      const isSelected = selected.has((g.hy || "").toLowerCase());
+      const style = isSelected
+        ? "border-color:#ff6900;background:rgba(255,105,0,0.2);color:#fff;"
+        : "border-color:rgba(255,255,255,0.16);background:rgba(255,255,255,0.06);color:inherit;";
+      return '<button type="button" class="btn btn-sm genre-chip-btn' + (isSelected ? " active" : "") + '" ' +
+        'data-genre-prefix="' + escapeHtml(prefix) + '" ' +
+        'data-genre-hy="' + escapeHtml(g.hy || "") + '" ' +
+        'data-genre-ru="' + escapeHtml(g.ru || "") + '" ' +
+        'data-genre-en="' + escapeHtml(g.en || "") + '" ' +
+        'style="padding:5px 11px;border-radius:999px;border:1px solid;' + style + '">' +
+        escapeHtml(g.hy || g.en || g.ru) +
+      '</button>';
+    }).join("");
+  }
+
+  function makeGenrePicker(prefix) {
+    return '<div class="field-block full-field" data-genre-picker="' + escapeHtml(prefix) + '">' +
+      '<label>Ժանրերի արագ ընտրություն և կառավարում</label>' +
+      '<div id="genreChipsWrap" style="display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px;">' +
+        renderGenreChipsHtml(prefix) +
+      '</div>' +
+      '<div style="display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:8px;align-items:center;">' +
+        '<input type="text" class="text-input" id="newGenreHy" placeholder="Նոր ժանր (Հայ.)">' +
+        '<input type="text" class="text-input" id="newGenreRu" placeholder="На русском (необяз.)">' +
+        '<input type="text" class="text-input" id="newGenreEn" placeholder="In English (opt.)">' +
+        '<button type="button" class="btn btn-secondary" id="addNewGenreBtn" data-genre-prefix="' + escapeHtml(prefix) + '">+ Ավելացնել ժանր</button>' +
+      '</div>' +
+      '<small>Սեղմեք ժանրի վրա՝ նշելու/հանելու համար, կամ գրեք ներքևի դաշտերում։ Նոր ժանրը պահպանվում է data/genres.js-ում։</small>' +
+    '</div>';
+  }
+
+  function refreshGenreChipsInModal(prefix) {
+    const wrap = $("genreChipsWrap");
+    if (wrap) wrap.innerHTML = renderGenreChipsHtml(prefix);
+  }
+
+  function syncCustomGenreToState(genreObj) {
+    if (!genreObj || !genreObj.hy) return false;
+    const hyList = parseGenreTokens(genreObj.hy);
+    const ruList = parseGenreTokens(genreObj.ru);
+    const enList = parseGenreTokens(genreObj.en);
+    let changed = false;
+    hyList.forEach((hy, idx) => {
+      const exists = (state.genres || []).some((g) => (g.hy || "").toLowerCase() === hy.toLowerCase());
+      if (!exists) {
+        state.genres.push({ hy: hy, ru: ruList[idx] || "", en: enList[idx] || "" });
+        changed = true;
+      }
+    });
+    return changed;
+  }
+
   async function loadAllData() {
     const paths = [
       "data/channels.js",
@@ -450,6 +584,19 @@
         }
       }
     }
+    const genresFile = await readFile("data/genres.js", true);
+    let parsedGenres = [];
+    if (genresFile && genresFile.text && /window\.HAYEROV_GENRES\s*=\s*\[/.test(genresFile.text)) {
+      const startIdx = genresFile.text.indexOf("[");
+      const endIdx = genresFile.text.lastIndexOf("]");
+      if (startIdx !== -1 && endIdx > startIdx) {
+        try {
+          const parsed = JSON.parse(genresFile.text.slice(startIdx, endIdx + 1));
+          if (Array.isArray(parsed)) parsedGenres = parsed;
+        } catch (_) {}
+      }
+    }
+    state.genres = mergeGenresList(parsedGenres, [].concat(state.movies, state.series));
     state.settings = parseSettings(map["config/settings.js"].text);
     state.ads = JSON.parse(map["config/ads.json"].text);
     const watchAdsFile = await readFile("config/watch-ads.json", true);
@@ -795,6 +942,8 @@
     document.getElementById("modalSave").hidden = !saveHandler;
     document.getElementById("modalSave").disabled = false;
     $("modalSave").textContent = "Պահպանել";
+    const picker = $("modalBody").querySelector("[data-genre-picker]");
+    if (picker) refreshGenreChipsInModal(picker.dataset.genrePicker);
   }
 
   function closeModal() {
@@ -837,6 +986,9 @@
     const descObj = (old && typeof old.description === "object" && old.description !== null)
       ? old.description
       : { hy: (old && old.description) || "", ru: "", en: "" };
+    const genreObj = (old && typeof old.genre === "object" && old.genre !== null)
+      ? old.genre
+      : { hy: (old && typeof old.genre === "string" ? old.genre : ""), ru: "", en: "" };
     const actorsStr = old && Array.isArray(old.actors) ? old.actors.join(", ") : ((old && old.actors) || "");
     const telegramVal = old ? (old.telegramB64 ? decodeB64(old.telegramB64) : (old._telegramUrl || "")) : "";
     const showOnHome = old ? old.showOnHome !== false : !(options && options.showOnHome === false);
@@ -850,6 +1002,10 @@
       makeField("Թողարկման տարի", "f-year", old && old.year || new Date().getFullYear(), "2026") +
       makeField("Սերիաների քանակ", "f-episodes", old && old.episodes, "Օրինակ՝ 12 սերիա") +
       makeField("Դերասաններ (ստորակետով բաժանված)", "f-actors", actorsStr, "Օրինակ՝ Դերասան 1, Դերասան 2") +
+      makeGenrePicker("f-genre") +
+      makeField("Ժանր (Հայերեն)", "f-genre-hy", genreObj.hy || "") +
+      makeField("Ժանր (Ռուսերեն)", "f-genre-ru", genreObj.ru || "") +
+      makeField("Ժանր (Անգլերեն)", "f-genre-en", genreObj.en || "") +
       makeTextArea("Նկարագրություն (Հայերեն)", "f-desc-hy", descObj.hy || "", "Կարճ նկարագրություն հայերենով") +
       makeTextArea("Նկարագրություն (Ռուսերեն)", "f-desc-ru", descObj.ru || "", "Краткое описание на русском") +
       makeTextArea("Նկարագրություն (Անգլերեն)", "f-desc-en", descObj.en || "", "Short description in English") +
@@ -1134,6 +1290,7 @@
       makeTextArea("Նկարագրություն (Անգլերեն)", "m_desc_en", descObj.en || ""),
       makeField("Տարեթիվ (Year)", "m_year", item.year || "", "text", "օր.՝ 2024"),
       makeField("Տևողություն (Duration)", "m_duration", item.duration || "", "text", "օր.՝ 1 ժ 45 ր"),
+      makeGenrePicker("m_genre"),
       makeField("Ժանր (Հայերեն)", "m_genre_hy", genreObj.hy || ""),
       makeField("Ժանր (Ռուսերեն)", "m_genre_ru", genreObj.ru || ""),
       makeField("Ժանր (Անգլերեն)", "m_genre_en", genreObj.en || ""),
@@ -1166,6 +1323,11 @@
     const rawSlug = $("m_slug").value.trim();
     const slug = rawSlug || slugifyMovie(titleEn || titleHy || titleRu) || ("movie-" + Date.now());
     const yearVal = $("m_year").value.trim();
+    const genreObj = {
+      hy: $("m_genre_hy").value.trim(),
+      ru: $("m_genre_ru").value.trim(),
+      en: $("m_genre_en").value.trim()
+    };
     const movieItem = Object.assign({}, old || {}, {
       pageToken: (old && old.pageToken) || generatePageToken(),
       type: $("m_type").value,
@@ -1185,11 +1347,7 @@
       },
       year: /^\d{4}$/.test(yearVal) ? Number(yearVal) : yearVal,
       duration: $("m_duration").value.trim(),
-      genre: {
-        hy: $("m_genre_hy").value.trim(),
-        ru: $("m_genre_ru").value.trim(),
-        en: $("m_genre_en").value.trim()
-      },
+      genre: genreObj,
       country: {
         hy: $("m_country_hy").value.trim(),
         ru: $("m_country_ru").value.trim(),
@@ -1212,6 +1370,9 @@
 
     try {
       await saveMovies(index == null ? "Add movie via HDFilms admin" : "Update movie via HDFilms admin");
+      if (syncCustomGenreToState(genreObj)) {
+        try { await saveGenresFile(); } catch (_) {}
+      }
     } catch (error) {
       state.movies = previousMovies;
       renderMovies();
@@ -1244,6 +1405,12 @@
       };
     }).filter((ep) => ep.title || ep.iframeB64);
 
+    const genreObj = {
+      hy: $("f-genre-hy") ? $("f-genre-hy").value.trim() : "",
+      ru: $("f-genre-ru") ? $("f-genre-ru").value.trim() : "",
+      en: $("f-genre-en") ? $("f-genre-en").value.trim() : ""
+    };
+
     const telegramUrl = $("f-telegram").value.trim();
     const item = Object.assign({}, old, {
       id: index == null ? Math.max(100, ...state.series.map((x) => Number(x.id) || 0)) + 1 : old.id,
@@ -1253,6 +1420,7 @@
       originalTitle: $("f-original").value.trim(),
       year: $("f-year").value.trim(),
       episodes: $("f-episodes").value.trim(),
+      genre: genreObj,
       description: {
         hy: $("f-desc-hy").value.trim(),
         ru: $("f-desc-ru").value.trim(),
@@ -1295,6 +1463,9 @@
 
     try {
       await saveText("data/series.js", encodeSeries(), "Update series via HDFilms admin");
+      if (syncCustomGenreToState(genreObj)) {
+        try { await saveGenresFile(); } catch (_) {}
+      }
       if (index != null) {
         const pagePath = String(item.landingUrl || "").split("?")[0];
         if (pagePath.startsWith("pages/landing/")) {
@@ -1682,7 +1853,80 @@
     $("modalSave").addEventListener("click", () => {
       if (state.editor && state.editor.save) runSave($("modalSave"), state.editor.save);
     });
+    $("modalBody").addEventListener("input", (event) => {
+      if (event.target && (event.target.id === "m_genre_hy" || event.target.id === "f-genre-hy")) {
+        refreshGenreChipsInModal(event.target.id === "m_genre_hy" ? "m_genre" : "f-genre");
+      }
+    });
     $("modalBody").addEventListener("click", (event) => {
+      const genreChip = event.target.closest(".genre-chip-btn");
+      if (genreChip) {
+        const prefix = genreChip.dataset.genrePrefix || "m_genre";
+        const ids = getGenreFieldIds(prefix);
+        const hyEl = $(ids.hy);
+        const ruEl = $(ids.ru);
+        const enEl = $(ids.en);
+        const gHy = genreChip.dataset.genreHy || "";
+        const gRu = genreChip.dataset.genreRu || "";
+        const gEn = genreChip.dataset.genreEn || "";
+        const hyTokens = parseGenreTokens(hyEl ? hyEl.value : "");
+        const ruTokens = parseGenreTokens(ruEl ? ruEl.value : "");
+        const enTokens = parseGenreTokens(enEl ? enEl.value : "");
+        const idx = hyTokens.findIndex((t) => t.toLowerCase() === gHy.toLowerCase());
+        if (idx >= 0) {
+          hyTokens.splice(idx, 1);
+          if (ruTokens[idx] !== undefined && gRu && ruTokens[idx].toLowerCase() === gRu.toLowerCase()) ruTokens.splice(idx, 1);
+          if (enTokens[idx] !== undefined && gEn && enTokens[idx].toLowerCase() === gEn.toLowerCase()) enTokens.splice(idx, 1);
+        } else {
+          if (gHy) hyTokens.push(gHy);
+          if (gRu) ruTokens.push(gRu);
+          if (gEn) enTokens.push(gEn);
+        }
+        if (hyEl) hyEl.value = hyTokens.join(", ");
+        if (ruEl) ruEl.value = ruTokens.join(", ");
+        if (enEl) enEl.value = enTokens.join(", ");
+        refreshGenreChipsInModal(prefix);
+        return;
+      }
+      const addGenreBtn = event.target.closest("#addNewGenreBtn");
+      if (addGenreBtn) {
+        const prefix = addGenreBtn.dataset.genrePrefix || "m_genre";
+        const gHy = ($("newGenreHy") && $("newGenreHy").value || "").trim();
+        const gRu = ($("newGenreRu") && $("newGenreRu").value || "").trim();
+        const gEn = ($("newGenreEn") && $("newGenreEn").value || "").trim();
+        if (!gHy) {
+          showToast("Մուտքագրեք նոր ժանրի հայերեն անվանումը։", "error");
+          return;
+        }
+        const exists = (state.genres || []).some((g) => (g.hy || "").toLowerCase() === gHy.toLowerCase());
+        if (!exists) {
+          state.genres.push({ hy: gHy, ru: gRu, en: gEn });
+          runSave(addGenreBtn, async () => {
+            await saveGenresFile();
+            showToast("Նոր ժանրը ավելացվեց և պահպանվեց։");
+          });
+        }
+        const ids = getGenreFieldIds(prefix);
+        const hyEl = $(ids.hy);
+        const ruEl = $(ids.ru);
+        const enEl = $(ids.en);
+        const hyTokens = parseGenreTokens(hyEl ? hyEl.value : "");
+        const ruTokens = parseGenreTokens(ruEl ? ruEl.value : "");
+        const enTokens = parseGenreTokens(enEl ? enEl.value : "");
+        if (!hyTokens.some((t) => t.toLowerCase() === gHy.toLowerCase())) {
+          hyTokens.push(gHy);
+          if (gRu) ruTokens.push(gRu);
+          if (gEn) enTokens.push(gEn);
+        }
+        if (hyEl) hyEl.value = hyTokens.join(", ");
+        if (ruEl) ruEl.value = ruTokens.join(", ");
+        if (enEl) enEl.value = enTokens.join(", ");
+        if ($("newGenreHy")) $("newGenreHy").value = "";
+        if ($("newGenreRu")) $("newGenreRu").value = "";
+        if ($("newGenreEn")) $("newGenreEn").value = "";
+        refreshGenreChipsInModal(prefix);
+        return;
+      }
       const createWatchMovie = event.target.closest("#createWatchMovieBtn");
       if (createWatchMovie) {
         openMovieEditor(null, { showOnHome: false });
