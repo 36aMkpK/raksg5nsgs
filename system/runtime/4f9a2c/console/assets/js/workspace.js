@@ -920,7 +920,7 @@
     if (item._streamUrl) {
       html = html.replace(/(data-stream-url=["'])[^"']*(["'])/i, function (_, a, b) { return a + escapeHtml(item._streamUrl) + b; });
     }
-    return html;
+    const adsTag = '<script defer src="/assets/js/ads.js?v=20261221"></script>'; const enhTag = '<script defer src="/assets/js/site-enhancements.js?v=20261221"></script>'; if (/\/assets\/js\/ads\.js/i.test(html)) { html = html.replace(/<script[^>]*\bsrc=["'][^"']*\/assets\/js\/ads\.js[^"']*["'][^>]*><\/script>/i, adsTag); } else if (/<\/body>/i.test(html)) { html = html.replace(/<\/body>/i, '  ' + adsTag + '\n</body>'); } else { html += '\n' + adsTag; } if (/\/assets\/js\/site-enhancements\.js/i.test(html)) { html = html.replace(/<script[^>]*\bsrc=["'][^"']*\/assets\/js\/site-enhancements\.js[^"']*["'][^>]*><\/script>/i, enhTag); } else if (/<\/body>/i.test(html)) { html = html.replace(/<\/body>/i, '  ' + enhTag + '\n</body>'); } else { html += '\n' + enhTag; } return html;
   }
 
   async function saveChannel() {
