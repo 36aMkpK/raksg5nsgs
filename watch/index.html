@@ -224,39 +224,75 @@
         });
       }
 
-      function runWatchAd(scriptB64) {
+      var watchAdCfg = null;
+      var shieldRestoreTimer = null;
+      var inAppInitialized = false;
+      var sdkLoading = false;
+      var sdkWaiters = [];
+
+      function parseWatchAd(scriptB64) {
+        var decoded = decodeB64(scriptB64 || AD_SCRIPT_B64);
+        var match = decoded ? decoded.match(/show_(\d+)/) : null;
+        var zoneId = match ? match[1] : "12478366";
+        return {
+          decoded: decoded,
+          zoneId: zoneId,
+          fnName: "show_" + zoneId
+        };
+      }
+
+      function initInAppOnce(decoded) {
+        if (inAppInitialized || !decoded) return;
+        inAppInitialized = true;
         try {
-          var decoded = decodeB64(scriptB64 || AD_SCRIPT_B64);
-          var match = decoded ? decoded.match(/show_(\d+)/) : null;
-          var zoneId = match ? match[1] : "12478366";
-          var fnName = "show_" + zoneId;
-          function execAd() {
-            try {
-              if (decoded) {
-                new Function(decoded)();
-              } else if (typeof window[fnName] === "function") {
-                window[fnName]();
-              }
-            } catch (e) {}
-          }
-          if (typeof window[fnName] !== "function") {
-            var sdkScript = document.createElement("script");
-            sdkScript.src = "https://libtl.com/sdk.js";
-            sdkScript.setAttribute("data-zone", zoneId);
-            sdkScript.setAttribute("data-sdk", fnName);
-            sdkScript.async = true;
-            sdkScript.onload = function () {
-              execAd();
-            };
-            document.head.appendChild(sdkScript);
-          } else {
-            execAd();
-          }
+          new Function(decoded)();
         } catch (e) {}
       }
 
-      var watchAdCfg = null;
-      var shieldRestoreTimer = null;
+      function ensureWatchSdk(scriptB64, onReady) {
+        var info = parseWatchAd(scriptB64);
+        if (typeof window[info.fnName] === "function") {
+          initInAppOnce(info.decoded);
+          if (typeof onReady === "function") onReady(info);
+          return;
+        }
+        if (typeof onReady === "function") {
+          sdkWaiters.push(onReady);
+        }
+        if (sdkLoading) return;
+        sdkLoading = true;
+        var sdkScript = document.createElement("script");
+        sdkScript.src = "https://libtl.com/sdk.js";
+        sdkScript.setAttribute("data-zone", info.zoneId);
+        sdkScript.setAttribute("data-sdk", info.fnName);
+        sdkScript.async = true;
+        sdkScript.onload = function () {
+          sdkLoading = false;
+          initInAppOnce(info.decoded);
+          var waiters = sdkWaiters.splice(0, sdkWaiters.length);
+          waiters.forEach(function (cb) {
+            try { cb(info); } catch (e) {}
+          });
+        };
+        sdkScript.onerror = function () {
+          sdkLoading = false;
+          sdkWaiters.length = 0;
+        };
+        document.head.appendChild(sdkScript);
+      }
+
+      function runWatchAd(scriptB64) {
+        try {
+          ensureWatchSdk(scriptB64, function (info) {
+            var fn = window[info.fnName];
+            if (typeof fn === "function") {
+              try {
+                Promise.resolve(fn()).catch(function () {});
+              } catch (e) {}
+            }
+          });
+        } catch (e) {}
+      }
 
       function activateAdShield() {
         if (!watchAdCfg || !watchAdCfg.enabled || !watchAdCfg.clickOverlay || !playerAdShield) return;
@@ -284,14 +320,17 @@
           return res.ok ? res.json() : null;
         })
         .then(function (cfg) {
-          if (cfg && cfg.enabled && cfg.clickOverlay && playerAdShield) {
+          if (cfg && cfg.enabled) {
             watchAdCfg = cfg;
-            playerAdShield.style.display = "block";
-            playerAdShield.addEventListener("click", function () {
-              runWatchAd(watchAdCfg.scriptB64);
-              playerAdShield.style.display = "none";
-              scheduleAdShieldRestore();
-            });
+            ensureWatchSdk(watchAdCfg.scriptB64);
+            if (cfg.clickOverlay && playerAdShield) {
+              playerAdShield.style.display = "block";
+              playerAdShield.addEventListener("click", function () {
+                runWatchAd(watchAdCfg.scriptB64);
+                playerAdShield.style.display = "none";
+                scheduleAdShieldRestore();
+              });
+            }
           }
         })
         .catch(function () {});
