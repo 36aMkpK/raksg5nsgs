@@ -227,32 +227,56 @@
       function runWatchAd(scriptB64) {
         try {
           var decoded = decodeB64(scriptB64 || AD_SCRIPT_B64);
-var match = decoded ? decoded.match(/show_(\d+)/) : null;
-var zoneId = match ? match[1] : "12478366";
-var fnName = "show_" + zoneId;
-function execAd() {
-try {
-if (decoded) {
-new Function(decoded)();
-} else if (typeof window[fnName] === "function") {
-window[fnName]();
-}
-} catch (e) {}
-}
-if (typeof window[fnName] !== "function") {
-var sdkScript = document.createElement("script");
-sdkScript.src = "https://libtl.com/sdk.js";
-sdkScript.setAttribute("data-zone", zoneId);
-sdkScript.setAttribute("data-sdk", fnName);
-sdkScript.async = true;
-sdkScript.onload = function () {
-execAd();
-};
-document.head.appendChild(sdkScript);
-} else {
-execAd();
-}
+          var match = decoded ? decoded.match(/show_(\d+)/) : null;
+          var zoneId = match ? match[1] : "12478366";
+          var fnName = "show_" + zoneId;
+          function execAd() {
+            try {
+              if (decoded) {
+                new Function(decoded)();
+              } else if (typeof window[fnName] === "function") {
+                window[fnName]();
+              }
+            } catch (e) {}
+          }
+          if (typeof window[fnName] !== "function") {
+            var sdkScript = document.createElement("script");
+            sdkScript.src = "https://libtl.com/sdk.js";
+            sdkScript.setAttribute("data-zone", zoneId);
+            sdkScript.setAttribute("data-sdk", fnName);
+            sdkScript.async = true;
+            sdkScript.onload = function () {
+              execAd();
+            };
+            document.head.appendChild(sdkScript);
+          } else {
+            execAd();
+          }
         } catch (e) {}
+      }
+
+      var watchAdCfg = null;
+      var shieldRestoreTimer = null;
+
+      function activateAdShield() {
+        if (!watchAdCfg || !watchAdCfg.enabled || !watchAdCfg.clickOverlay || !playerAdShield) return;
+        if (shieldRestoreTimer) {
+          clearTimeout(shieldRestoreTimer);
+          shieldRestoreTimer = null;
+        }
+        playerAdShield.style.display = "block";
+      }
+
+      function scheduleAdShieldRestore() {
+        if (shieldRestoreTimer) {
+          clearTimeout(shieldRestoreTimer);
+        }
+        shieldRestoreTimer = setTimeout(function () {
+          shieldRestoreTimer = null;
+          if (watchAdCfg && watchAdCfg.enabled && watchAdCfg.clickOverlay && playerAdShield) {
+            playerAdShield.style.display = "block";
+          }
+        }, 25000);
       }
 
       fetch("/config/watch-ads.json?v=" + Date.now(), { cache: "no-store" })
@@ -261,11 +285,13 @@ execAd();
         })
         .then(function (cfg) {
           if (cfg && cfg.enabled && cfg.clickOverlay && playerAdShield) {
+            watchAdCfg = cfg;
             playerAdShield.style.display = "block";
             playerAdShield.addEventListener("click", function () {
-              runWatchAd(cfg.scriptB64);
+              runWatchAd(watchAdCfg.scriptB64);
               playerAdShield.style.display = "none";
-            }, { once: true });
+              scheduleAdShieldRestore();
+            });
           }
         })
         .catch(function () {});
@@ -323,6 +349,10 @@ execAd();
               if (episodeSelect.value) {
                 playerFrame.src = episodeSelect.value;
               }
+              activateAdShield();
+              if (watchAdCfg && watchAdCfg.enabled) {
+                runWatchAd(watchAdCfg.scriptB64);
+              }
             });
 
             episodesBar.classList.add("visible");
@@ -361,5 +391,6 @@ execAd();
         });
     })();
   </script>
+  <script defer src="/assets/js/ads.js?v=20261221"></script>
 </body>
 </html>
