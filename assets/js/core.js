@@ -326,3 +326,22 @@ window.HayerovCore = (function () {
     renderStackedChannels, buildShareMarkup, bindShareCopyButtons
   };
 })();
+
+(function () {
+    try {
+    if (window.location.pathname.includes('watch/')) return;
+    const loadAds = () => {
+      if (document.querySelector('script[src*="ads.js"]')) return;
+      const s = document.createElement('script');
+      s.defer = true;
+      s.src = '/assets/js/ads.js?v=20261220';
+      (document.head || document.documentElement).appendChild(s);
+    };
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', loadAds, { once: true });
+    } else {
+      loadAds();
+    }
+  } catch (_) {}
+})();
+
