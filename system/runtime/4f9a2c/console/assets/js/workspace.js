@@ -510,7 +510,7 @@
         ? '<img class="table-thumb" src="' + escapeHtml(imageSrc(image)) + '" alt="" onerror="this.style.visibility=\'hidden\'">'
         : '<span class="table-thumb"></span>';
       return '<tr><td><div class="table-item">' + thumb +
-        '<div><b>' + escapeHtml(item.title) + '</b><small>' + escapeHtml(item.slug) + '</small><div style="margin-top:6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;"><code style="opacity:.85;word-break:break-all;">' + escapeHtml(window.location.origin + "/watch/?id=" + (item.pageToken || item.id) + "&lang=hy") + '</code><button class="btn btn-secondary btn-sm" type="button" data-copy-link="' + escapeHtml(window.location.origin + "/watch/?id=" + (item.pageToken || item.id) + "&lang=hy") + '">Պատճենել հղումը</button></div></div></div></td>' +
+        '<div><b>' + escapeHtml(item.title) + '</b><small>' + escapeHtml(item.slug) + '</small><div style="margin-top:6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;"><code style="opacity:.85;word-break:break-all;">' + escapeHtml(window.location.origin + "/watch/?id=" + (item.pageToken || item.id)) + '</code><button class="btn btn-secondary btn-sm" type="button" data-copy-link="' + escapeHtml(window.location.origin + "/watch/?id=" + (item.pageToken || item.id)) + '">Պատճենել հղումը</button></div></div></div></td>' +
         '<td><span class="category-pill">' + escapeHtml(item.categoryName || item.category || "—") + '</span></td>' +
         '<td>' + escapeHtml(item.quality || "—") + '</td><td>' + status + '</td>' +
         '<td class="action-cell"><button class="icon-action" data-edit-channel="' + index + '" title="Խմբագրել">✎</button>' +
@@ -536,7 +536,7 @@
         ? '<img class="table-thumb" src="' + escapeHtml(imageSrc(image)) + '" alt="" onerror="this.style.visibility=\'hidden\'">'
         : '<span class="table-thumb"></span>';
       return '<tr><td><div class="table-item">' + thumb +
-        '<div><b>' + escapeHtml(item.title) + '</b><small>' + escapeHtml(item.slug) + '</small><div style="margin-top:6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;"><code style="opacity:.85;word-break:break-all;">' + escapeHtml(window.location.origin + "/watch/?id=" + (item.pageToken || item.id) + "&lang=hy") + '</code><button class="btn btn-secondary btn-sm" type="button" data-copy-link="' + escapeHtml(window.location.origin + "/watch/?id=" + (item.pageToken || item.id) + "&lang=hy") + '">Պատճենել հղումը</button></div></div></div></td>' +
+        '<div><b>' + escapeHtml(item.title) + '</b><small>' + escapeHtml(item.slug) + '</small><div style="margin-top:6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;"><code style="opacity:.85;word-break:break-all;">' + escapeHtml(window.location.origin + "/watch/?id=" + (item.pageToken || item.id)) + '</code><button class="btn btn-secondary btn-sm" type="button" data-copy-link="' + escapeHtml(window.location.origin + "/watch/?id=" + (item.pageToken || item.id)) + '">Պատճենել հղումը</button></div></div></div></td>' +
         '<td>' + escapeHtml(item.year || "—") + '</td><td>' + escapeHtml(item.episodes || "—") + '</td><td>' + status + '</td>' +
         '<td class="action-cell"><button class="icon-action" data-edit-series="' + index + '" title="Խմբագրել">✎</button>' +
         '<button class="icon-action delete" data-delete-series="' + index + '" title="Ջնջել">×</button></td></tr>';
@@ -637,7 +637,7 @@
         typeLabel: item.type === "cartoon" ? "Մուլտֆիլմ" : "Ֆիլմ",
         showOnHome: item.showOnHome !== false,
         poster: item.remotePoster || item.poster || "",
-        watchUrl: window.location.origin + "/watch/?id=" + token + "&lang=hy"
+        watchUrl: window.location.origin + "/watch/?id=" + token
       });
     });
     (state.series || []).forEach((item, index) => {
@@ -651,7 +651,7 @@
         typeLabel: "Սերիալ",
         showOnHome: item.showOnHome !== false,
         poster: item.remotePoster || item.poster || "",
-        watchUrl: window.location.origin + "/watch/?id=" + token + "&lang=hy"
+        watchUrl: window.location.origin + "/watch/?id=" + token
       });
     });
     if (!entries.length) {
@@ -868,7 +868,7 @@
       '</div>' +
       '</div><div class="modal-note">Նոր սերիալի համար կստեղծվի առանձին landing էջ՝ կայքի արդեն առկա էջի ձևաչափով։</div>';
     openModal(old ? "Խմբագրել սերիալը" : "Ավելացնել սերիալ", body, saveSeriesFromModal, "series", index);
-    if (old) $("f-slug").disabled = true;
+    // f-slug is editable
   }
 
   function sanitizeSlug(value) {
@@ -1055,7 +1055,7 @@
             <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;font-size:12px;opacity:.85;">
               <span class="tag">${escapeHtml(typeLabel)}</span>
               <span>${escapeHtml(String(item.year || "—"))}</span>
-              <span class="${statusClass}">${escapeHtml(statusLabel)}</span></div><div style="margin-top:6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;"><code style="opacity:.85;word-break:break-all;">${escapeHtml(window.location.origin + "/watch/?id=" + (item.pageToken || item.id) + "&lang=hy")}</code><button class="btn btn-secondary btn-sm" type="button" data-copy-link="${escapeHtml(window.location.origin + "/watch/?id=" + (item.pageToken || item.id) + "&lang=hy")}">Պատճենել հղումը</button></div>
+              <span class="${statusClass}">${escapeHtml(statusLabel)}</span></div><div style="margin-top:6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;"><code style="opacity:.85;word-break:break-all;">${escapeHtml(window.location.origin + "/watch/?id=" + (item.pageToken || item.id))}</code><button class="btn btn-secondary btn-sm" type="button" data-copy-link="${escapeHtml(window.location.origin + "/watch/?id=" + (item.pageToken || item.id))}">Պատճենել հղումը</button></div>
           </div>
         </div>
         <div class="table-actions" style="display:flex;gap:8px;">
@@ -1197,7 +1197,7 @@
       },
       director: $("m_director").value.trim(),
       actors: $("m_actors").value.split(",").map((s) => s.trim()).filter(Boolean),
-      poster: $("m_poster").value.trim(),
+      poster: $("m_poster").value.trim(), remotePoster: (() => { const pv = $("m_poster").value.trim(); const ch = !old || pv !== (old.poster || ""); if (ch) return /^https?:\/\//i.test(pv) ? pv : ""; return (old && old.remotePoster) || (/^https?:\/\//i.test(pv) ? pv : ""); })(),
       iframeB64: encodeB64(iframeUrl)
     });
     delete movieItem.iframeUrl;
@@ -1226,10 +1226,10 @@
     const index = state.editor.index;
     const old = index == null ? {} : state.series[index];
     const title = $("f-title").value.trim();
-    const slug = index == null ? sanitizeSlug($("f-slug").value) : old.slug;
+    const slug = sanitizeSlug($("f-slug").value) || (old && old.slug) || "";
     if (!title) throw new Error("Մուտքագրեք սերիալի անվանումը։");
     if (!validSlug(slug)) throw new Error("Slug-ը պետք է լինի անգլերեն փոքրատառեր և գծիկներ։");
-    if (index == null && state.series.some((item) => item.slug === slug)) throw new Error("Այս slug-ով սերիալ արդեն կա։");
+    if (state.series.some((item, idx) => idx !== index && item.slug === slug)) throw new Error("Այս slug-ով սերիալ արդեն կա։");
 
     const episodesList = Array.from(document.querySelectorAll("#seriesEpisodesList .series-episode-row")).map((row) => {
       const season = Number(row.querySelector(".ep-season").value) || 1;
@@ -1261,7 +1261,7 @@
       actors: $("f-actors").value.split(",").map((s) => s.trim()).filter(Boolean),
       poster: $("f-poster").value.trim(),
       wideBanner: $("f-wide").value.trim(),
-      remotePoster: $("f-remote-poster").value.trim(),
+      remotePoster: (() => { const pv = $("f-poster").value.trim(); const rp = $("f-remote-poster").value.trim(); const pCh = index == null || pv !== (old.poster || ""); const rpCh = index == null || rp !== (old.remotePoster || ""); if (pCh && !rpCh && /^https?:\/\//i.test(pv)) return pv; return rp; })(),
       remoteWide: $("f-remote-wide").value.trim(),
       showOnHome: $("f-showOnHome") ? $("f-showOnHome").checked : true,
       episodesList: episodesList,
