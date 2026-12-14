@@ -1,26 +1,46 @@
-/**
- * Hayerov Movies & Cartoons Catalog Data
- *
- * Item structure:
- * {
- *   id: string,
- *   slug: string,
- *   type: 'movie' | 'cartoon',
- *   origin: 'armenian' | 'dubbed' | 'foreign',
- *   title: { hy: string, ru: string, en: string },
- *   description: { hy: string, ru: string, en: string },
- *   year: number | string,
- *   duration: string,
- *   genre: { hy: string, ru: string, en: string },
- *   country: { hy: string, ru: string, en: string },
- *   actors: string[],
- *   director: string,
- *   poster: string,
- *   backdrop: string,
- *   iframeUrl: string,
- *   featured: boolean,
- *   popular: boolean,
- *   status: string
- * }
- */
-window.HAYEROV_MOVIES = [];
+window.HAYEROV_MOVIES = [
+  {
+    "pageToken": "35510",
+    "type": "movie",
+    "origin": "dubbed",
+    "status": "published",
+    "showOnHome": true,
+    "slug": "glxavor-hersoy",
+    "title": {
+      "hy": "Գլխավոր հերոսը",
+      "ru": "",
+      "en": ""
+    },
+    "description": {
+      "hy": "Բանկի սովորական աշխատակից Գայը հանկարծ բացահայտում է, որ ինքն իրականում երկրորդական, չկառավարվող կերպար է (NPC) «Free City» անունով բաց աշխարհով հայտնի տեսախաղի մեջ։ Երբ նա իմանում է, որ խաղի ստեղծողները պատրաստվում են շուտով անջատել և ոչնչացնել այն, Գայը որոշում է դուրս գալ իրեն գրված սցենարից, դառնալ սեփական պատմության հերոսը և միավորվելով իրական խաղացողներից մեկի հետ՝ փրկել իր աշխարհը, քանի դեռ ուշ չէ։",
+      "ru": "",
+      "en": ""
+    },
+    "year": 2021,
+    "duration": "1։48։50",
+    "genre": {
+      "hy": "Մարտաֆիլմ, Արկածային, Կատակերգություն, Ֆանտաստիկա",
+      "ru": "",
+      "en": ""
+    },
+    "country": {
+      "hy": "ԱՄՆ, Կանադա",
+      "ru": "",
+      "en": ""
+    },
+    "director": "Շոն Լևի",
+    "actors": [
+      "Ռայան Ռեյնոլդս",
+      "Ջոդի Քոմեր",
+      "Լիլ Ռել Հաուերի",
+      "Ուտկարշ Ամբուդկար",
+      "Ջո Քիրի",
+      "Տայկա Վայտիտի",
+      "Կամիլա Կոստեկ",
+      "Չենինգ Տատում"
+    ],
+    "poster": "https://i.ibb.co/ycCbfh21/poster-148284-b8b69da19346.webp",
+    "remotePoster": "https://i.ibb.co/ycCbfh21/poster-148284-b8b69da19346.webp",
+    "iframeB64": "aHR0cHM6Ly9mc3N0Lm9ubGluZS9lbWJlZC8xMTA1NTA4Lw=="
+  }
+];
