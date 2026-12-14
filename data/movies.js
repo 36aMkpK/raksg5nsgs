@@ -42,5 +42,49 @@ window.HAYEROV_MOVIES = [
     "poster": "https://i.ibb.co/ycCbfh21/poster-148284-b8b69da19346.webp",
     "remotePoster": "https://i.ibb.co/ycCbfh21/poster-148284-b8b69da19346.webp",
     "iframeB64": "aHR0cHM6Ly9mc3N0Lm9ubGluZS9lbWJlZC8xMTA1NTA4Lw=="
+  },
+  {
+    "pageToken": "26107",
+    "type": "movie",
+    "origin": "armenian",
+    "status": "published",
+    "showOnHome": true,
+    "slug": "vrijarunery-verjnaxax-2019",
+    "title": {
+      "hy": "Վրիժառուները: Վերջնախաղ | Vrijarunery. verjnaxax (2019)",
+      "ru": "",
+      "en": ""
+    },
+    "description": {
+      "hy": "Թանոսի ավերիչ գործողություններից հետո տիեզերքը կործանված է, իսկ նրա բնակչության կեսն անհետացել է։ Հինգ տարի անց կենդանի մնացած Վրիժառուները և նրանց դաշնակիցները վերամիավորվում են՝ օգտագործելու ժամանակի միջով ճամփորդելու վերջին հնարավորությունը։ Նրանց նպատակն է հավաքել Անվերջության քարերը անցյալից, չեղարկել Թանոսի արածը և վերականգնել կարգուկանոնը տիեզերքում՝ անկախ նրանից, թե ինչ գին պետք է վճարեն դրա համար։",
+      "ru": "",
+      "en": ""
+    },
+    "year": "virjarunery-verjnaxax",
+    "duration": "2:54:09",
+    "genre": {
+      "hy": "Մարտաֆիլմ, Արկածային, ֆանտաստիկա, Դրամա",
+      "ru": "",
+      "en": ""
+    },
+    "country": {
+      "hy": "ԱՄՆ",
+      "ru": "",
+      "en": ""
+    },
+    "director": "Էնթոնի Ռուսո, Ջո Ռուսո",
+    "actors": [
+      "Ռոբերտ Դաունի Կրտսեր",
+      "Քրիս Էվանս",
+      "Մարկ Ռուֆալո",
+      "Քրիս Հեմսվորթ",
+      "Սքարլեթ Յոհանսոն",
+      "Ջերեմի Ռեներ",
+      "Փոլ Ռադ",
+      "Ջոշ Բրոլին"
+    ],
+    "poster": "https://i.ibb.co/LzhFZ1FS/30707525-1662232580563749-6790641619109412864-n.jpg",
+    "remotePoster": "https://i.ibb.co/LzhFZ1FS/30707525-1662232580563749-6790641619109412864-n.jpg",
+    "iframeB64": "aHR0cHM6Ly9mc3N0Lm9ubGluZS9lbWJlZC8xMTA1NTE2Lw=="
   }
 ];
