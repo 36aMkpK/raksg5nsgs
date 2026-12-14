@@ -4,47 +4,71 @@
   // The admin panel controls this JSON file. No site HTML needs to contain vendor-specific code.
   if (window.__HAYEROV_GLOBAL_AD_LOADER__) return;
   window.__HAYEROV_GLOBAL_AD_LOADER__ = true;
-  
+
   fetch("/config/ads.json?v=" + Date.now(), { cache: "no-store" })
     .then((response) => {
       if (!response.ok) throw new Error("Ad configuration is unavailable");
       return response.json();
     })
     .then((config) => {
-      if (!config || config.enabled !== true || typeof config.script !== "string" || !config.script.trim()) return;
+      if (!config || config.enabled !== true) return;
 
-      const parsed = new DOMParser().parseFromString(config.script, "text/html");
-      const sourceTags = parsed.querySelectorAll("script");
-      if (sourceTags.length !== 1 || !sourceTags[0].hasAttribute("src")) return;
+      const rawScripts = [];
+      if (Array.isArray(config.scripts) && config.scripts.length > 0) {
+        config.scripts.forEach((item) => {
+          if (typeof item === "string" && item.trim()) {
+            rawScripts.push(item.trim());
+          }
+        });
+      } else if (typeof config.script === "string" && config.script.trim()) {
+        rawScripts.push(config.script.trim());
+      }
 
-      const sourceTag = sourceTags[0];
-      const src = sourceTag.getAttribute("src") || "";
-      if (!/^https:\/\//i.test(src)) return;
-      if ((sourceTag.textContent || "").trim()) return;
-      if (document.querySelector('script[data-hayerov-global-ad="true"]')) return;
+      if (rawScripts.length === 0) return;
 
-      const script = document.createElement("script");
-      script.setAttribute("src", src);
+      const target = document.head || document.body || document.documentElement;
+      if (!target) return;
 
-      // Retain common ad-network flags such as async, data-zone and data-cfasync.
-      Array.from(sourceTag.attributes).forEach((attribute) => {
-        const name = attribute.name.toLowerCase();
-        if (
-          name === "async" ||
-          name === "defer" ||
-          name === "crossorigin" ||
-          name === "referrerpolicy" ||
-          name === "integrity" ||
-          name === "charset" ||
-          name === "type" ||
-          name.startsWith("data-")
-        ) {
-          script.setAttribute(attribute.name, attribute.value);
-        }
+      rawScripts.forEach((rawScript) => {
+        const parsed = new DOMParser().parseFromString(rawScript, "text/html");
+        const sourceTags = parsed.querySelectorAll("script");
+
+        sourceTags.forEach((sourceTag) => {
+          if (!sourceTag.hasAttribute("src")) return;
+
+          const src = (sourceTag.getAttribute("src") || "").trim();
+          if (!/^https:\/\//i.test(src)) return;
+          if ((sourceTag.textContent || "").trim()) return;
+
+          const alreadyInjected = Array.from(document.querySelectorAll("script[src]")).some(
+            (existing) => existing.getAttribute("src") === src || existing.src === src
+          );
+          if (alreadyInjected) return;
+
+          const script = document.createElement("script");
+          script.setAttribute("src", src);
+
+          // Retain common ad-network flags such as async, data-zone and data-cfasync.
+          Array.from(sourceTag.attributes).forEach((attribute) => {
+            const name = attribute.name.toLowerCase();
+            if (
+              name === "async" ||
+              name === "defer" ||
+              name === "crossorigin" ||
+              name === "referrerpolicy" ||
+              name === "integrity" ||
+              name === "charset" ||
+              name === "type" ||
+              name.startsWith("data-")
+            ) {
+              script.setAttribute(attribute.name, attribute.value);
+            }
+          });
+
+          script.setAttribute("data-hayerov-global-ad", "true");
+          target.appendChild(script);
+        });
       });
-
-      script.setAttribute("data-hayerov-global-ad", "true");
-      (document.head || document.body || document.documentElement).appendChild(script);
     })
     .catch(() => {
       // Ads are optional: a missing config or blocked ad host must not break the website.
