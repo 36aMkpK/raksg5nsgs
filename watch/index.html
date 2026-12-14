@@ -5,77 +5,34 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta name="robots" content="noindex, nofollow">
   <title>Hayerov TV — Player</title>
+  <link rel="stylesheet" href="/assets/css/tokens.css?v=20261223">
+  <link rel="stylesheet" href="/assets/css/main.css?v=20261223">
+  <link rel="stylesheet" href="/assets/css/components.css?v=20261223">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script>if (window.Telegram && window.Telegram.WebApp) { Telegram.WebApp.ready(); Telegram.WebApp.expand(); }</script>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
       min-height: 100vh;
-      background:
-        radial-gradient(circle at 20% 10%, rgba(56, 189, 248, 0.14), transparent 45%),
-        radial-gradient(circle at 80% 0%, rgba(125, 211, 252, 0.10), transparent 40%),
-        linear-gradient(180deg, #060b16 0%, #0b1324 55%, #070b14 100%);
-      color: #f3f4f6;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
-      line-height: 1.5;
       user-select: none;
       -webkit-user-select: none;
       overflow-x: hidden;
+    }
+    body {
+      display: flex;
+      flex-direction: column;
     }
     input, select, textarea {
       user-select: auto;
       -webkit-user-select: auto;
     }
-    #watchSnow {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: 1;
-    }
-    .watch-header {
-      position: relative;
-      z-index: 2;
-      max-width: 980px;
-      margin: 0 auto;
-      padding: 18px 16px 6px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .watch-brand {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      padding: 8px 18px;
-      border-radius: 999px;
-      background: rgba(15, 23, 42, 0.65);
-      border: 1px solid rgba(186, 230, 253, 0.22);
-      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-    }
-    .watch-brand-icon {
-      font-size: 1rem;
-      color: #bae6fd;
-      text-shadow: 0 0 10px rgba(125, 211, 252, 0.65);
-    }
-    .watch-brand-text {
-      font-size: 1rem;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      background: linear-gradient(135deg, #ffffff 0%, #bae6fd 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-    }
     .watch-wrap {
       position: relative;
       z-index: 2;
+      flex: 1 0 auto;
+      width: 100%;
       max-width: 980px;
       margin: 0 auto;
-      padding: 14px 16px 32px;
+      padding: 20px 16px 36px;
     }
     .watch-card {
       background: rgba(15, 23, 42, 0.72);
@@ -166,12 +123,27 @@
       border-top: 1px solid rgba(186, 230, 253, 0.12);
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 12px;
+    }
+    .watch-desc-wrap {
+      cursor: pointer;
+    }
+    .watch-desc-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #f8fafc;
+      margin-bottom: 6px;
     }
     .watch-description {
       font-size: 0.95rem;
       color: #cbd5e1;
       line-height: 1.6;
+    }
+    .watch-description.is-clamped {
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
     }
     .watch-actors {
       font-size: 0.875rem;
@@ -186,6 +158,82 @@
       color: #bae6fd;
       font-size: 0.95rem;
     }
+    .footer-social-links {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .footer-social-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.06);
+      color: inherit;
+      text-decoration: none;
+      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+    .footer-social-btn:hover {
+      transform: translateY(-2px);
+      border-color: var(--orange, #ff6900);
+      background: rgba(255, 105, 0, 0.14);
+    }
+    .footer-social-btn svg {
+      width: 18px;
+      height: 18px;
+      fill: currentColor;
+    }
+
+    body.light .watch-card {
+      background: rgba(255, 255, 255, 0.9);
+      border-color: rgba(15, 23, 42, 0.1);
+      box-shadow: 0 18px 44px rgba(15, 23, 42, 0.08);
+    }
+    body.light .watch-title,
+    body.light .watch-desc-title {
+      color: #0f172a;
+    }
+    body.light .watch-meta {
+      border-top-color: rgba(15, 23, 42, 0.1);
+    }
+    body.light .watch-description {
+      color: #334155;
+    }
+    body.light .watch-actors {
+      color: #475569;
+    }
+    body.light .watch-actors strong {
+      color: #0f172a;
+    }
+    body.light .watch-status {
+      color: #0284c7;
+    }
+    body.light .episodes-label {
+      color: #0f172a;
+    }
+    body.light .episodes-select {
+      background-color: #ffffff;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%230f172a' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      color: #0f172a;
+      border-color: rgba(15, 23, 42, 0.18);
+    }
+    body.light .episodes-select:hover {
+      border-color: rgba(2, 132, 199, 0.55);
+    }
+    body.light .episodes-select:focus {
+      border-color: #0284c7;
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+    }
+    body.light .footer-social-btn {
+      border-color: rgba(15, 23, 42, 0.14);
+      background: rgba(15, 23, 42, 0.05);
+      color: #0f172a;
+    }
+
     @media (max-width: 600px) {
       .watch-card {
         padding: 14px;
@@ -198,12 +246,21 @@
   </style>
 </head>
 <body>
-  <canvas id="watchSnow" aria-hidden="true"></canvas>
 
-  <header class="watch-header">
-    <div class="watch-brand">
-      <span class="watch-brand-icon" aria-hidden="true">&#10052;</span>
-      <span class="watch-brand-text">Hayerov TV</span>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="/" class="brand-logo" aria-label="Hayerov TV Գլխավոր">
+        <span class="brand-wordmark">
+          <span>H</span><span>a</span><span>y</span><span>e</span><span>r</span><span>o</span><span>v</span>
+          <span class="brand-tv">TV</span>
+        </span>
+      </a>
+
+      <div class="header-actions">
+        <button class="icon-btn" id="themeToggle" type="button" aria-label="Փոխել թեման">
+          <span id="themeIcon"></span>
+        </button>
+      </div>
     </div>
   </header>
 
@@ -226,12 +283,55 @@
           <select id="episodeSelect" class="episodes-select"></select>
         </div>
         <div class="watch-meta" id="watchMeta" style="display: none;">
-          <p id="watchDescription" class="watch-description" style="display: none;"></p>
+          <div id="watchDescWrap" class="watch-desc-wrap" style="display: none;">
+            <h3 id="watchDescTitle" class="watch-desc-title">Նկարագրություն</h3>
+            <p id="watchDescription" class="watch-description is-clamped"></p>
+          </div>
           <p id="watchActors" class="watch-actors" style="display: none;"></p>
         </div>
       </div>
     </div>
   </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="brand-logo" style="margin-bottom:10px">
+            <span class="brand-wordmark"><span>H</span><span>a</span><span>y</span><span>e</span><span>r</span><span>o</span><span>v</span><span class="brand-tv">TV</span></span>
+          </div>
+          <p class="movie-meta">Հայկական սերիալների և հեռուստաալիքների հարմար ու ժամանակակից հարթակ։</p>
+          <div class="footer-social-links">
+            <a class="footer-social-btn" href="https://vk.ru/hayerov_tv" target="_blank" rel="noopener noreferrer" aria-label="VK" title="VK">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.785 16.241s.288-.032.436-.194c.136-.148.132-.427.132-.427s-.02-1.304.576-1.496c.588-.188 1.344 1.26 2.144 1.816.605.42 1.064.328 1.064.328l2.14-.03s1.12-.07.59-.962c-.044-.074-.31-.66-1.594-1.868-1.344-1.264-1.164-1.06.456-3.246.988-1.334 1.384-2.148 1.26-2.496-.118-.332-.848-.244-.848-.244l-2.408.015s-.178-.025-.31.055c-.128.078-.212.26-.212.26s-.38 1.028-.89 1.904c-1.072 1.842-1.502 1.94-1.678 1.825-.408-.266-.306-1.07-.306-1.64 0-1.784.268-2.528-.522-2.72-.262-.064-.456-.106-1.126-.113-.86-.008-1.588.003-2 .206-.274.136-.486.44-.358.458.16.021.522.099.714.364.248.342.24 1.11.24 1.11s.142 2.114-.334 2.376c-.326.18-.774-.188-1.736-1.872-.492-.858-.864-1.808-.864-1.808s-.072-.178-.2-.274c-.156-.116-.374-.152-.374-.152l-2.288.015s-.344.01-.47.16c-.112.134-.008.412-.008.412s1.792 4.246 3.82 6.384c1.86 1.96 3.974 1.832 3.974 1.832h.958z"/></svg>
+            </a>
+            <a class="footer-social-btn" href="https://t.me/tvhayerov" target="_blank" rel="noopener noreferrer" aria-label="Telegram" title="Telegram">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/></svg>
+            </a>
+          </div>
+        </div>
+        <div>
+          <div class="footer-heading">ԲԱԺԻՆՆԵՐ</div>
+          <div class="footer-links">
+            <a href="/#home">Գլխավոր</a>
+            <a href="/#series">Սերիալներ</a>
+            <a href="/#channels">Հեռուստաալիքներ</a>
+          </div>
+        </div>
+        <div>
+          <div class="footer-heading">ԱՅՍՕՐՎԱ ԺԱՄ ԵՎ ԱՄՍԱԹԻՎ</div>
+          <div class="footer-clock-card">
+            <div class="footer-clock-time" id="footerTime">--:--:--</div>
+            <div class="footer-clock-date" id="footerDate"></div>
+          </div>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <div>© <span id="year">2026</span> Hayerov TV</div>
+        <div>Սիրով՝ Hayerov TV</div>
+      </div>
+    </div>
+  </footer>
 
   <script>
     (function () {
@@ -246,58 +346,57 @@
         }
       });
 
-      (function initSnow() {
-        var canvas = document.getElementById("watchSnow");
-        if (!canvas || !canvas.getContext) return;
-        var ctx = canvas.getContext("2d");
-        var width = 0;
-        var height = 0;
-        var flakes = [];
-        var flakeCount = 55;
+      var SUN_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
+      var MOON_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
 
-        function resize() {
-          width = canvas.width = window.innerWidth;
-          height = canvas.height = window.innerHeight;
-        }
+      function isDaytimeNow() {
+        var cfg = window.HAYEROV_CONFIG || { dayStartHour: 6, nightStartHour: 18 };
+        var hour = new Date().getHours();
+        return hour >= (cfg.dayStartHour || 6) && hour < (cfg.nightStartHour || 18);
+      }
 
-        function createFlake(initial) {
-          return {
-            x: Math.random() * width,
-            y: initial ? Math.random() * height : -10,
-            r: 1 + Math.random() * 2.4,
-            speed: 0.45 + Math.random() * 1.15,
-            drift: -0.35 + Math.random() * 0.7,
-            alpha: 0.25 + Math.random() * 0.55
-          };
+      function applyTheme(mode) {
+        var resolvedLight = mode === "auto" ? isDaytimeNow() : mode === "light";
+        document.body.classList.toggle("light", resolvedLight);
+        var icon = document.getElementById("themeIcon");
+        var btn = document.getElementById("themeToggle");
+        if (icon) icon.innerHTML = resolvedLight ? SUN_SVG : MOON_SVG;
+        if (btn) {
+          btn.setAttribute("aria-label", resolvedLight ? "Ցերեկային ռեժիմ" : "Գիշերային ռեժիմ");
+          btn.setAttribute("title", resolvedLight ? "Ցերեկային ռեժիմ" : "Գիշերային ռեժիմ");
         }
+      }
 
-        resize();
-        for (var i = 0; i < flakeCount; i++) {
-          flakes.push(createFlake(true));
+      (function initTheme() {
+        var saved = localStorage.getItem("hayerov_theme_mode") || "auto";
+        applyTheme(saved);
+        var btn = document.getElementById("themeToggle");
+        if (btn) {
+          btn.addEventListener("click", function () {
+            var cur = localStorage.getItem("hayerov_theme_mode") || "auto";
+            var next = cur === "auto" ? "light" : cur === "light" ? "dark" : "auto";
+            localStorage.setItem("hayerov_theme_mode", next);
+            applyTheme(next);
+          });
         }
-        window.addEventListener("resize", resize);
+      })();
 
-        function tick() {
-          ctx.clearRect(0, 0, width, height);
-          for (var i = 0; i < flakes.length; i++) {
-            var f = flakes[i];
-            f.y += f.speed;
-            f.x += f.drift;
-            if (f.y > height + 10) {
-              flakes[i] = createFlake(false);
-            } else if (f.x > width + 10) {
-              f.x = -10;
-            } else if (f.x < -10) {
-              f.x = width + 10;
-            }
-            ctx.beginPath();
-            ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-            ctx.fillStyle = "rgba(224, 242, 254, " + f.alpha + ")";
-            ctx.fill();
-          }
-          requestAnimationFrame(tick);
+      (function initFooterClock() {
+        var yearEl = document.getElementById("year");
+        if (yearEl) yearEl.textContent = String(new Date().getFullYear());
+        var timeEl = document.getElementById("footerTime");
+        var dateEl = document.getElementById("footerDate");
+        if (!timeEl || !dateEl) return;
+        var months = ["Հունվարի", "Փետրվարի", "Մարտի", "Ապրիլի", "Մայիսի", "Հունիսի", "Հուլիսի", "Օգոստոսի", "Սեպտեմբերի", "Հոկտեմբերի", "Նոյեմբերի", "Դեկտեմբերի"];
+        var dows = ["Կիրակի", "Երկուշաբթի", "Երեքշաբթի", "Չորեքշաբթի", "Հինգշաբթի", "Ուրբաթ", "Շաբաթ"];
+        function pad(n) { return n < 10 ? "0" + n : String(n); }
+        function update() {
+          var now = new Date();
+          timeEl.textContent = pad(now.getHours()) + ":" + pad(now.getMinutes()) + ":" + pad(now.getSeconds());
+          dateEl.textContent = dows[now.getDay()] + ", " + now.getDate() + " " + months[now.getMonth()] + " " + now.getFullYear();
         }
-        requestAnimationFrame(tick);
+        update();
+        setInterval(update, 1000);
       })();
 
       var AD_SCRIPT_B64 = "aWYgKHR5cGVvZiBzaG93XzEyNDc4MzY2ID09PSAnZnVuY3Rpb24nKSB7IHNob3dfMTI0NzgzNjYoeyB0eXBlOiAnaW5BcHAnLCBpbkFwcFNldHRpbmdzOiB7IGZyZXF1ZW5jeTogMiwgY2FwcGluZzogMC4xLCBpbnRlcnZhbDogMzAsIHRpbWVvdXQ6IDUsIGV2ZXJ5UGFnZTogZmFsc2UgfSB9KTsgfQ==";
@@ -309,6 +408,7 @@
           notFound: "Նյութը չի գտնվել։",
           episodes: "Սերիա",
           episodePrefix: "Սերիա ",
+          description: "Նկարագրություն",
           actors: "Դերասաններ՝ "
         },
         ru: {
@@ -316,6 +416,7 @@
           notFound: "Материал не найден.",
           episodes: "Серия",
           episodePrefix: "Серия ",
+          description: "Описание",
           actors: "В ролях: "
         },
         en: {
@@ -323,6 +424,7 @@
           notFound: "Content not found.",
           episodes: "Episode",
           episodePrefix: "Episode ",
+          description: "Description",
           actors: "Cast: "
         }
       };
@@ -343,10 +445,18 @@
       var episodesLabel = document.getElementById("episodesLabel");
       var episodeSelect = document.getElementById("episodeSelect");
       var watchMetaEl = document.getElementById("watchMeta");
+      var descWrapEl = document.getElementById("watchDescWrap");
+      var descTitleEl = document.getElementById("watchDescTitle");
       var descEl = document.getElementById("watchDescription");
       var actorsEl = document.getElementById("watchActors");
 
       statusEl.textContent = t.loading;
+      if (descTitleEl) descTitleEl.textContent = t.description;
+      if (descWrapEl && descEl) {
+        descWrapEl.addEventListener("click", function () {
+          descEl.classList.toggle("is-clamped");
+        });
+      }
 
       function decodeB64(b64) {
         if (!b64) return "";
@@ -504,6 +614,7 @@
       var cacheBust = Date.now();
       loadScript("/config/settings.js", cacheBust)
         .then(function () {
+          applyTheme(localStorage.getItem("hayerov_theme_mode") || "auto");
           return Promise.all([
             loadScript("/data/series.js", cacheBust),
             loadScript("/data/movies.js", cacheBust)
@@ -546,8 +657,10 @@
               episodeSelect.appendChild(opt);
             });
 
-            if (!mainIframeSrc && episodeSelect.options.length > 0) {
-              mainIframeSrc = episodeSelect.options[0].value;
+            var lastIdx = episodes.length - 1;
+            episodeSelect.selectedIndex = lastIdx;
+            if (episodeSelect.options[lastIdx] && episodeSelect.options[lastIdx].value) {
+              mainIframeSrc = episodeSelect.options[lastIdx].value;
             }
 
             episodeSelect.addEventListener("change", function () {
@@ -571,9 +684,10 @@
 
           var hasMeta = false;
           var descText = getLocalized(item.description);
-          if (descText) {
+          if (descText && descWrapEl && descEl) {
             descEl.textContent = descText;
-            descEl.style.display = "block";
+            descEl.classList.add("is-clamped");
+            descWrapEl.style.display = "block";
             hasMeta = true;
           }
 
@@ -605,6 +719,7 @@
         });
     })();
   </script>
-  <script defer src="/assets/js/ads.js?v=20261221"></script>
+  <script src="/assets/js/winter.js?v=20261223" defer></script>
+  <script defer src="/assets/js/ads.js?v=20261223"></script>
 </body>
 </html>
