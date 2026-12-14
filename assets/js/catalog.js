@@ -7,6 +7,7 @@
   var activeLang = DEFAULT_LANG;
   var activeMovieOrigin = 'all';
   var activeSectionView = null;
+  var activeWatchItem = null;
 
   var I18N = {
     hy: {
@@ -18,9 +19,14 @@
       seriesSub: 'Ընտրված սերիալներ առցանց դիտման համար',
       viewAll: 'Դիտել բոլորը →',
       backHome: '← Գլխավոր',
+      backToList: '← Վերադառնալ',
       episodesTitle: 'Սերիաներ',
       episodeLabel: 'սերիա',
       seasonLabel: 'Եթերաշրջան',
+      description: 'Նկարագրություն',
+      showMore: 'Կարդալ ամբողջը',
+      showLess: 'Փակել',
+      similarTitle: 'Նմանատիպ ֆիլմեր',
       filters: {
         all: 'Բոլորը',
         armenian: 'Հայկական',
@@ -55,9 +61,14 @@
       seriesSub: 'Избранные сериалы для онлайн-просмотра',
       viewAll: 'Смотреть все →',
       backHome: '← На главную',
+      backToList: '← Назад',
       episodesTitle: 'Серии',
       episodeLabel: 'Серия',
       seasonLabel: 'Сезон',
+      description: 'Описание',
+      showMore: 'Читать полностью',
+      showLess: 'Скрыть',
+      similarTitle: 'Похожие фильмы',
       filters: {
         all: 'Все',
         armenian: 'Армянские',
@@ -92,9 +103,14 @@
       seriesSub: 'Curated series for online streaming',
       viewAll: 'View All →',
       backHome: '← Home',
+      backToList: '← Back',
       episodesTitle: 'Episodes',
       episodeLabel: 'Episode',
       seasonLabel: 'Season',
+      description: 'Description',
+      showMore: 'Read more',
+      showLess: 'Show less',
+      similarTitle: 'Similar Movies',
       filters: {
         all: 'All',
         armenian: 'Armenian',
@@ -250,14 +266,16 @@
       '.catalog-section{margin-top:40px;}',
       '.section-head,.catalog-section .section-head,#series .section-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;}',
       '.catalog-head-actions{display:flex;align-items:center;gap:10px;margin-left:auto;}',
-      '.catalog-back-btn{background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.16);color:#fff;padding:8px 15px;border-radius:999px;font-size:13px;font-weight:600;cursor:pointer;transition:all .2s ease;white-space:nowrap;}','.catalog-view-all-btn{background:rgba(229,9,20,0.16);border:1px solid rgba(229,9,20,0.45);color:#fff;border-radius:999px;padding:6px 14px;font-size:13px;font-weight:700;cursor:pointer;transition:all .2s ease;white-space:nowrap;flex-shrink:0;}',
+      '.catalog-back-btn{background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.16);color:#fff;padding:8px 15px;border-radius:999px;font-size:13px;font-weight:600;cursor:pointer;transition:all .2s ease;white-space:nowrap;}',
+      '.catalog-view-all-btn{background:rgba(229,9,20,0.16);border:1px solid rgba(229,9,20,0.45);color:#fff;border-radius:999px;padding:6px 14px;font-size:13px;font-weight:700;cursor:pointer;transition:all .2s ease;white-space:nowrap;flex-shrink:0;}',
       '.catalog-view-all-btn:hover,.catalog-back-btn:hover{background:#e50914;border-color:#e50914;color:#fff;}',
       '.catalog-back-wrap{margin-bottom:16px;}',
       '.catalog-filters{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 20px;}',
       '.catalog-filter-btn{background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.14);color:rgba(255,255,255,0.85);padding:8px 16px;border-radius:999px;font-size:13px;font-weight:500;cursor:pointer;transition:all .2s ease;}',
       '.catalog-filter-btn:hover{background:rgba(255,255,255,0.12);color:#fff;}',
       '.catalog-filter-btn.active{background:#e50914;border-color:#e50914;color:#fff;}',
-      'body.light .catalog-filter-btn,body.light .catalog-back-btn{color:#18181b;background:rgba(0,0,0,0.06);border-color:rgba(0,0,0,0.16);}','body.light .catalog-view-all-btn{color:#18181b;background:rgba(229,9,20,0.12);border-color:rgba(229,9,20,0.45);}',
+      'body.light .catalog-filter-btn,body.light .catalog-back-btn{color:#18181b;background:rgba(0,0,0,0.06);border-color:rgba(0,0,0,0.16);}',
+      'body.light .catalog-view-all-btn{color:#18181b;background:rgba(229,9,20,0.12);border-color:rgba(229,9,20,0.45);}',
       'body.light .catalog-filter-btn:hover,body.light .catalog-view-all-btn:hover,body.light .catalog-back-btn:hover{background:#e50914;border-color:#e50914;color:#fff;}',
       'body.light .catalog-filter-btn.active{background:#e50914;border-color:#e50914;color:#fff;}',
       'body.light .catalog-empty{color:#3f3f46;}',
@@ -271,26 +289,41 @@
       '.catalog-card-info{padding:10px 4px 2px;}',
       '.catalog-card-title{font-size:15px;font-weight:600;color:#fff;margin:0 0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
       '.catalog-card-meta{font-size:12px;color:rgba(255,255,255,0.65);display:flex;gap:10px;align-items:center;}',
-      '.catalog-modal-player{position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden;margin-bottom:14px;}',
-      '.catalog-modal-player iframe{width:100%;height:100%;border:0;display:block;}',
+      '.catalog-watch-section{margin-top:22px;}',
+      '.catalog-watch-card{background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.1);border-radius:18px;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,0.35);}',
+      '.catalog-watch-topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px;}',
+      '.catalog-watch-origin{background:rgba(229,9,20,0.16);border:1px solid rgba(229,9,20,0.4);color:#fff;font-size:12px;font-weight:600;padding:5px 12px;border-radius:999px;}',
+      '.catalog-watch-title{font-size:clamp(20px,3vw,28px);font-weight:800;margin:0 0 16px;color:#fff;line-height:1.25;}',
+      '.catalog-watch-player,.catalog-modal-player{position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:14px;overflow:hidden;margin-bottom:16px;border:1px solid rgba(255,255,255,0.08);}',
+      '.catalog-watch-player iframe,.catalog-modal-player iframe{width:100%;height:100%;border:0;display:block;}',
       '.catalog-modal-fallback{width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,0.75);font-size:14px;padding:20px;text-align:center;}',
-      '.catalog-episodes-wrap{margin:12px 0 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;}',
-      '.catalog-episodes-heading{font-size:13px;font-weight:500;color:rgba(255,255,255,0.72);white-space:nowrap;margin:0;}',
-      '.catalog-episodes-select{background:#151924;color:#f3f4f6;border:1px solid rgba(255,255,255,0.14);border-radius:8px;padding:6px 10px;font-size:13px;max-width:240px;outline:none;cursor:pointer;}',
-      '.catalog-episodes-select:focus{border-color:#60a5fa;}',
-      '.catalog-episode-btn:hover{background:rgba(255,255,255,0.15);color:#fff;}',
-      '.catalog-episode-btn.active{background:#e50914;border-color:#e50914;color:#fff;}',
-      'body.light .catalog-episodes-heading{color:rgba(24,24,27,0.65);}',
+      '.catalog-episodes-wrap{margin:12px 0 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;}',
+      '.catalog-episodes-heading{font-size:13px;font-weight:600;color:rgba(255,255,255,0.78);white-space:nowrap;margin:0;}',
+      '.catalog-episodes-select{background:#151924;color:#f3f4f6;border:1px solid rgba(255,255,255,0.14);border-radius:8px;padding:8px 12px;font-size:13px;max-width:280px;outline:none;cursor:pointer;}',
+      '.catalog-episodes-select:focus{border-color:#e50914;}',
+      '.catalog-watch-desc-box{margin:14px 0;padding:14px 16px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:12px;cursor:pointer;transition:background .2s ease;}',
+      '.catalog-watch-desc-box:hover{background:rgba(255,255,255,0.06);}',
+      '.catalog-watch-subtitle{font-size:14px;font-weight:700;color:#fff;margin:0 0 6px;}',
+      '.catalog-watch-desc-text{font-size:14px;line-height:1.65;color:rgba(255,255,255,0.85);margin:0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}',
+      '.catalog-watch-desc-box.expanded .catalog-watch-desc-text{display:block;-webkit-line-clamp:unset;overflow:visible;}',
+      '.catalog-watch-desc-toggle{display:inline-block;margin-top:8px;font-size:12px;font-weight:600;color:#f87171;}',
+      '.catalog-meta-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:14px 0 4px;padding:14px;background:rgba(255,255,255,0.04);border-radius:12px;font-size:13px;}',
+      '.catalog-meta-item strong{color:rgba(255,255,255,0.6);font-weight:500;display:block;font-size:11px;margin-bottom:3px;}',
+      '.catalog-meta-item span{color:#fff;line-height:1.45;}',
+      '.catalog-similar-section{margin-top:34px;}',
+      '.catalog-similar-section .section-head{margin-bottom:16px;}',
+      'body.light .catalog-watch-card{background:rgba(0,0,0,0.02);border-color:rgba(0,0,0,0.1);box-shadow:0 12px 32px rgba(0,0,0,0.08);}',
+      'body.light .catalog-watch-title,body.light .catalog-watch-subtitle{color:#18181b;}',
+      'body.light .catalog-watch-origin{color:#b91c1c;}',
+      'body.light .catalog-watch-desc-box{background:rgba(0,0,0,0.03);border-color:rgba(0,0,0,0.08);}',
+      'body.light .catalog-watch-desc-box:hover{background:rgba(0,0,0,0.05);}',
+      'body.light .catalog-watch-desc-text{color:#27272a;}',
+      'body.light .catalog-episodes-heading{color:rgba(24,24,27,0.75);}',
       'body.light .catalog-episodes-select{background:#f4f4f5;color:#18181b;border-color:rgba(0,0,0,0.16);}',
-      'body.light .catalog-episode-btn:hover{background:rgba(0,0,0,0.12);color:#18181b;}',
-      'body.light .catalog-episode-btn.active{background:#e50914;border-color:#e50914;color:#fff;}',
-      '.catalog-meta-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:12px 0;padding:12px;background:rgba(255,255,255,0.04);border-radius:10px;font-size:13px;}',
-      '.catalog-meta-item strong{color:rgba(255,255,255,0.6);font-weight:500;display:block;font-size:11px;margin-bottom:2px;}',
-      '.catalog-meta-item span{color:#fff;}',
-      '.catalog-modal-desc{font-size:14px;line-height:1.6;color:rgba(255,255,255,0.85);margin-top:8px;}',
       'body.light .catalog-meta-grid{background:rgba(0,0,0,0.04);}',
       'body.light .catalog-meta-item strong{color:rgba(24,24,27,0.6);}',
-      'body.light .catalog-meta-item span,body.light .catalog-modal-desc{color:#18181b;}'
+      'body.light .catalog-meta-item span{color:#18181b;}',
+      '@media (max-width: 640px){.catalog-watch-card{padding:14px;border-radius:14px;}}'
     ].join('');
     document.head.appendChild(style);
   }
@@ -304,6 +337,19 @@
   function ensureSections() {
     var main = getMainContainer();
     if (!main) return;
+
+    var watchSection = document.getElementById('catalogWatchSection');
+    if (!watchSection) {
+      watchSection = document.createElement('section');
+      watchSection.id = 'catalogWatchSection';
+      watchSection.className = 'catalog-section catalog-watch-section';
+      watchSection.style.display = 'none';
+      if (main.firstChild) {
+        main.insertBefore(watchSection, main.firstChild);
+      } else {
+        main.appendChild(watchSection);
+      }
+    }
 
     var channelsSection = document.getElementById('channels');
     var seriesSection = document.getElementById('series');
@@ -335,88 +381,147 @@
     }
   }
 
-  function ensureModal() {
-    var modal = document.getElementById('catalogModal');
-    if (modal) return modal;
-
-    modal = document.createElement('div');
-    modal.id = 'catalogModal';
-    modal.className = 'overlay';
-    modal.style.display = 'none';
-    modal.setAttribute('role', 'dialog');
-    modal.setAttribute('aria-modal', 'true');
-    modal.innerHTML = [
-      '<div class="modal-card" style="max-width:860px;width:94%;">',
-      '  <div class="modal-head">',
-      '    <h3 id="catalogModalTitle" style="margin:0;"></h3>',
-      '    <button type="button" class="close-btn" id="catalogModalClose" aria-label="Close">&times;</button>',
-      '  </div>',
-      '  <div id="catalogModalBody" style="padding:16px 0 4px;"></div>',
-      '</div>'
-    ].join('');
-
-    document.body.appendChild(modal);
-
-    modal.addEventListener('click', function (e) {
-      if (e.target === modal) closeModal();
-    });
-    var closeBtn = modal.querySelector('#catalogModalClose');
-    if (closeBtn) {
-      closeBtn.addEventListener('click', closeModal);
-    }
-    document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && modal.style.display !== 'none') {
-        closeModal();
-      }
-    });
-
-    return modal;
-  }
-
-  function closeModal() {
-    var modal = document.getElementById('catalogModal');
-    if (!modal) return;
-    modal.style.display = 'none';
-    var body = document.getElementById('catalogModalBody');
-    if (body) body.innerHTML = '';
-    document.body.style.overflow = '';
-  }
-
   function renderPlayerHtml(safeUrl, noPlayerText) {
     if (isSafeHttpsUrl(safeUrl)) {
       return '<iframe src="' + escapeHTML(safeUrl.trim()) + '" ' +
-        'sandbox="allow-scripts allow-same-origin allow-presentation allow-fullscreen" ' +
-        'allowfullscreen referrerpolicy="no-referrer" loading="lazy"></iframe>';
+        'allow="autoplay; fullscreen; picture-in-picture; encrypted-media" ' +
+        'allowfullscreen referrerpolicy="no-referrer-when-downgrade" loading="lazy"></iframe>';
     }
     return '<div class="catalog-modal-fallback">' + escapeHTML(noPlayerText) + '</div>';
   }
 
-  function openItemModal(item) {
-    var t = I18N[activeLang] || I18N.hy;
-    var modal = ensureModal();
-    var titleEl = modal.querySelector('#catalogModalTitle');
-    var bodyEl = modal.querySelector('#catalogModalBody');
-    var closeBtn = modal.querySelector('#catalogModalClose');
+  function getItemKey(item) {
+    if (!item) return '';
+    if (item.pageToken != null) return 'pt:' + String(item.pageToken);
+    if (item.id != null) return 'id:' + String(item.id);
+    if (item.slug) return 'slug:' + String(item.slug);
+    return 'title:' + getLocalizedText(item.title, 'hy');
+  }
 
+  function extractGenreTokens(item) {
+    if (!item || !item.genre) return [];
+    var raw = getLocalizedText(item.genre, activeLang) || getLocalizedText(item.genre, 'hy');
+    if (!raw) return [];
+    return String(raw)
+      .split(/[,•/|]+/)
+      .map(function (s) { return s.trim().toLowerCase(); })
+      .filter(Boolean);
+  }
+
+  function getAllCatalogPool() {
+    var pool = [];
+    var seen = {};
+    var pushUnique = function (item) {
+      if (!item || item.published === false) return;
+      var key = getItemKey(item);
+      if (key && seen[key]) return;
+      if (key) seen[key] = true;
+      pool.push(item);
+    };
+    getItems().forEach(pushUnique);
+    getSeriesItems().forEach(function (s) {
+      pushUnique(Object.assign({}, s, { type: 'series' }));
+    });
+    return pool;
+  }
+
+  function shuffleArray(arr) {
+    var copy = arr.slice();
+    for (var i = copy.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = copy[i];
+      copy[i] = copy[j];
+      copy[j] = tmp;
+    }
+    return copy;
+  }
+
+  function getSimilarItems(currentItem, limit) {
+    var maxItems = limit || 12;
+    var currentKey = getItemKey(currentItem);
+    var currentGenres = extractGenreTokens(currentItem);
+    var pool = getAllCatalogPool().filter(function (candidate) {
+      return getItemKey(candidate) !== currentKey;
+    });
+
+    var matched = [];
+    var others = [];
+
+    pool.forEach(function (candidate) {
+      var candGenres = extractGenreTokens(candidate);
+      var overlap = 0;
+      if (currentGenres.length && candGenres.length) {
+        currentGenres.forEach(function (g) {
+          if (candGenres.indexOf(g) !== -1) overlap++;
+        });
+      }
+      if (overlap > 0) {
+        matched.push({ item: candidate, score: overlap });
+      } else {
+        others.push(candidate);
+      }
+    });
+
+    matched.sort(function (a, b) {
+      return b.score - a.score;
+    });
+
+    var ordered = matched.map(function (entry) { return entry.item; })
+      .concat(shuffleArray(others));
+
+    return ordered.slice(0, maxItems);
+  }
+
+  function closeModal() {
+    var legacyModal = document.getElementById('catalogModal');
+    if (legacyModal) {
+      legacyModal.classList.remove('open');
+      legacyModal.style.display = 'none';
+      var legacyBody = document.getElementById('catalogModalBody');
+      if (legacyBody) legacyBody.innerHTML = '';
+    }
+    document.body.style.overflow = '';
+
+    if (activeWatchItem) {
+      activeWatchItem = null;
+      var watchSection = document.getElementById('catalogWatchSection');
+      if (watchSection) {
+        watchSection.innerHTML = '';
+        watchSection.style.display = 'none';
+      }
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }
+
+  function openItemModal(item) {
+    if (!item) return;
+    ensureSections();
+    activeWatchItem = item;
+    applySectionViewVisibility();
+
+    var watchSection = document.getElementById('catalogWatchSection');
+    if (!watchSection) return;
+
+    var t = I18N[activeLang] || I18N.hy;
     var title = getLocalizedText(item.title, activeLang);
     var desc = getLocalizedText(item.description, activeLang);
     var genre = getLocalizedText(item.genre, activeLang);
     var country = getLocalizedText(item.country, activeLang);
     var actors = Array.isArray(item.actors) ? item.actors.join(', ') : (item.actors || '');
+    var originLabel = item.origin && t.origins[item.origin] ? t.origins[item.origin] : '';
     var episodes = Array.isArray(item.episodesList) ? item.episodesList : [];
     var hasEpisodes = episodes.length > 0;
-
-    if (titleEl) titleEl.textContent = title;
-    if (closeBtn) closeBtn.setAttribute('aria-label', t.close);
+    var defaultEpIdx = hasEpisodes ? (episodes.length - 1) : 0;
 
     var initialUrl = hasEpisodes
-      ? resolveSafeIframeUrl(episodes[0])
+      ? resolveSafeIframeUrl(episodes[defaultEpIdx])
       : resolveSafeIframeUrl(item);
 
     var episodesHtml = '';
     if (hasEpisodes) {
       var epOptions = episodes.map(function (ep, idx) {
-        var selectedAttr = idx === 0 ? ' selected' : '';
+        var selectedAttr = idx === defaultEpIdx ? ' selected' : '';
         return '<option value="' + idx + '"' + selectedAttr + '>' +
           escapeHTML(formatEpisodeLabel(ep, idx, activeLang)) + '</option>';
       }).join('');
@@ -436,28 +541,84 @@
     if (item.director) metaItems.push('<div class="catalog-meta-item"><strong>' + escapeHTML(t.director) + '</strong><span>' + escapeHTML(item.director) + '</span></div>');
     if (actors) metaItems.push('<div class="catalog-meta-item"><strong>' + escapeHTML(t.actors) + '</strong><span>' + escapeHTML(actors) + '</span></div>');
 
-    bodyEl.innerHTML = [
-      '<div class="catalog-modal-player" id="catalogModalPlayer">', renderPlayerHtml(initialUrl, t.noPlayer), '</div>',
+    var descHtml = desc ? [
+      '<div class="catalog-watch-desc-box" id="catalogWatchDescBox" role="button" tabindex="0" aria-expanded="false">',
+      '  <h2 class="catalog-watch-subtitle">' + escapeHTML(t.description) + '</h2>',
+      '  <p class="catalog-watch-desc-text">' + escapeHTML(desc) + '</p>',
+      '  <span class="catalog-watch-desc-toggle" id="catalogWatchDescToggle">' + escapeHTML(t.showMore) + '</span>',
+      '</div>'
+    ].join('') : '';
+
+    var similarItems = getSimilarItems(item, 12);
+    var similarHtml = similarItems.length ? [
+      '<div class="catalog-similar-section">',
+      '  <div class="section-head"><h2>' + escapeHTML(t.similarTitle) + '</h2></div>',
+      '  <div class="movies-grid" id="catalogSimilarGrid"></div>',
+      '</div>'
+    ].join('') : '';
+
+    watchSection.innerHTML = [
+      '<div class="catalog-watch-card">',
+      '  <div class="catalog-watch-topbar">',
+      '    <button type="button" class="catalog-back-btn" id="catalogWatchBackBtn">' + escapeHTML(t.backToList) + '</button>',
+      originLabel ? '<span class="catalog-watch-origin">' + escapeHTML(originLabel) + '</span>' : '',
+      '  </div>',
+      '  <h1 class="catalog-watch-title">' + escapeHTML(title) + '</h1>',
+      '  <div class="catalog-watch-player" id="catalogWatchPlayer">', renderPlayerHtml(initialUrl, t.noPlayer), '</div>',
       episodesHtml,
+      descHtml,
       metaItems.length ? '<div class="catalog-meta-grid">' + metaItems.join('') + '</div>' : '',
-      desc ? '<p class="catalog-modal-desc">' + escapeHTML(desc) + '</p>' : ''
+      '</div>',
+      similarHtml
     ].join('');
 
+    var backBtn = watchSection.querySelector('#catalogWatchBackBtn');
+    if (backBtn) {
+      backBtn.addEventListener('click', closeModal);
+    }
+
+    var descBox = watchSection.querySelector('#catalogWatchDescBox');
+    var descToggle = watchSection.querySelector('#catalogWatchDescToggle');
+    if (descBox) {
+      var toggleDesc = function () {
+        var isExpanded = descBox.classList.toggle('expanded');
+        descBox.setAttribute('aria-expanded', isExpanded ? 'true' : 'false');
+        if (descToggle) {
+          descToggle.textContent = isExpanded ? t.showLess : t.showMore;
+        }
+      };
+      descBox.addEventListener('click', toggleDesc);
+      descBox.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          toggleDesc();
+        }
+      });
+    }
+
     if (hasEpisodes) {
-      var playerEl = bodyEl.querySelector('#catalogModalPlayer');
-      var epSelect = bodyEl.querySelector('#catalogEpisodeSelect');
-        if (epSelect && playerEl) { epSelect.addEventListener('change', function () {
+      var playerEl = watchSection.querySelector('#catalogWatchPlayer');
+      var epSelect = watchSection.querySelector('#catalogEpisodeSelect');
+      if (epSelect && playerEl) {
+        epSelect.value = String(defaultEpIdx);
+        epSelect.addEventListener('change', function () {
           var idx = Number(epSelect.value);
           var ep = episodes[idx];
           if (!ep || !playerEl) return;
-          
-            
           var epUrl = resolveSafeIframeUrl(ep);
-          playerEl.innerHTML = renderPlayerHtml(epUrl, t.noPlayer); }); }
+          playerEl.innerHTML = renderPlayerHtml(epUrl, t.noPlayer);
+        });
+      }
     }
 
-    modal.style.display = 'flex';
-    document.body.style.overflow = 'hidden';
+    var similarGrid = watchSection.querySelector('#catalogSimilarGrid');
+    if (similarGrid && similarItems.length) {
+      similarItems.forEach(function (simItem) {
+        similarGrid.appendChild(renderCard(simItem));
+      });
+    }
+
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   function getItems() {
@@ -541,18 +702,23 @@
     var moviesSec = document.getElementById('moviesSection');
     var cartoonsSec = document.getElementById('cartoonsSection');
     var adSec = document.getElementById('advertising');
+    var watchSec = document.getElementById('catalogWatchSection');
 
-    var isSectionMode = SECTION_VIEW_KEYS.indexOf(activeSectionView) !== -1;
-    if (hero) hero.style.display = isSectionMode ? 'none' : '';
-    if (channelsSec) channelsSec.style.display = isSectionMode ? 'none' : '';
-    if (adSec) adSec.style.display = isSectionMode ? 'none' : '';
-    if (seriesSec) seriesSec.style.display = (!isSectionMode || activeSectionView === 'series') ? '' : 'none';
-    if (moviesSec) moviesSec.style.display = (!isSectionMode || activeSectionView === 'movies') ? '' : 'none';
-    if (cartoonsSec) cartoonsSec.style.display = (!isSectionMode || activeSectionView === 'cartoons') ? '' : 'none';
+    var isWatchMode = Boolean(activeWatchItem);
+    var isSectionMode = !isWatchMode && SECTION_VIEW_KEYS.indexOf(activeSectionView) !== -1;
+
+    if (watchSec) watchSec.style.display = isWatchMode ? '' : 'none';
+    if (hero) hero.style.display = (isWatchMode || isSectionMode) ? 'none' : '';
+    if (channelsSec) channelsSec.style.display = (isWatchMode || isSectionMode) ? 'none' : '';
+    if (adSec) adSec.style.display = (isWatchMode || isSectionMode) ? 'none' : '';
+    if (seriesSec) seriesSec.style.display = !isWatchMode && (!isSectionMode || activeSectionView === 'series') ? '' : 'none';
+    if (moviesSec) moviesSec.style.display = !isWatchMode && (!isSectionMode || activeSectionView === 'movies') ? '' : 'none';
+    if (cartoonsSec) cartoonsSec.style.display = !isWatchMode && (!isSectionMode || activeSectionView === 'cartoons') ? '' : 'none';
   }
 
   function enterSectionView(sectionKey, updateUrl) {
     if (SECTION_VIEW_KEYS.indexOf(sectionKey) === -1) return;
+    activeWatchItem = null;
     activeSectionView = sectionKey;
     if (updateUrl && window.history && window.history.pushState) {
       var nextPath = '/' + activeLang + '/' + sectionKey;
@@ -565,6 +731,7 @@
   }
 
   function exitSectionView(updateUrl) {
+    activeWatchItem = null;
     activeSectionView = null;
     if (updateUrl && window.history && window.history.pushState) {
       var nextPath = '/' + activeLang;
@@ -576,63 +743,84 @@
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  var seriesObserver = null;  var isRenderingSeries = false;  function ensureSeriesObserver() {    var section = document.getElementById('series');    if (!section || typeof MutationObserver === 'undefined' || seriesObserver) return;    seriesObserver = new MutationObserver(function () {      if (isRenderingSeries) return;      var sec = document.getElementById('series');      if (!sec) return;      var head = sec.querySelector('.section-head');      var expectedSel = activeSectionView === 'series' ? '#seriesBackHomeBtn' : '[data-view-section="series"]';      if (head && !head.querySelector(expectedSel)) {        renderSeriesSection();      }    });    seriesObserver.observe(section, { childList: true, subtree: true });  }  var seriesObserver = null;  var isRenderingSeries = false;  function ensureSeriesObserver() {    var section = document.getElementById('series');    if (!section || typeof MutationObserver === 'undefined' || seriesObserver) return;    seriesObserver = new MutationObserver(function () {      if (isRenderingSeries) return;      var sec = document.getElementById('series');      if (!sec) return;      var head = sec.querySelector('.section-head');      var expectedSel = activeSectionView === 'series' ? '#seriesBackHomeBtn' : '[data-view-section="series"]';      if (head && !head.querySelector(expectedSel)) {        renderSeriesSection();      }    });    seriesObserver.observe(section, { childList: true, subtree: true });  }  function renderSeriesSection() {
+  var seriesObserver = null;
+  var isRenderingSeries = false;
+  function ensureSeriesObserver() {
+    var section = document.getElementById('series');
+    if (!section || typeof MutationObserver === 'undefined' || seriesObserver) return;
+    seriesObserver = new MutationObserver(function () {
+      if (isRenderingSeries) return;
+      var sec = document.getElementById('series');
+      if (!sec) return;
+      var head = sec.querySelector('.section-head');
+      var expectedSel = activeSectionView === 'series' ? '#seriesBackHomeBtn' : '[data-view-section="series"]';
+      if (head && !head.querySelector(expectedSel)) {
+        renderSeriesSection();
+      }
+    });
+    seriesObserver.observe(section, { childList: true, subtree: true });
+  }
+
+  function renderSeriesSection() {
     var section = document.getElementById('series');
     if (!section) return;
     var t = I18N[activeLang] || I18N.hy;
-    ensureSeriesObserver(); isRenderingSeries = true; try { var isSeriesPage = activeSectionView === 'series';
+    ensureSeriesObserver();
+    isRenderingSeries = true;
+    try {
+      var isSeriesPage = activeSectionView === 'series';
 
-    var head = section.querySelector('.section-head');
-    if (head) {
-      var actions = head.querySelector('.catalog-head-actions');
-      if (!actions) {
-        actions = document.createElement('div');
-        actions.className = 'catalog-head-actions';
-        head.appendChild(actions);
-      }
-      if (isSeriesPage) {
-        actions.innerHTML = '<button type="button" class="catalog-back-btn" id="seriesBackHomeBtn">' + escapeHTML(t.backHome) + '</button>';
-        var backBtn = actions.querySelector('#seriesBackHomeBtn');
-        if (backBtn) {
-          backBtn.addEventListener('click', function () {
-            exitSectionView(true);
-          });
+      var head = section.querySelector('.section-head');
+      if (head) {
+        var actions = head.querySelector('.catalog-head-actions');
+        if (!actions) {
+          actions = document.createElement('div');
+          actions.className = 'catalog-head-actions';
+          head.appendChild(actions);
         }
+        if (isSeriesPage) {
+          actions.innerHTML = '<button type="button" class="catalog-back-btn" id="seriesBackHomeBtn">' + escapeHTML(t.backHome) + '</button>';
+          var backBtn = actions.querySelector('#seriesBackHomeBtn');
+          if (backBtn) {
+            backBtn.addEventListener('click', function () {
+              exitSectionView(true);
+            });
+          }
+        } else {
+          actions.innerHTML = '<button type="button" class="catalog-view-all-btn" data-view-section="series">' + escapeHTML(t.viewAll) + '</button>';
+          var viewBtn = actions.querySelector('[data-view-section="series"]');
+          if (viewBtn) {
+            viewBtn.addEventListener('click', function () {
+              enterSectionView('series', true);
+            });
+          }
+        }
+      }
+
+      var allSeries = getSeriesItems();
+      var visibleSeries = isSeriesPage
+        ? allSeries
+        : allSeries.filter(function (item) { return item.showOnHome !== false; });
+
+      var grid = section.querySelector('#seriesGrid');
+      var emptyEl = section.querySelector('.catalog-series-empty');
+      if (!grid) return;
+
+      grid.innerHTML = '';
+      if (visibleSeries.length) {
+        if (emptyEl) emptyEl.remove();
+        visibleSeries.forEach(function (item) {
+          var seriesItem = Object.assign({}, item, { type: 'series' });
+          grid.appendChild(renderCard(seriesItem));
+        });
+      } else if (!emptyEl) {
+        emptyEl = document.createElement('div');
+        emptyEl.className = 'catalog-empty catalog-series-empty';
+        emptyEl.textContent = t.emptySeries;
+        grid.insertAdjacentElement('afterend', emptyEl);
       } else {
-        actions.innerHTML = '<button type="button" class="catalog-view-all-btn" data-view-section="series">' + escapeHTML(t.viewAll) + '</button>';
-        var viewBtn = actions.querySelector('[data-view-section="series"]');
-        if (viewBtn) {
-          viewBtn.addEventListener('click', function () {
-            enterSectionView('series', true);
-          });
-        }
+        emptyEl.textContent = t.emptySeries;
       }
-    }
-
-    var allSeries = getSeriesItems();
-    var visibleSeries = isSeriesPage
-      ? allSeries
-      : allSeries.filter(function (item) { return item.showOnHome !== false; });
-
-    var grid = section.querySelector('#seriesGrid');
-    var emptyEl = section.querySelector('.catalog-series-empty');
-    if (!grid) return;
-
-    grid.innerHTML = '';
-    if (visibleSeries.length) {
-      if (emptyEl) emptyEl.remove();
-      visibleSeries.forEach(function (item) {
-        var seriesItem = Object.assign({}, item, { type: 'series' });
-        grid.appendChild(renderCard(seriesItem));
-      });
-    } else if (!emptyEl) {
-      emptyEl = document.createElement('div');
-      emptyEl.className = 'catalog-empty catalog-series-empty';
-      emptyEl.textContent = t.emptySeries;
-      grid.insertAdjacentElement('afterend', emptyEl);
-    } else {
-      emptyEl.textContent = t.emptySeries;
-    }
     } finally {
       if (seriesObserver) seriesObserver.takeRecords();
       isRenderingSeries = false;
@@ -765,6 +953,9 @@
     renderSeriesSection();
     renderMoviesSection();
     renderCartoonsSection();
+    if (activeWatchItem) {
+      openItemModal(activeWatchItem);
+    }
   }
 
   function scrollToSectionKey(sectionKey) {
@@ -809,6 +1000,12 @@
   }
 
   function bindNavigationAndFlags() {
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && activeWatchItem) {
+        closeModal();
+      }
+    });
+
     document.addEventListener('click', function (e) {
       var link = e.target.closest('a, button');
       if (!link) return;
@@ -826,6 +1023,7 @@
       var route = parseRoute(href);
       if (route.lang || route.section) {
         e.preventDefault();
+        activeWatchItem = null;
         var nextLang = route.lang || activeLang;
         if (nextLang !== activeLang) {
           activeLang = nextLang;
@@ -852,6 +1050,7 @@
     });
 
     window.addEventListener('popstate', function () {
+      activeWatchItem = null;
       var route = parseRoute(window.location.pathname);
       if (route.lang && route.lang !== activeLang) {
         activeLang = route.lang;
