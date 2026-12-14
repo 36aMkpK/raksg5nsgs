@@ -5,7 +5,7 @@
   if (window.__HAYEROV_GLOBAL_AD_LOADER__) return;
   window.__HAYEROV_GLOBAL_AD_LOADER__ = true;
   
-  fetch("/config/ads.json?v=20261209", { cache: "no-store" })
+  fetch("/config/ads.json?v=" + Date.now(), { cache: "no-store" })
     .then((response) => {
       if (!response.ok) throw new Error("Ad configuration is unavailable");
       return response.json();
