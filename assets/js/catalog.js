@@ -250,14 +250,14 @@
       '.catalog-section{margin-top:40px;}',
       '.catalog-section .section-head,#series .section-head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;}',
       '.catalog-head-actions{display:flex;align-items:center;gap:10px;margin-left:auto;}',
-      '.catalog-view-all-btn,.catalog-back-btn{background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.16);color:#fff;padding:8px 15px;border-radius:999px;font-size:13px;font-weight:600;cursor:pointer;transition:all .2s ease;white-space:nowrap;}',
+      '.catalog-back-btn{background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.16);color:#fff;padding:8px 15px;border-radius:999px;font-size:13px;font-weight:600;cursor:pointer;transition:all .2s ease;white-space:nowrap;}','.catalog-view-all-btn{background:rgba(229,9,20,0.16);border:1px solid rgba(229,9,20,0.45);color:#fff;border-radius:999px;padding:6px 14px;font-size:13px;font-weight:700;cursor:pointer;transition:all .2s ease;white-space:nowrap;}',
       '.catalog-view-all-btn:hover,.catalog-back-btn:hover{background:#e50914;border-color:#e50914;color:#fff;}',
       '.catalog-back-wrap{margin-bottom:16px;}',
       '.catalog-filters{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 20px;}',
       '.catalog-filter-btn{background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.14);color:rgba(255,255,255,0.85);padding:8px 16px;border-radius:999px;font-size:13px;font-weight:500;cursor:pointer;transition:all .2s ease;}',
       '.catalog-filter-btn:hover{background:rgba(255,255,255,0.12);color:#fff;}',
       '.catalog-filter-btn.active{background:#e50914;border-color:#e50914;color:#fff;}',
-      'body.light .catalog-filter-btn,body.light .catalog-view-all-btn,body.light .catalog-back-btn{color:#18181b;background:rgba(0,0,0,0.06);border-color:rgba(0,0,0,0.16);}',
+      'body.light .catalog-filter-btn,body.light .catalog-back-btn{color:#18181b;background:rgba(0,0,0,0.06);border-color:rgba(0,0,0,0.16);}','body.light .catalog-view-all-btn{color:#18181b;background:rgba(229,9,20,0.12);border-color:rgba(229,9,20,0.45);}',
       'body.light .catalog-filter-btn:hover,body.light .catalog-view-all-btn:hover,body.light .catalog-back-btn:hover{background:#e50914;border-color:#e50914;color:#fff;}',
       'body.light .catalog-filter-btn.active{background:#e50914;border-color:#e50914;color:#fff;}',
       'body.light .catalog-empty{color:#3f3f46;}',
@@ -576,11 +576,11 @@
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  function renderSeriesSection() {
+  var seriesObserver = null;  var isRenderingSeries = false;  function ensureSeriesObserver() {    var section = document.getElementById('series');    if (!section || typeof MutationObserver === 'undefined' || seriesObserver) return;    seriesObserver = new MutationObserver(function () {      if (isRenderingSeries) return;      var sec = document.getElementById('series');      if (!sec) return;      var head = sec.querySelector('.section-head');      var expectedSel = activeSectionView === 'series' ? '#seriesBackHomeBtn' : '[data-view-section="series"]';      if (head && !head.querySelector(expectedSel)) {        renderSeriesSection();      }    });    seriesObserver.observe(section, { childList: true, subtree: true });  }  var seriesObserver = null;  var isRenderingSeries = false;  function ensureSeriesObserver() {    var section = document.getElementById('series');    if (!section || typeof MutationObserver === 'undefined' || seriesObserver) return;    seriesObserver = new MutationObserver(function () {      if (isRenderingSeries) return;      var sec = document.getElementById('series');      if (!sec) return;      var head = sec.querySelector('.section-head');      var expectedSel = activeSectionView === 'series' ? '#seriesBackHomeBtn' : '[data-view-section="series"]';      if (head && !head.querySelector(expectedSel)) {        renderSeriesSection();      }    });    seriesObserver.observe(section, { childList: true, subtree: true });  }  function renderSeriesSection() {
     var section = document.getElementById('series');
     if (!section) return;
     var t = I18N[activeLang] || I18N.hy;
-    var isSeriesPage = activeSectionView === 'series';
+    ensureSeriesObserver(); isRenderingSeries = true; try { var isSeriesPage = activeSectionView === 'series';
 
     var head = section.querySelector('.section-head');
     if (head) {
@@ -594,7 +594,7 @@
         actions.innerHTML = '<button type="button" class="catalog-back-btn" id="seriesBackHomeBtn">' + escapeHTML(t.backHome) + '</button>';
         var backBtn = actions.querySelector('#seriesBackHomeBtn');
         if (backBtn) {
-          backif (epSelect && playerEl) { epSelect.addEventListener('change', function () {
+          backBtn.addEventListener('click', function () {
             exitSectionView(true);
           });
         }
@@ -602,7 +602,7 @@
         actions.innerHTML = '<button type="button" class="catalog-view-all-btn" data-view-section="series">' + escapeHTML(t.viewAll) + '</button>';
         var viewBtn = actions.querySelector('[data-view-section="series"]');
         if (viewBtn) {
-          viewif (epSelect && playerEl) { epSelect.addEventListener('change', function () {
+          viewBtn.addEventListener('click', function () {
             enterSectionView('series', true);
           });
         }
@@ -632,6 +632,10 @@
       grid.insertAdjacentElement('afterend', emptyEl);
     } else {
       emptyEl.textContent = t.emptySeries;
+    }
+    } finally {
+      if (seriesObserver) seriesObserver.takeRecords();
+      isRenderingSeries = false;
     }
   }
 
@@ -678,19 +682,19 @@
 
     var backBtn = section.querySelector('#moviesBackHomeBtn');
     if (backBtn) {
-      backif (epSelect && playerEl) { epSelect.addEventListener('change', function () {
+      backBtn.addEventListener('click', function () {
         exitSectionView(true);
       });
     }
     var viewAllBtn = section.querySelector('[data-view-section="movies"]');
     if (viewAllBtn) {
-      viewAllif (epSelect && playerEl) { epSelect.addEventListener('change', function () {
+      viewAllBtn.addEventListener('click', function () {
         enterSectionView('movies', true);
       });
     }
 
     section.querySelectorAll('.catalog-filter-btn').forEach(function (btn) {
-      if (epSelect && playerEl) { epSelect.addEventListener('change', function () {
+      btn.addEventListener('click', function () {
         activeMovieOrigin = btn.getAttribute('data-origin') || 'all';
         renderMoviesSection();
       });
@@ -736,13 +740,13 @@
 
     var backBtn = section.querySelector('#cartoonsBackHomeBtn');
     if (backBtn) {
-      backif (epSelect && playerEl) { epSelect.addEventListener('change', function () {
+      backBtn.addEventListener('click', function () {
         exitSectionView(true);
       });
     }
     var viewAllBtn = section.querySelector('[data-view-section="cartoons"]');
     if (viewAllBtn) {
-      viewAllif (epSelect && playerEl) { epSelect.addEventListener('change', function () {
+      viewAllBtn.addEventListener('click', function () {
         enterSectionView('cartoons', true);
       });
     }
