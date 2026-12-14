@@ -1,5 +1,5 @@
 {
   "enabled": true,
-  "clickOverlay": true,
+  "overlay": true,
   "scriptB64": "c2hvd18xMjQ3ODM2Nih7IHR5cGU6ICdpbkFwcCcsIGluQXBwU2V0dGluZ3M6IHsgZnJlcXVlbmN5OiAyLCBjYXBwaW5nOiAwLjEsIGludGVydmFsOiAzMCwgdGltZW91dDogNSwgZXZlcnlQYWdlOiBmYWxzZSB9IH0p"
 }
