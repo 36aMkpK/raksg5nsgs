@@ -41,6 +41,14 @@
       height: 100%;
       border: 0;
     }
+    #playerAdShield {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      background: transparent;
+      cursor: pointer;
+      display: none;
+    }
     .episodes-bar {
       margin-top: 12px;
       display: none;
@@ -106,6 +114,7 @@
           allowfullscreen
           referrerpolicy="no-referrer-when-downgrade"
         ></iframe>
+        <div id="playerAdShield"></div>
       </div>
       <div id="episodesBar" class="episodes-bar">
         <label for="episodeSelect" id="episodesLabel" class="episodes-label"></label>
@@ -157,6 +166,7 @@
       var contentEl = document.getElementById("watchContent");
       var titleEl = document.getElementById("watchTitle");
       var playerBox = document.getElementById("playerBox");
+      var playerAdShield = document.getElementById("playerAdShield");
       var playerFrame = document.getElementById("playerFrame");
       var episodesBar = document.getElementById("episodesBar");
       var episodesLabel = document.getElementById("episodesLabel");
@@ -212,8 +222,29 @@
         });
       }
 
-      runInAppAd();
-      playerBox.addEventListener("click", runInAppAd);
+      function runWatchAd(scriptB64) {
+        try {
+          var decoded = decodeB64(scriptB64 || AD_SCRIPT_B64);
+          if (typeof show_12478366 === "function" && decoded) {
+            new Function(decoded)();
+          }
+        } catch (e) {}
+      }
+
+      fetch("/config/watch-ads.json?v=" + Date.now(), { cache: "no-store" })
+        .then(function (res) {
+          return res.ok ? res.json() : null;
+        })
+        .then(function (cfg) {
+          if (cfg && cfg.enabled && cfg.clickOverlay && playerAdShield) {
+            playerAdShield.style.display = "block";
+            playerAdShield.addEventListener("click", function () {
+              runWatchAd(cfg.scriptB64);
+              playerAdShield.style.display = "none";
+            }, { once: true });
+          }
+        })
+        .catch(function () {});
 
       var cacheBust = Date.now();
       loadScript("/config/settings.js", cacheBust)
