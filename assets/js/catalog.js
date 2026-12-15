@@ -385,7 +385,7 @@
     if (isSafeHttpsUrl(safeUrl)) {
       return '<iframe src="' + escapeHTML(safeUrl.trim()) + '" ' +
         'allow="autoplay; fullscreen; picture-in-picture; encrypted-media" ' +
-        'allowfullscreen referrerpolicy="no-referrer-when-downgrade" loading="lazy"></iframe>';
+        'allowfullscreen webkitallowfullscreen mozallowfullscreen referrerpolicy="no-referrer-when-downgrade" loading="lazy"></iframe>';
     }
     return '<div class="catalog-modal-fallback">' + escapeHTML(noPlayerText) + '</div>';
   }
@@ -565,6 +565,7 @@
       '  </div>',
       '  <h1 class="catalog-watch-title">' + escapeHTML(title) + '</h1>',
       '  <div class="catalog-watch-player" id="catalogWatchPlayer">', renderPlayerHtml(initialUrl, t.noPlayer), '</div>',
+      '  <button type="button" class="catalog-back-btn" id="catalogWatchFullscreenBtn" style="margin-top:10px;">Մեծ էկրան</button>',
       shareHtml, episodesHtml,
       descHtml,
       metaItems.length ? '<div class="catalog-meta-grid">' + metaItems.join('') + '</div>' : '',
@@ -575,6 +576,21 @@
     if (window.HayerovCore && typeof window.HayerovCore.bindShareCopyButtons === 'function') { window.HayerovCore.bindShareCopyButtons(watchSection); } var backBtn = watchSection.querySelector('#catalogWatchBackBtn');
     if (backBtn) {
       backBtn.addEventListener('click', closeModal);
+    }
+    var fullscreenBtn = watchSection.querySelector('#catalogWatchFullscreenBtn');
+    var playerEl = watchSection.querySelector('#catalogWatchPlayer');
+    if (fullscreenBtn && playerEl) {
+      fullscreenBtn.addEventListener('click', function () {
+        var fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+        if (fsEl) {
+          if (document.exitFullscreen) { document.exitFullscreen(); }
+          else if (document.webkitExitFullscreen) { document.webkitExitFullscreen(); }
+        } else if (playerEl.requestFullscreen) {
+          playerEl.requestFullscreen();
+        } else if (playerEl.webkitRequestFullscreen) {
+          playerEl.webkitRequestFullscreen();
+        }
+      });
     }
 
     var descBox = watchSection.querySelector('#catalogWatchDescBox');
