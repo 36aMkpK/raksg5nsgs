@@ -41,7 +41,9 @@ window.HAYEROV_MOVIES = [
     ],
     "poster": "https://i.ibb.co/ycCbfh21/poster-148284-b8b69da19346.webp",
     "remotePoster": "https://i.ibb.co/ycCbfh21/poster-148284-b8b69da19346.webp",
-    "iframeB64": "aHR0cHM6Ly9mc3N0Lm9ubGluZS9lbWJlZC8xMTA1NTA4Lw=="
+    "iframeB64": "aHR0cHM6Ly9mc3N0Lm9ubGluZS9lbWJlZC8xMTA1NTA4Lw==",
+    "seoKeywords": "",
+    "seoDescription": ""
   },
   {
     "pageToken": "26107",
