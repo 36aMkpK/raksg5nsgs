@@ -297,7 +297,7 @@
       const streamUrl = output._streamUrl || "";
       delete output._streamUrl;
       delete output.streamB64;
-      output.streamParts = splitAndShuffleLink(streamUrl);
+      output.streamParts = splitAndShuffleLink(streamUrl); output.showOnHome = item.showOnHome !== false;
       if (output._iframeUrl !== undefined) {
         const iframeUrl = String(output._iframeUrl || "").trim();
         delete output._iframeUrl;
@@ -315,7 +315,7 @@
       const telegramUrl = output._telegramUrl || "";
       delete output._telegramUrl;
       delete output.telegramUrl;
-      output.telegramB64 = encodeB64(telegramUrl);
+      output.telegramB64 = encodeB64(telegramUrl); output.seoKeywords = item.seoKeywords || ""; output.seoDescription = item.seoDescription || "";
       if (output._iframeUrl !== undefined) {
         output.iframeB64 = encodeB64(output._iframeUrl);
         delete output._iframeUrl;
@@ -976,7 +976,7 @@
       makeTextArea("Iframe հղում (ըստ ցանկության)", "f-iframeUrl", old && (old._iframeUrl || (old.iframeB64 ? decodeB64(old.iframeB64) : old.iframeUrl) || ""), "https://... կամ <iframe src=\"...\">", "Կարող եք տեղադրել Iframe URL կամ <iframe src=\"...\"> կոդ։") +
       makeField("Նվագարկչի էջի հղում (playerUrl)", "f-playerUrl", old && old.playerUrl, "/pages/channels/news-tv.html", "Ավտոմատ թարմացվում է, երբ slug-ը փոխվում է կամ նոր ալիք է ստեղծվում։") +
       makeAssetField("Լոգո (URL կամ ներբեռնում)", "f-logo", old && old.logo, "channels", "logo") +
-      makeField("Արտաքին լոգոյի հղում (ըստ ցանկության)", "f-remote", old && old.remotePoster, "https://...") +
+      makeField("Արտաքին լոգոյի հղում (ըստ ցանկության)", "f-remote", old && old.remotePoster, "https://...") + makeCheckbox("Ցուցադրել գլխավոր էջում", "f-showOnHome", !old || old.showOnHome !== false) +
       '</div><div class="modal-note">Ալիքը կօգտագործի կայքում արդեն առկա ընդհանուր նվագարկչի էջը։</div>';
     openModal(old ? "Խմբագրել հեռուստաալիքը" : "Ավելացնել հեռուստաալիք", body, saveChannel, "channel", index);
   }
@@ -1014,7 +1014,7 @@
       makeField("Արտաքին շապիկի հղում", "f-remote-poster", old && old.remotePoster, "https://...") +
       makeField("Արտաքին լայն նկարի հղում", "f-remote-wide", old && old.remoteWide, "https://...") +
       makeTextArea("Telegram հղում", "f-telegram", telegramVal, "https://t." + "me/...", "Հղումը կոդավորվում է Base64 ձևաչափով։") +
-      makeCheckbox("Ցուցադրել գլխավոր էջում", "f-showOnHome", showOnHome) +
+      makeField("SEO Keywords", "f-seo-keywords", old && old.seoKeywords) + makeTextArea("SEO Description", "f-seo-description", old && old.seoDescription) + makeCheckbox("Ցուցադրել գլխավոր էջում", "f-showOnHome", showOnHome) +
       '<div class="field-block full-field">' +
         '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px;">' +
           '<label style="margin:0;">Սերիաներ (episodesList)</label>' +
@@ -1113,7 +1113,7 @@
         return (manualPlayerUrl.startsWith("/") || /^https?:\/\//i.test(manualPlayerUrl)) ? manualPlayerUrl : ("/" + manualPlayerUrl);
       })(),
       _streamUrl: stream,
-      _iframeUrl: iframeUrl
+      _iframeUrl: iframeUrl, showOnHome: $("f-showOnHome") ? $("f-showOnHome").checked : true
     });
 
     const previousChannels = state.channels.slice();
@@ -1301,7 +1301,7 @@
       makeField("Դերասաններ (ստորակետով բաժանված)", "m_actors", actorsStr),
       makeAssetField("Պաստառ (Poster URL կամ ներբեռնում)", "m_poster", item.poster || "", "assets/images/movies", "poster"),
       makeField("Iframe URL կամ <iframe src=\"...\">", "m_iframeUrl", iframeVal, "text", "https://..."),
-      makeCheckbox("Ցուցադրել գլխավոր էջում", "m_showOnHome", showOnHome)
+      makeField("SEO Keywords", "m_seoKeywords", item.seoKeywords || ""), makeTextArea("SEO Description", "m_seoDescription", item.seoDescription || ""), makeCheckbox("Ցուցադրել գլխավոր էջում", "m_showOnHome", showOnHome)
     ].join("") + '</div>';
 
     openModal(isNew ? "Ավելացնել ֆիլմ / մուլտֆիլմ" : "Խմբագրել ֆիլմը / մուլտֆիլմը", body, saveMovieFromModal, "movie", index);
@@ -1353,7 +1353,7 @@
         ru: $("m_country_ru").value.trim(),
         en: $("m_country_en").value.trim()
       },
-      director: $("m_director").value.trim(),
+      director: $("m_director").value.trim(), seoKeywords: $("m_seoKeywords") ? $("m_seoKeywords").value.trim() : "", seoDescription: $("m_seoDescription") ? $("m_seoDescription").value.trim() : "",
       actors: $("m_actors").value.split(",").map((s) => s.trim()).filter(Boolean),
       poster: $("m_poster").value.trim(), remotePoster: (() => { const pv = $("m_poster").value.trim(); const ch = !old || pv !== (old.poster || ""); if (ch) return /^https?:\/\//i.test(pv) ? pv : ""; return (old && old.remotePoster) || (/^https?:\/\//i.test(pv) ? pv : ""); })(),
       iframeB64: encodeB64(iframeUrl)
@@ -1431,7 +1431,7 @@
       wideBanner: $("f-wide").value.trim(),
       remotePoster: (() => { const pv = $("f-poster").value.trim(); const rp = $("f-remote-poster").value.trim(); const pCh = index == null || pv !== (old.poster || ""); const rpCh = index == null || rp !== (old.remotePoster || ""); if (pCh && !rpCh && /^https?:\/\//i.test(pv)) return pv; return rp; })(),
       remoteWide: $("f-remote-wide").value.trim(),
-      showOnHome: $("f-showOnHome") ? $("f-showOnHome").checked : true,
+      showOnHome: $("f-showOnHome") ? $("f-showOnHome").checked : true, seoKeywords: $("f-seo-keywords") ? $("f-seo-keywords").value.trim() : "", seoDescription: $("f-seo-description") ? $("f-seo-description").value.trim() : "",
       episodesList: episodesList,
       landingUrl: old.landingUrl || ("pages/landing/" + slug + ".html"),
       _telegramUrl: telegramUrl,
