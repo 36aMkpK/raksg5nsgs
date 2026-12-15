@@ -3,7 +3,7 @@
 
   var SUPPORTED_LANGS = ['hy', 'ru', 'en'];
   var DEFAULT_LANG = 'hy';
-  var SECTION_VIEW_KEYS = ['movies', 'series', 'cartoons'];
+  var SECTION_VIEW_KEYS = ['movies', 'series', 'cartoons', 'tv'];
   var activeLang = DEFAULT_LANG;
   var activeMovieOrigin = 'all';
   var activeSectionView = null;
@@ -518,7 +518,7 @@
       ? resolveSafeIframeUrl(episodes[defaultEpIdx])
       : resolveSafeIframeUrl(item);
 
-    var episodesHtml = '';
+    var shareUrl = item.landingUrl ? (function () { try { return new URL(item.landingUrl, window.location.origin).href; } catch (e) { return item.landingUrl; } })() : window.location.href; var shareHtml = (window.HayerovCore && typeof window.HayerovCore.buildShareMarkup === 'function') ? window.HayerovCore.buildShareMarkup(title, shareUrl) : ''; var episodesHtml = '';
     if (hasEpisodes) {
       var epOptions = episodes.map(function (ep, idx) {
         var selectedAttr = idx === defaultEpIdx ? ' selected' : '';
@@ -565,14 +565,14 @@
       '  </div>',
       '  <h1 class="catalog-watch-title">' + escapeHTML(title) + '</h1>',
       '  <div class="catalog-watch-player" id="catalogWatchPlayer">', renderPlayerHtml(initialUrl, t.noPlayer), '</div>',
-      episodesHtml,
+      shareHtml, episodesHtml,
       descHtml,
       metaItems.length ? '<div class="catalog-meta-grid">' + metaItems.join('') + '</div>' : '',
       '</div>',
       similarHtml
     ].join('');
 
-    var backBtn = watchSection.querySelector('#catalogWatchBackBtn');
+    if (window.HayerovCore && typeof window.HayerovCore.bindShareCopyButtons === 'function') { window.HayerovCore.bindShareCopyButtons(watchSection); } var backBtn = watchSection.querySelector('#catalogWatchBackBtn');
     if (backBtn) {
       backBtn.addEventListener('click', closeModal);
     }
@@ -677,7 +677,7 @@
       '</div>'
     ].join('');
 
-    var handleOpen = function () {
+    var handleOpen = function () { if ((item.type === 'movie' || item.type === 'cartoon') && item.landingUrl) { window.location.href = item.landingUrl; return; }
       if (item.type === 'series' && !hasEpisodes && !resolveSafeIframeUrl(item) && item.landingUrl) {
         window.location.href = item.landingUrl;
         return;
@@ -709,7 +709,7 @@
 
     if (watchSec) watchSec.style.display = isWatchMode ? '' : 'none';
     if (hero) hero.style.display = (isWatchMode || isSectionMode) ? 'none' : '';
-    if (channelsSec) channelsSec.style.display = (isWatchMode || isSectionMode) ? 'none' : '';
+    if (channelsSec) channelsSec.style.display = !isWatchMode && (!isSectionMode || activeSectionView === 'tv') ? '' : 'none';
     if (adSec) adSec.style.display = (isWatchMode || isSectionMode) ? 'none' : '';
     if (seriesSec) seriesSec.style.display = !isWatchMode && (!isSectionMode || activeSectionView === 'series') ? '' : 'none';
     if (moviesSec) moviesSec.style.display = !isWatchMode && (!isSectionMode || activeSectionView === 'movies') ? '' : 'none';
@@ -947,7 +947,7 @@
     }
   }
 
-  function renderAll() {
+  function renderChannelsSection() { var section = document.getElementById('channels'); if (!section) return; var t = I18N[activeLang] || I18N.hy; var isTvPage = activeSectionView === 'tv'; var head = section.querySelector('.section-head'); if (head) { var actions = head.querySelector('.catalog-head-actions'); if (!actions) { actions = document.createElement('div'); actions.className = 'catalog-head-actions'; head.appendChild(actions); } if (isTvPage) { actions.innerHTML = '<button type="button" class="catalog-back-btn" id="channelsBackHomeBtn">' + escapeHTML(t.backToList) + '</button>'; var backBtn = actions.querySelector('#channelsBackHomeBtn'); if (backBtn) { backBtn.addEventListener('click', function () { exitSectionView(true); }); } } else { actions.innerHTML = '<button type="button" class="catalog-view-all-btn" data-view-section="tv">' + escapeHTML(t.viewAll) + '</button>'; var viewBtn = actions.querySelector('[data-view-section="tv"]'); if (viewBtn) { viewBtn.addEventListener('click', function () { enterSectionView('tv', true); }); } } } var filterBtns = section.querySelectorAll('[data-channel-filter]'); filterBtns.forEach(function (btn) { if (btn.getAttribute('data-catalog-channel-bound') === '1') return; btn.setAttribute('data-catalog-channel-bound', '1'); btn.addEventListener('click', function () { filterBtns.forEach(function (b) { b.classList.remove('active'); }); btn.classList.add('active'); setTimeout(renderChannelsSection, 0); }); }); var activeFilterBtn = section.querySelector('[data-channel-filter].active'); var activeFilter = activeFilterBtn ? (activeFilterBtn.getAttribute('data-channel-filter') || 'all') : 'all'; var channelStack = section.querySelector('#channelStack'); if (channelStack && window.HayerovCore && typeof window.HayerovCore.renderStackedChannels === 'function') { if (!channelStack.classList.contains('channels-stack')) { channelStack.classList.add('channels-stack'); } var origChannels = window.HAYEROV_CHANNELS; if (!isTvPage && Array.isArray(origChannels)) { window.HAYEROV_CHANNELS = origChannels.filter(function (ch) { return ch && ch.showOnHome !== false; }); } try { window.HayerovCore.renderStackedChannels(channelStack, { filter: activeFilter }); } finally { if (!isTvPage) { window.HAYEROV_CHANNELS = origChannels; } } } } function renderAll() { renderChannelsSection();
     ensureSections();
     applySectionViewVisibility();
     renderSeriesSection();
