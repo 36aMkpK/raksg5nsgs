@@ -295,7 +295,7 @@
       '.catalog-watch-origin{background:rgba(229,9,20,0.16);border:1px solid rgba(229,9,20,0.4);color:#fff;font-size:12px;font-weight:600;padding:5px 12px;border-radius:999px;}',
       '.catalog-watch-title{font-size:clamp(20px,3vw,28px);font-weight:800;margin:0 0 16px;color:#fff;line-height:1.25;}',
       '.catalog-watch-player,.catalog-modal-player{position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:14px;overflow:hidden;margin-bottom:16px;border:1px solid rgba(255,255,255,0.08);}',
-      '.catalog-watch-player iframe,.catalog-modal-player iframe{width:100%;height:100%;border:0;display:block;}',
+      '.catalog-watch-player iframe,.catalog-modal-player iframe{width:100%;height:100%;border:0;display:block;}', '.catalog-watch-player:fullscreen,.catalog-watch-player:-webkit-full-screen{width:100vw;height:100vh;max-width:none;border-radius:0;border:0;}', '.catalog-watch-player.is-pseudo-fullscreen{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;aspect-ratio:auto!important;z-index:999999!important;border-radius:0!important;margin:0!important;border:0!important;}', '.catalog-fs-close{display:none;position:fixed;top:14px;right:14px;z-index:1000000;padding:8px 14px;border-radius:999px;background:rgba(0,0,0,0.78);color:#fff;border:1px solid rgba(255,255,255,0.28);font-weight:700;cursor:pointer;}', '.catalog-watch-player.is-pseudo-fullscreen .catalog-fs-close{display:inline-flex;align-items:center;gap:6px;}',
       '.catalog-modal-fallback{width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,0.75);font-size:14px;padding:20px;text-align:center;}',
       '.catalog-episodes-wrap{margin:12px 0 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;}',
       '.catalog-episodes-heading{font-size:13px;font-weight:600;color:rgba(255,255,255,0.78);white-space:nowrap;margin:0;}',
@@ -384,7 +384,7 @@
   function renderPlayerHtml(safeUrl, noPlayerText) {
     if (isSafeHttpsUrl(safeUrl)) {
       return '<iframe src="' + escapeHTML(safeUrl.trim()) + '" ' +
-        'allow="autoplay; fullscreen; picture-in-picture; encrypted-media" ' +
+        'allow="autoplay *; fullscreen *; picture-in-picture *; encrypted-media *" ' +
         'allowfullscreen webkitallowfullscreen mozallowfullscreen referrerpolicy="no-referrer-when-downgrade" loading="lazy"></iframe>';
     }
     return '<div class="catalog-modal-fallback">' + escapeHTML(noPlayerText) + '</div>';
@@ -579,18 +579,7 @@
     }
     var fullscreenBtn = watchSection.querySelector('#catalogWatchFullscreenBtn');
     var playerEl = watchSection.querySelector('#catalogWatchPlayer');
-    if (fullscreenBtn && playerEl) {
-      fullscreenBtn.addEventListener('click', function () {
-        var fsEl = document.fullscreenElement || document.webkitFullscreenElement;
-        if (fsEl) {
-          if (document.exitFullscreen) { document.exitFullscreen(); }
-          else if (document.webkitExitFullscreen) { document.webkitExitFullscreen(); }
-        } else if (playerEl.requestFullscreen) {
-          playerEl.requestFullscreen();
-        } else if (playerEl.webkitRequestFullscreen) {
-          playerEl.webkitRequestFullscreen();
-        }
-      });
+    if (fullscreenBtn && playerEl) { var playerWrap = playerEl; var togglePseudoFullscreen = function () { if (!playerWrap.querySelector('.catalog-fs-close')) { var closeFsBtn = document.createElement('button'); closeFsBtn.type = 'button'; closeFsBtn.className = 'catalog-fs-close'; closeFsBtn.textContent = '\u2715 \u0553\u0561\u056f\u0565\u056c'; closeFsBtn.addEventListener('click', function () { playerWrap.classList.remove('is-pseudo-fullscreen'); }); playerWrap.appendChild(closeFsBtn); } playerWrap.classList.toggle('is-pseudo-fullscreen'); }; fullscreenBtn.addEventListener('click', function () { if (playerWrap.classList.contains('is-pseudo-fullscreen')) { playerWrap.classList.remove('is-pseudo-fullscreen'); return; } var fsEl = document.fullscreenElement || document.webkitFullscreenElement; if (fsEl) { if (document.exitFullscreen) { document.exitFullscreen(); } else if (document.webkitExitFullscreen) { document.webkitExitFullscreen(); } return; } var req = playerWrap.requestFullscreen || playerWrap.webkitRequestFullscreen; if (typeof req === 'function') { try { var res = req.call(playerWrap); if (res && typeof res.catch === 'function') { res.catch(togglePseudoFullscreen); } } catch (e) { togglePseudoFullscreen(); } } else { togglePseudoFullscreen(); } });
     }
 
     var descBox = watchSection.querySelector('#catalogWatchDescBox');
