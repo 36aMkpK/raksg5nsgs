@@ -128,5 +128,46 @@ window.HAYEROV_MOVIES = [
     "poster": "https://i.ibb.co/fzG9Mfhm/lil.jpg",
     "remotePoster": "https://i.ibb.co/fzG9Mfhm/lil.jpg",
     "iframeB64": "aHR0cHM6Ly9mc3N0Lm9ubGluZS9lbWJlZC8xMTA1NjA2Lw=="
+  },
+  {
+    "pageToken": "21686",
+    "type": "cartoon",
+    "origin": "dubbed",
+    "status": "published",
+    "showOnHome": true,
+    "slug": "vayri-noloraki-mauglin",
+    "title": {
+      "hy": "Վայրի մոլորակի մաուգլին (2019)",
+      "ru": "",
+      "en": ""
+    },
+    "description": {
+      "hy": "Երկնաքարերի անկման մեջ հայտնված երիտասարդ հետազոտող Վիլլին հայտնվում է անհյատ մի մոլորակում։ Ռոբոտ Բաքի հետ նա պիտի գոյատևի այս մոլորակում, մինչ փրկարար առաքելությունից կվերադառնան նրա ծնողները։ Սակայն Բաքի մարտկոցը շատ արագ սպառվում է, ու Վիլլին պետք է նոր ընկերներ գտնի այս մոլորակում, որպեսզի կարողանա փրկել ռոբոտ ընկերոջն ու վերադառնա տուն։",
+      "ru": "",
+      "en": ""
+    },
+    "year": 2019,
+    "duration": "1:23:26",
+    "genre": {
+      "hy": "Մուլտֆիլմ, Արկածային",
+      "ru": "Мультфильм, Приключения",
+      "en": "Animation, Adventure"
+    },
+    "country": {
+      "hy": "Ֆրանսիա",
+      "ru": "",
+      "en": ""
+    },
+    "director": "Էրիկ Տոստի",
+    "actors": [
+      "Էդուարդ Բաեր",
+      "Բարբարա Տիսյե",
+      "Թիմոտե Ֆոն Դորպ",
+      "Մարի-Յուժենի Մարեշալ",
+      "Գիյոմ Լեբոն"
+    ],
+    "poster": "https://i.ibb.co/v4YRqCmK/gn.jpg",
+    "remotePoster": "https://i.ibb.co/v4YRqCmK/gn.jpg",
+    "iframeB64": "aHR0cHM6Ly9mc3N0Lm9ubGluZS9lbWJlZC8xMTA1NjEzLw=="
   }
 ];
