@@ -272,5 +272,52 @@ window.HAYEROV_MOVIES = [
     "remotePoster": "https://i.ibb.co/yGtCR1p/images.jpg",
     "iframeB64": "aHR0cHM6Ly9mc3N0Lm9ubGluZS9lbWJlZC8xMTA2MDM0Lw==",
     "landingUrl": "/pages/movies/sev-ayrin.html"
+  },
+  {
+    "pageToken": "21155",
+    "type": "movie",
+    "origin": "dubbed",
+    "status": "published",
+    "showOnHome": true,
+    "slug": "ansandznery",
+    "title": {
+      "hy": "Անսանձները | Ansandznery (2010)",
+      "ru": "",
+      "en": ""
+    },
+    "description": {
+      "hy": "Ֆիլմի գլխավոր հերոսները էլիտար վարձկանների մի խումբ են: Որոնք մի շարք խնդիրներ են լուծում: Ինչ-որ մեկը նրանց վարձում է, որ վերացնեն Գեներալ Գարզանին`Վիլենայի փոքր կղզու տիրակալին, որը գտնվում է Մեքսիկայի ծոցի եւ Հարավային Ամերիկայի արանք",
+      "ru": "",
+      "en": ""
+    },
+    "year": "",
+    "duration": "1ժ 36ր",
+    "genre": {
+      "hy": "Դրամա, Մարտաֆիլմ, Թրիլեր, Արկածային",
+      "ru": "Драма, Боевик, Триллер, Приключения",
+      "en": "Drama, Action, Thriller, Adventure"
+    },
+    "country": {
+      "hy": "ԱՄՆ",
+      "ru": "",
+      "en": ""
+    },
+    "director": "Սիլվեստր Ստալոնե",
+    "seoKeywords": "",
+    "seoDescription": "",
+    "actors": [
+      "Սիլվեստր Ստալոնե",
+      "Ջեյսոն Սթեթհեմ",
+      "Ջեթ Լի",
+      "Դոլֆ Լունդգրեն",
+      "Էրիկ Ռոբերտս",
+      "Ռենդի Կուտյուր",
+      "Թերի Քրյուս",
+      "Միքի Ռուրկ"
+    ],
+    "poster": "https://i.ibb.co/v6cpWXW7/81-Vl-Efa-ND-L-AC-UF1000-1000-QL80.jpg",
+    "remotePoster": "https://i.ibb.co/v6cpWXW7/81-Vl-Efa-ND-L-AC-UF1000-1000-QL80.jpg",
+    "iframeB64": "aHR0cHM6Ly9hNDIuZmlsZXZpZGVvMS5jb20vcmVtb3RlX2NvbnRyb2wucGhwP3RpbWU9MTc5NzQ0MjQ0MCZjdj00M2FiYzZjZTU2ZGRhM2Q3OWFkYTIxYmQzMjE1OWUyMiZscj0wJmN2Mj03MWZhYWU0NmQ4OWVlOGI4NmUzMGIzZmMyN2I1M2ExNCZmaWxlPSUyRnZpZGVvcyUyRjY1NDAwMCUyRjY1NDMxMSUyRjY1NDMxMV83MjBwLm1wNCZjdjM9YWQ1MzRmZjY2Zjc2YWY5Y2YxOTgyZTk3OTI0ZDg5MGUmY3Y0PTZiMWIxNGU2YzhlNjQwN2QyNzA5M2FhNWVkMjgyZTdi",
+    "landingUrl": "/pages/movies/ansandznery.html"
   }
 ];
