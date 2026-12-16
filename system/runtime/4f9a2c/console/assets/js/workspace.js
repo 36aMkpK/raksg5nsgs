@@ -1361,12 +1361,22 @@ async function buildMovieLandingFromTemplate(movieItem) {
 }
 
 async function updateSitemapXmlWithUrl(pageUrl) {
-  delete state.files["sitemap.xml"];
-  const file = await readFile("sitemap.xml", true);
-  if (!file || !file.text || file.text.includes(pageUrl)) return;
-  const entry = `  <url>\n    <loc>${pageUrl}</loc>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>\n</urlset>`;
-  const updated = file.text.replace("</urlset>", entry);
-  await saveText("sitemap.xml", updated, "Update sitemap.xml");
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      delete state.files["sitemap.xml"];
+      const file = await readFile("sitemap.xml", true);
+      if (!file || !file.text || file.text.includes(pageUrl)) return;
+      const entry = `  <url>\n    <loc>${pageUrl}</loc>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>\n</urlset>`;
+      const updated = file.text.replace("</urlset>", entry);
+      await saveText("sitemap.xml", updated, "Update sitemap.xml");
+      return;
+    } catch (err) {
+      if (attempt === 1) {
+        console.warn("Sitemap update skipped:", err && err.message ? err.message : err);
+        return;
+      }
+    }
+  }
 }
   async function saveMovieFromModal() {
     const index = state.editor.index;
