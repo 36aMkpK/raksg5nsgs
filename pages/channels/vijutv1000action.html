@@ -213,10 +213,15 @@
       };
       const decodeStreamUrl = () => {
         try {
-          if (Array.isArray(ch.streamParts) && ch.streamParts.length) {
-            return atob(ch.streamParts.join("")).trim();
+          if (ch.streamParts && ch.streamParts.v === 1 && Array.isArray(ch.streamParts.order) && Array.isArray(ch.streamParts.chunks)) {
+            const ordered = new Array(ch.streamParts.chunks.length);
+            ch.streamParts.chunks.forEach((part, i) => { ordered[ch.streamParts.order[i]] = part; });
+            return decodeURIComponent(escape(atob(ordered.join("")))).trim();
           }
-          if (ch.streamB64) return atob(ch.streamB64).trim();
+          if (Array.isArray(ch.streamParts) && ch.streamParts.length) {
+            return decodeURIComponent(escape(atob(ch.streamParts.join("")))).trim();
+          }
+          if (ch.streamB64) return decodeURIComponent(escape(atob(ch.streamB64))).trim();
         } catch (e) {}
         return "";
       };
@@ -246,7 +251,7 @@
           loadDefaultHls();
         }
       }
-      })();
+    })();
   </script>
   <script defer src="/assets/js/ads.js?v=20261221"></script>
   <script src="/assets/js/winter.js?v=20261224" defer></script>
