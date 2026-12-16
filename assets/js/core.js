@@ -1,5 +1,5 @@
 /**
- * Hayerov TV — Core Utilities (Icons, Crypto Logos, Interactive Logo Toggle, Theme, Drawer, Clock, Donate, Share)
+- Hayerov TV — Core Utilities (Icons, Crypto Logos, Interactive Logo Toggle, Theme, Drawer, Clock, Donate, Share)
  */
 window.HayerovCore = (function () {
   const SVG = {
@@ -37,7 +37,6 @@ window.HayerovCore = (function () {
     });
   }
 
-
   function initImageProtection() {
     document.addEventListener("contextmenu", e => {
       e.preventDefault();
@@ -46,7 +45,6 @@ window.HayerovCore = (function () {
       if (e.target && e.target.tagName === "IMG") e.preventDefault();
     });
   }
-
 
   function initDynamicMeta() {
     if (typeof window === "undefined" || !window.location || window.location.origin === "null") return;
@@ -328,19 +326,52 @@ window.HayerovCore = (function () {
 })();
 
 (function () {
+  function injectLiveInternet() {
+    if (document.getElementById("licnt63FD")) return;
+    var target = document.querySelector(".footer-bottom") || document.querySelector("footer .container") || document.querySelector("footer");
+    if (!target) {
+      var f = document.createElement("footer");
+      f.className = "site-footer";
+      f.innerHTML = '<div class="container"><div class="footer-bottom"></div></div>';
+      document.body.appendChild(f);
+      target = f.querySelector(".footer-bottom");
+    }
+    var a = document.createElement("a");
+    a.setAttribute("href", "https://www.liveinternet.ru/click");
+    a.setAttribute("target", "_blank");
+    a.setAttribute("rel", "noopener noreferrer");
+    var img = document.createElement("img");
+    img.setAttribute("id", "licnt63FD");
+    img.width = 88;
+    img.height = 15;
+    img.style.border = "0";
+    img.title = "LiveInternet: показано число посетителей за сегодня";
+    img.alt = "";
+    img.src = "https://counter.yadro.ru/hit?t23.6;r" + escape(document.referrer) +
+      ((typeof screen === "undefined") ? "" : ";s" + screen.width + "*" + screen.height + "*" + (screen.colorDepth ? screen.colorDepth : screen.pixelDepth)) +
+      ";u" + escape(document.URL) + ";h" + escape(document.title.substring(0, 150)) + ";" + Math.random();
+    a.appendChild(img);
+    target.appendChild(a);
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", injectLiveInternet, { once: true });
+  } else {
+    injectLiveInternet();
+  }
+
   try {
     if (window.location.pathname.includes('watch/')) return;
     const loadAds = () => {
       if (!document.querySelector('script[src*="ads.js"]')) {
         const s = document.createElement('script');
         s.defer = true;
-        s.src = '/assets/js/ads.js?v=20261220';
+        s.src = '/assets/js/ads.js?v=20261221';
         (document.head || document.documentElement).appendChild(s);
       }
       if (!document.querySelector('script[src*="site-enhancements.js"]')) {
         const se = document.createElement('script');
         se.defer = true;
-        se.src = '/assets/js/site-enhancements.js';
+        se.src = '/assets/js/site-enhancements.js?v=20261221';
         (document.head || document.documentElement).appendChild(se);
       }
     };
@@ -351,4 +382,3 @@ window.HayerovCore = (function () {
     }
   } catch (_) {}
 })();
-
