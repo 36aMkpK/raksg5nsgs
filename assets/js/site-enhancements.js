@@ -327,11 +327,11 @@
       panel.querySelectorAll(":scope > a.drawer-link").forEach(function (a) {
         var href = (a.getAttribute("href") || "").toLowerCase();
         if (
-          href === "#home" ||
-          href === "#series" ||
-          href === "#channels" ||
-          href === "#moviessection" ||
-          href === "#cartoonssection"
+          href.endsWith("#home") ||
+          href.endsWith("#series") ||
+          href.endsWith("#channels") ||
+          href.endsWith("#moviessection") ||
+          href.endsWith("#cartoonssection")
         ) {
           a.remove();
         }
