@@ -213,10 +213,15 @@
       };
       const decodeStreamUrl = () => {
         try {
-          if (Array.isArray(ch.streamParts) && ch.streamParts.length) {
-            return atob(ch.streamParts.join("")).trim();
+          if (ch.streamParts && ch.streamParts.v === 1 && Array.isArray(ch.streamParts.order) && Array.isArray(ch.streamParts.chunks)) {
+            const ordered = new Array(ch.streamParts.chunks.length);
+            ch.streamParts.chunks.forEach((part, i) => { ordered[ch.streamParts.order[i]] = part; });
+            return decodeURIComponent(escape(atob(ordered.join("")))).trim();
           }
-          if (ch.streamB64) return atob(ch.streamB64).trim();
+          if (Array.isArray(ch.streamParts) && ch.streamParts.length) {
+            return decodeURIComponent(escape(atob(ch.streamParts.join("")))).trim();
+          }
+          if (ch.streamB64) return decodeURIComponent(escape(atob(ch.streamB64))).trim();
         } catch (e) {}
         return "";
       };
@@ -242,7 +247,7 @@
               else renderChannelIframe(streamUrl);
             })
             .catch(() => renderChannelIframe(streamUrl));
-          } else {
+        } else {
           loadDefaultHls();
         }
       }
