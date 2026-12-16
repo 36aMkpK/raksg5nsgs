@@ -243,7 +243,7 @@ window.HAYEROV_MOVIES = [
       "ru": "",
       "en": ""
     },
-    "year": "",
+    "year": 2021,
     "duration": "1ժ 55ր",
     "genre": {
       "hy": "Մարտաֆիլմ, Արկածային, Ֆանտաստիկա",
