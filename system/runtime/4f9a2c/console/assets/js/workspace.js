@@ -1361,6 +1361,7 @@ async function buildMovieLandingFromTemplate(movieItem) {
 }
 
 async function updateSitemapXmlWithUrl(pageUrl) {
+  delete state.files["sitemap.xml"];
   const file = await readFile("sitemap.xml", true);
   if (!file || !file.text || file.text.includes(pageUrl)) return;
   const entry = `  <url>\n    <loc>${pageUrl}</loc>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>\n</urlset>`;
