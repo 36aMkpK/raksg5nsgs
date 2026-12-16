@@ -225,5 +225,52 @@ window.HAYEROV_MOVIES = [
     "remotePoster": "https://i.ibb.co/1Ybw1s4R/MV5-BNTZk-Mm-Ri-Y2-Et-OTlj-ZS00-Mj-Jj-LWFi-NDQt-Nj-Ew-YWE0-NWNk-Yj-I4-Xk-Ey-Xk-Fqc-Gc-V1-FMjpg-UX1000.jpg",
     "iframeB64": "aHR0cHM6Ly9mc3N0Lm9ubGluZS9lbWJlZC8xMTA2MDMxLw==",
     "landingUrl": "/pages/movies/sptak-tan-grohy.html"
+  },
+  {
+    "pageToken": "89168",
+    "type": "movie",
+    "origin": "dubbed",
+    "status": "published",
+    "showOnHome": true,
+    "slug": "sev-ayrin",
+    "title": {
+      "hy": "Սև Այրին | Sev ayrin (2021)",
+      "ru": "",
+      "en": ""
+    },
+    "description": {
+      "hy": "«Կապիտան Ամերիկա. Քաղաքացիական պատերազմ» ֆիլմի իրադարձություններից հետո Նատաշա Ռոմանոֆը՝ Սև այրին, հայտնվում է փախուստի մեջ և ստիպված է առերեսվել իր անցյալի ամենամութ էջերին: Երբ ի հայտ է գալիս նրա անցյալի հետ կապված վտանգավոր դավադրություն, Նատաշան միավորվում է իր հին «ընտանիքի»՝ Ելենայի, Ալեքսեյի և Մելինայի հետ՝ վերջնականապես կործանելու «Կարմիր սենյակ» ծրագիրը և կանգնեցնելու իրեն հետապնդող անկասելի ուժին:",
+      "ru": "",
+      "en": ""
+    },
+    "year": "",
+    "duration": "1ժ 55ր",
+    "genre": {
+      "hy": "Մարտաֆիլմ, Արկածային, Ֆանտաստիկա",
+      "ru": "Боевик, Приключения, Фантастика",
+      "en": "Action, Adventure, Sci-Fi"
+    },
+    "country": {
+      "hy": "ԱՄՆ",
+      "ru": "",
+      "en": ""
+    },
+    "director": "",
+    "seoKeywords": "",
+    "seoDescription": "",
+    "actors": [
+      "Սքարլեթ Յոհանսոն",
+      "Ֆլորենս Պյու",
+      "Դեյվիդ Հարբոր",
+      "Ռեյչել Ուայզ",
+      "Ռեյ Ուինսթոն",
+      "Օլգա Կուրիլենկո",
+      "Օ-Թի Ֆագբենլե",
+      "Ուիլյամ Հըրթ"
+    ],
+    "poster": "https://i.ibb.co/yGtCR1p/images.jpg",
+    "remotePoster": "https://i.ibb.co/yGtCR1p/images.jpg",
+    "iframeB64": "aHR0cHM6Ly9mc3N0Lm9ubGluZS9lbWJlZC8=",
+    "landingUrl": "/pages/movies/sev-ayrin.html"
   }
 ];
