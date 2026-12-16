@@ -270,7 +270,7 @@ window.HAYEROV_MOVIES = [
     ],
     "poster": "https://i.ibb.co/yGtCR1p/images.jpg",
     "remotePoster": "https://i.ibb.co/yGtCR1p/images.jpg",
-    "iframeB64": "aHR0cHM6Ly9mc3N0Lm9ubGluZS9lbWJlZC8=",
+    "iframeB64": "aHR0cHM6Ly9mc3N0Lm9ubGluZS9lbWJlZC8xMTA2MDM0Lw==",
     "landingUrl": "/pages/movies/sev-ayrin.html"
   }
 ];
