@@ -174,6 +174,9 @@ window.HAYEROV_MOVIES = [
     ],
     "poster": "https://i.ibb.co/v4YRqCmK/gn.jpg",
     "remotePoster": "https://i.ibb.co/v4YRqCmK/gn.jpg",
-    "iframeB64": "aHR0cHM6Ly9mc3N0Lm9ubGluZS9lbWJlZC8xMTA1NjEzLw=="
+    "iframeB64": "aHR0cHM6Ly9mc3N0Lm9ubGluZS9lbWJlZC8xMTA1NjEzLw==",
+    "seoKeywords": "",
+    "seoDescription": "",
+    "landingUrl": "/pages/movies/vayri-noloraki-mauglin.html"
   }
 ];
