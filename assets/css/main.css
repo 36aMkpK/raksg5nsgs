@@ -133,7 +133,7 @@ a { color: inherit; text-decoration: none; }
 .drawer-overlay.open .drawer-panel { transform: translateX(0); }
 .drawer-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
 .drawer-link {
-  display: flex; align-items: center; justify-content: space-between;
+  display: flex; align-items: center; justify-content: space-between; min-height: 44px; box-sizing: border-box;
   padding: 12px 14px; border-radius: 10px; background: rgba(255, 255, 255, 0.03);
   border: 1px solid var(--border); font-size: 13px; font-weight: 700; transition: 0.2s; width: 100%; color: inherit; font-family: inherit; text-align: left; cursor: pointer;
 }
