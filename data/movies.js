@@ -317,7 +317,7 @@ window.HAYEROV_MOVIES = [
     ],
     "poster": "https://i.ibb.co/v6cpWXW7/81-Vl-Efa-ND-L-AC-UF1000-1000-QL80.jpg",
     "remotePoster": "https://i.ibb.co/v6cpWXW7/81-Vl-Efa-ND-L-AC-UF1000-1000-QL80.jpg",
-    "iframeB64": "aHR0cHM6Ly9hNDIuZmlsZXZpZGVvMS5jb20vcmVtb3RlX2NvbnRyb2wucGhwP3RpbWU9MTc5NzQ0MjQ0MCZjdj00M2FiYzZjZTU2ZGRhM2Q3OWFkYTIxYmQzMjE1OWUyMiZscj0wJmN2Mj03MWZhYWU0NmQ4OWVlOGI4NmUzMGIzZmMyN2I1M2ExNCZmaWxlPSUyRnZpZGVvcyUyRjY1NDAwMCUyRjY1NDMxMSUyRjY1NDMxMV83MjBwLm1wNCZjdjM9YWQ1MzRmZjY2Zjc2YWY5Y2YxOTgyZTk3OTI0ZDg5MGUmY3Y0PTZiMWIxNGU2YzhlNjQwN2QyNzA5M2FhNWVkMjgyZTdi",
+    "iframeB64": "aHR0cHM6Ly9vay5ydS92aWRlb2VtYmVkLzQ0MTY4MzgyNDA5MjE=",
     "landingUrl": "/pages/movies/ansandznery.html"
   }
 ];
