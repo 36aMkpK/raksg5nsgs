@@ -267,7 +267,7 @@
     document.body.style.overflow = "";
   }
 
-  function handleNavClick(item, e) {
+ function handleNavClick(item, e) {
     if (e) e.preventDefault();
     closeDrawer();
 
@@ -277,7 +277,11 @@
         return;
       }
       var targetEl = document.querySelector(item.target);
-      if (targetEl) targetEl.scrollIntoView({ behavior: "smooth", block: "start" });
+      if (targetEl) {
+        targetEl.scrollIntoView({ behavior: "smooth", block: "start" });
+      } else {
+        window.location.href = "/" + item.href;
+      }
       return;
     }
 
@@ -288,14 +292,21 @@
     }
 
     if (item.key === "home") {
+      if (!document.querySelector("#series") && !document.querySelector("#channels")) {
+        window.location.href = "/" + item.href;
+        return;
+      }
       window.scrollTo({ top: 0, behavior: "smooth" });
       return;
     }
 
     var chanEl = document.querySelector(item.target);
-    if (chanEl) chanEl.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (chanEl) {
+      chanEl.scrollIntoView({ behavior: "smooth", block: "start" });
+    } else {
+      window.location.href = "/" + item.href;
+    }
   }
-
   function ensureDrawerNav() {
     var panel = document.querySelector(".drawer-panel");
     var nav = document.querySelector(".drawer-nav");
