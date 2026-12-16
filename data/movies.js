@@ -43,7 +43,8 @@ window.HAYEROV_MOVIES = [
     "remotePoster": "https://i.ibb.co/ycCbfh21/poster-148284-b8b69da19346.webp",
     "iframeB64": "aHR0cHM6Ly9mc3N0Lm9ubGluZS9lbWJlZC8xMTA1NTA4Lw==",
     "seoKeywords": "",
-    "seoDescription": ""
+    "seoDescription": "",
+    "landingUrl": "/pages/movies/glxavor-hersoy.html"
   },
   {
     "pageToken": "26107",
