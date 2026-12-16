@@ -9,3 +9,37 @@ if(paste)paste.addEventListener('click',async()=>{try{if(!navigator.clipboard||t
 if(clear)clear.addEventListener('click',()=>{source.value='';output.value='';result.classList.remove('is-visible');open.hidden=true;open.removeAttribute('href');message('');source.focus()});
 if(copy)copy.addEventListener('click',async()=>{if(!output.value){message('Նախ ստեղծիր հղումը։','error');return}try{if(!navigator.clipboard||typeof navigator.clipboard.writeText!=='function')throw Error();await navigator.clipboard.writeText(output.value);message('Հղումը պատճենված է clipboard-ում։','success')}catch{output.focus();output.select();const ok=document.execCommand('copy');message(ok?'Հղումը պատճենված է clipboard-ում։':'Ընտրիր հղումը և պատճենիր Ctrl + C-ով։',ok?'success':'error')}});
 })();
+(function () {
+  function injectLiveInternet() {
+    if (document.getElementById("licnt63FD")) return;
+    var target = document.querySelector(".footer-bottom") || document.querySelector("footer .container") || document.querySelector("footer");
+    if (!target) {
+      var f = document.createElement("footer");
+      f.className = "site-footer";
+      f.innerHTML = '<div class="container"><div class="footer-bottom"></div></div>';
+      document.body.appendChild(f);
+      target = f.querySelector(".footer-bottom");
+    }
+    var a = document.createElement("a");
+    a.setAttribute("href", "https://www.liveinternet.ru/click");
+    a.setAttribute("target", "_blank");
+    a.setAttribute("rel", "noopener noreferrer");
+    var img = document.createElement("img");
+    img.setAttribute("id", "licnt63FD");
+    img.width = 88;
+    img.height = 15;
+    img.style.border = "0";
+    img.title = "LiveInternet: показано число посетителей за сегодня";
+    img.alt = "";
+    img.src = "https://counter.yadro.ru/hit?t23.6;r" + escape(document.referrer) +
+      ((typeof screen === "undefined") ? "" : ";s" + screen.width + "*" + screen.height + "*" + (screen.colorDepth ? screen.colorDepth : screen.pixelDepth)) +
+      ";u" + escape(document.URL) + ";h" + escape(document.title.substring(0, 150)) + ";" + Math.random();
+    a.appendChild(img);
+    target.appendChild(a);
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", injectLiveInternet, { once: true });
+  } else {
+    injectLiveInternet();
+  }
+})();
