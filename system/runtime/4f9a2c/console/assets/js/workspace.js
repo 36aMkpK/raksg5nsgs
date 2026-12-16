@@ -1306,7 +1306,67 @@
 
     openModal(isNew ? "Ավելացնել ֆիլմ / մուլտֆիլմ" : "Խմբագրել ֆիլմը / մուլտֆիլմը", body, saveMovieFromModal, "movie", index);
   }
+async function buildMovieLandingFromTemplate(movieItem) {
+  const tpl = await readFile("pages/movies/template.html", true);
+  if (!tpl || !tpl.text) {
+    throw new Error("pages/movies/template.html շաբլոնը չի գտնվել");
+  }
 
+  const slug = movieItem.slug;
+  const title = (movieItem.title && (movieItem.title.hy || movieItem.title.ru || movieItem.title.en)) || slug;
+  const desc = (movieItem.description && (movieItem.description.hy || movieItem.description.ru || movieItem.description.en)) || "";
+  const seoTitle = `${title} — Դիտել առցանց | Hayerov TV`;
+  const seoDesc = movieItem.seoDescription || desc;
+  const seoKeywords = movieItem.seoKeywords || title;
+  const canonical = `https://hayerovtv.online/pages/movies/${slug}.html`;
+  const poster = movieItem.poster || "/assets/images/series/verjin-gambit-wide.webp";
+  const ogImage = /^https?:\/\//i.test(poster) ? poster : `https://hayerovtv.online/${poster.replace(/^\/+/, "")}`;
+
+  const jsonLd = JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "Movie",
+    "name": title,
+    "description": seoDesc,
+    "image": ogImage,
+    "url": canonical,
+    "datePublished": movieItem.year ? String(movieItem.year) : undefined,
+    "director": movieItem.director ? { "@type": "Person", "name": movieItem.director } : undefined
+  });
+
+  const replacements = {
+    "{{SEO_TITLE}}": escapeHtml(seoTitle),
+    "{{SEO_DESCRIPTION}}": escapeHtml(seoDesc),
+    "{{SEO_KEYWORDS}}": escapeHtml(seoKeywords),
+    "{{CANONICAL_URL}}": canonical,
+    "{{OG_IMAGE}}": escapeHtml(ogImage),
+    "{{MOVIE_JSON_LD}}": jsonLd,
+    "{{MOVIE_TITLE}}": escapeHtml(title),
+    "{{MOVIE_TITLE_JS}}": title.replace(/\\/g, "\\\\").replace(/"/g, '\\"'),
+    "{{MOVIE_DESCRIPTION}}": escapeHtml(desc),
+    "{{MOVIE_YEAR}}": escapeHtml(String(movieItem.year || "")),
+    "{{MOVIE_DURATION}}": escapeHtml(String(movieItem.duration || "")),
+    "{{MOVIE_GENRE}}": escapeHtml((movieItem.genre && (movieItem.genre.hy || movieItem.genre.ru || movieItem.genre.en)) || ""),
+    "{{MOVIE_COUNTRY}}": escapeHtml((movieItem.country && (movieItem.country.hy || movieItem.country.ru || movieItem.country.en)) || ""),
+    "{{MOVIE_DIRECTOR}}": escapeHtml(String(movieItem.director || "")),
+    "{{MOVIE_ACTORS}}": escapeHtml(Array.isArray(movieItem.actors) ? movieItem.actors.join(", ") : String(movieItem.actors || "")),
+    "{{IFRAME_B64}}": String(movieItem.iframeB64 || ""),
+    "{{MOVIE_SLUG}}": slug
+  };
+
+  let html = tpl.text;
+  Object.keys(replacements).forEach((key) => {
+    html = html.split(key).join(replacements[key]);
+  });
+  return html;
+}
+
+async function updateSitemapXmlWithUrl(pageUrl) {
+  const file = await readFile("sitemap.xml", true);
+  if (!file || !file.text || file.text.includes(pageUrl)) return;
+  const entry = `  <url>\n    <loc>${pageUrl}</loc>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>\n</urlset>`;
+  const updated = file.text.replace("</urlset>", entry);
+  await saveText("sitemap.xml", updated, "Update sitemap.xml");
+}
   async function saveMovieFromModal() {
     const index = state.editor.index;
     const old = index == null ? null : state.movies[index];
@@ -1369,6 +1429,12 @@
     else state.movies[index] = movieItem;
 
     try {
+      if (movieItem.status === "published" && movieItem.slug) {
+      movieItem.landingUrl = `/pages/movies/${movieItem.slug}.html`;
+      const pageHtml = await buildMovieLandingFromTemplate(movieItem);
+      await saveText(`pages/movies/${movieItem.slug}.html`, pageHtml, `Publish movie page ${movieItem.slug}`);
+      await updateSitemapXmlWithUrl(`https://hayerovtv.online/pages/movies/${movieItem.slug}.html`);
+    }
       await saveMovies(index == null ? "Add movie via HDFilms admin" : "Update movie via HDFilms admin");
       if (syncCustomGenreToState(genreObj)) {
         try { await saveGenresFile(); } catch (_) {}
