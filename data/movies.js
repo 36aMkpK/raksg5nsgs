@@ -88,7 +88,10 @@ window.HAYEROV_MOVIES = [
     ],
     "poster": "https://i.ibb.co/LzhFZ1FS/30707525-1662232580563749-6790641619109412864-n.jpg",
     "remotePoster": "https://i.ibb.co/LzhFZ1FS/30707525-1662232580563749-6790641619109412864-n.jpg",
-    "iframeB64": "aHR0cHM6Ly9mc3N0Lm9ubGluZS9lbWJlZC8xMTA1NTE2Lw=="
+    "iframeB64": "aHR0cHM6Ly9mc3N0Lm9ubGluZS9lbWJlZC8xMTA1NTE2Lw==",
+    "seoKeywords": "",
+    "seoDescription": "",
+    "landingUrl": "/pages/movies/vrijarunery-verjnaxax.html"
   },
   {
     "pageToken": "36865",
