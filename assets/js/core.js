@@ -1,5 +1,5 @@
 /**
-- Hayerov TV — Core Utilities (Icons, Crypto Logos, Interactive Logo Toggle, Theme, Drawer, Clock, Donate, Share)
+ * Hayerov TV — Core Utilities (Icons, Crypto Logos, Interactive Logo Toggle, Theme, Drawer, Clock, Donate, Share)
  */
 window.HayerovCore = (function () {
   const SVG = {
@@ -37,6 +37,7 @@ window.HayerovCore = (function () {
     });
   }
 
+
   function initImageProtection() {
     document.addEventListener("contextmenu", e => {
       e.preventDefault();
@@ -45,6 +46,7 @@ window.HayerovCore = (function () {
       if (e.target && e.target.tagName === "IMG") e.preventDefault();
     });
   }
+
 
   function initDynamicMeta() {
     if (typeof window === "undefined" || !window.location || window.location.origin === "null") return;
