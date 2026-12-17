@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Armenian:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/workspace.css?v=20261224">
-  <script src="assets/js/workspace.js?v=20261224b" defer></script>
+  <script src="assets/js/admin-loader.js?v=20261218a" defer></script>
   <style>:root{color-scheme:dark;--bg:#0a0a0c;--surface:#141418;--surface-2:#1b1b21;--surface-3:#24242c;--line:rgba(255,255,255,.09);--text:#f4f4f6;--muted:#a1a1aa;--muted-2:#71717a;--accent:#ff4d1c;--accent-2:#e50914;--radius:16px}[hidden]{display:none!important}html,body{max-width:100%;overflow-x:hidden;background:var(--bg);color:var(--text)}#loginView.login-view{min-height:100vh;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px 16px;background:radial-gradient(circle at 50% 0%,rgba(229,9,20,.18),transparent 52%),radial-gradient(circle at 85% 90%,rgba(255,77,28,.12),transparent 45%),#0a0a0c}#loginView .login-card{width:min(100%,420px);background:#141418;border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:32px 28px;box-shadow:0 28px 80px rgba(0,0,0,.72),0 0 0 1px rgba(229,9,20,.08);display:flex;flex-direction:column;gap:14px}#loginView .login-brand{display:flex;align-items:center;gap:12px;margin-bottom:4px}.brand-mark{background:linear-gradient(135deg,#e50914,#ff551c)!important;color:#fff!important;box-shadow:0 8px 22px rgba(229,9,20,.35)}#loginView h1{margin:0;font-size:1.65rem;font-weight:800;letter-spacing:-.02em;color:#fff}#loginView .field-label{display:block;margin-top:2px;margin-bottom:-6px;font-size:13px;font-weight:600;color:var(--muted)}.text-input,.code-input,.search-input,select.text-input,textarea.text-input{background:#0a0a0c!important;border:1px solid rgba(255,255,255,.12)!important;color:var(--text)!important;border-radius:11px!important;transition:border-color .2s ease,box-shadow .2s ease}.text-input:focus,.code-input:focus,.search-input:focus,select.text-input:focus,textarea.text-input:focus{outline:none;border-color:var(--accent)!important;box-shadow:0 0 0 3px rgba(255,77,28,.2)!important}.btn-primary{background:linear-gradient(135deg,#e50914,#ff551c)!important;border:0!important;color:#fff!important;font-weight:700!important;box-shadow:0 10px 26px rgba(229,9,20,.3)!important}.btn-primary:hover:not(:disabled){filter:brightness(1.08)}.btn-secondary,.btn-quiet{background:#1b1b21!important;border:1px solid rgba(255,255,255,.12)!important;color:var(--text)!important}.eyebrow,.top-overline{color:#ff6b3d!important}#appView.app-shell{display:flex;min-height:100vh;width:100%;max-width:100%;overflow-x:hidden;background:#0a0a0c}#appView .sidebar{width:264px;flex-shrink:0;background:#141418;border-right:1px solid rgba(255,255,255,.08);display:flex;flex-direction:column;z-index:60}#appView .nav-item.active{background:linear-gradient(90deg,rgba(229,9,20,.22),rgba(255,77,28,.08))!important;border-color:rgba(255,77,28,.35)!important;color:#fff!important}#appView .main-area{flex:1;min-width:0;width:100%;padding:24px;background:radial-gradient(circle at top right,rgba(229,9,20,.07),transparent 45%),#0a0a0c}#appView .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#141418;border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:14px 18px;margin-bottom:20px}.topbar-left{display:flex;align-items:center;gap:12px;min-width:0}.console-menu-btn{display:none;align-items:center;justify-content:center;width:42px;height:42px;border-radius:11px;background:#1b1b21;border:1px solid rgba(255,255,255,.14);color:#f4f4f6;font-size:20px;line-height:1;flex-shrink:0}.console-menu-btn:hover{border-color:rgba(255,77,28,.5);color:#fff}.sidebar-backdrop{display:none;position:fixed;inset:0;z-index:55;background:rgba(0,0,0,.68);backdrop-filter:blur(4px)}.sidebar-backdrop.is-open{display:block}.content-card,.stat-card,.repo-card{background:#141418!important;border:1px solid rgba(255,255,255,.08)!important}.table-wrap{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}#modalOverlay{position:fixed;inset:0;z-index:80;max-height:90vh;margin:auto;overflow-y:auto;display:grid;place-items:center;padding:16px;background:rgba(6,6,8,.82);backdrop-filter:blur(8px)}#modalOverlay .edit-modal{width:min(100%,720px);max-height:90vh;overflow-y:auto;background:#141418;border:1px solid rgba(255,255,255,.12);border-radius:18px;box-shadow:0 28px 90px rgba(0,0,0,.8)}#consoleSidebar .nav,#consoleSidebar .side-nav{display:flex!important;flex-direction:column!important;gap:6px!important;overflow-x:hidden!important}@media(max-width:1023px){#consoleSidebar .collapse-btn,#consoleSidebar .sidebar-collapse,#consoleSidebar .sidebar-toggle,#consoleSidebar [data-collapse],.collapse-btn,.sidebar-collapse,.sidebar-toggle,[data-collapse],.back-btn,.sidebar-back{display:none!important}.console-menu-btn{display:inline-flex}#appView .sidebar{position:fixed;top:0;left:0;bottom:0;width:min(280px,84vw);height:100vh;overflow-y:auto;transform:translateX(-105%);transition:transform .25s ease;box-shadow:18px 0 50px rgba(0,0,0,.7)}#appView .sidebar.is-open{transform:translateX(0)}#appView .main-area{padding:16px;width:100%}}@media(max-width:767px){#appView .main-area{padding:12px}#appView .topbar{padding:12px 14px}.section-toolbar{flex-direction:column;align-items:stretch;gap:12px}.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}.dashboard-grid,.form-grid{grid-template-columns:1fr!important}#modalOverlay{padding:10px}}@media(max-width:479px){#loginView .login-card{padding:24px 18px}.stats-grid{grid-template-columns:1fr!important}.top-actions{width:100%;justify-content:space-between}}</style></head>
 <body>
   <section id="loginView" class="login-view">
@@ -27,120 +27,6 @@
     </div>
   </section>
 
-  <div id="appView" class="app-shell" hidden>
-    <div id="sidebarBackdrop" class="sidebar-backdrop" aria-hidden="true"></div><aside id="consoleSidebar" class="sidebar">
-      <div class="side-brand">
-        <span class="brand-mark">H</span>
-        <div><strong>Hayerov TV</strong><small>ADMIN PANEL</small></div>
-      </div>
-      <div class="side-caption">ԿԱՌԱՎԱՐՈՒՄ</div>
-      <nav class="side-nav" aria-label="Կառավարման բաժիններ">
-        <button class="nav-item active" data-tab="dashboard"><span class="nav-icon">▦</span> Գլխավոր վահանակ</button>
-        <button class="nav-item" data-tab="channels"><span class="nav-icon">▣</span> Հեռուստաալիքներ <span id="channelNavCount" class="nav-count">0</span></button>
-        <button class="nav-item" data-tab="series"><span class="nav-icon">▤</span> Սերիալներ <span id="seriesNavCount" class="nav-count">0</span></button>
-        <button class="nav-item" data-tab="movies"><span class="nav-icon">▶</span> Ֆիլմեր և Մուլտֆիլմեր</button>
-        <button class="nav-item" data-tab="schedule"><span class="nav-icon">◷</span> Ժամանակացույց</button>
-        <button class="nav-item" data-tab="watchpages"><span class="nav-icon">🔒</span> Տելեգրամ / Գաղտնի էջեր</button>
-      </nav>
-      <div class="side-caption side-caption-spaced">ԿԱՅՔԻ ԿԱՐԳԱՎՈՐՈՒՄՆԵՐ</div>
-      <nav class="side-nav">
-        <button class="nav-item" data-tab="donations"><span class="nav-icon">♡</span> Նվիրատվություններ</button>
-        <button class="nav-item" data-tab="settings"><span class="nav-icon">⚙</span> Հիմնական կարգավորումներ</button>
-        <button class="nav-item" data-tab="seo"><span class="nav-icon">◎</span> SEO կարգավորումներ</button>
-      </nav>
-      <div class="sidebar-bottom">
-        <div class="repo-card"><span class="status-dot"></span><div><b>Կապակցված է</b><small>Անվտանգ կապ · HTTPS</small></div></div>
-        <button id="disconnectBtn" class="disconnect-btn" type="button">Դուրս գալ <span>↗</span></button>
-      </div>
-    </aside>
-
-    <main class="main-area">
-      <header class="topbar">
-        <div class="topbar-left"><button id="consoleMenuBtn" class="console-menu-btn" type="button" aria-label="Բացել մենյուն" aria-controls="consoleSidebar" aria-expanded="false">☰</button><div><div class="top-overline">Hayerov TV / ADMIN</div><h1 id="pageTitle">Գլխավոր վահանակ</h1></div></div>
-        <div class="top-actions">
-          <span class="branch-pill"><span class="status-dot"></span> main</span>
-          <button id="refreshBtn" class="btn btn-quiet" type="button">↻ <span>Թարմացնել</span></button>
-        </div>
-      </header>
-
-      <div id="globalNotice" class="global-notice" hidden></div>
-
-      <section class="panel active" data-panel="dashboard">
-        <div class="welcome-row"><div><div class="eyebrow">ԲԱՐԻ ԳԱԼՈՒՍՏ</div><h2>Բովանդակության կենտրոն</h2><p class="muted">Կառավարեք կայքի սերիալները, հեռուստաալիքները և հիմնական տվյալները մեկ տեղից։</p></div><div class="last-sync"><span class="status-dot"></span><span id="syncLabel">Տվյալները բեռնված են</span></div></div>
-        <div class="stats-grid">
-          <article class="stat-card"><div class="stat-top"><span>Հեռուստաալիքներ</span><span class="stat-icon">▣</span></div><strong id="statChannels">—</strong><small>Կայքի ալիքների ցանկում</small></article>
-          <article class="stat-card"><div class="stat-top"><span>Սերիալներ</span><span class="stat-icon">▤</span></div><strong id="statSeries">—</strong><small>Հրապարակված սերիալներ</small></article>
-          <article class="stat-card"><div class="stat-top"><span>Ժամանակացույց</span><span class="stat-icon">◷</span></div><strong id="statSchedule">—</strong><small>Գրանցված գրառումներ</small></article>
-          <article class="stat-card"><div class="stat-top"><span>Նվիրատվության եղանակներ</span><span class="stat-icon">♡</span></div><strong id="statDonations">—</strong><small>Կառավարվող դրամապանակներ</small></article>
-        </div>
-        <div class="dashboard-grid">
-          <article class="content-card"><div class="card-heading"><div><h3>Արագ գործողություններ</h3><p>Անցեք անհրաժեշտ բաժին</p></div></div><div class="quick-actions"><button data-go="channels" class="quick-action"><span class="quick-icon">＋</span><span><b>Ավելացնել հեռուստաալիք</b><small>Նոր ալիք և հոսքի հղում</small></span><i>→</i></button><button data-go="series" class="quick-action"><span class="quick-icon">＋</span><span><b>Ավելացնել սերիալ</b><small>Վերնագիր, շապիկ և Telegram</small></span><i>→</i></button><button data-go="settings" class="quick-action"><span class="quick-icon">⚙</span><span><b>Կայքի կարգավորումներ</b><small>Անվանում և կապի հղումներ</small></span><i>→</i></button></div></article>
-          <article class="content-card"><div class="card-heading"><div><h3>Պահպանման եղանակ</h3><p>Ինչպես են կատարվում փոփոխությունները</p></div><span class="tag tag-green">LIVE REPO</span></div><div class="info-list"><div><span class="info-bullet"></span><p><b>Ուղիղ պահպանում</b><small>Փոփոխությունները գրվում են հենց main ճյուղի ֆայլերում։</small></p></div><div><span class="info-bullet"></span><p><b>Գործող կառուցվածքը պահպանվում է</b><small>Ալիքների և սերիալների ներկայիս JS/Base64 ձևաչափը չի փոխվում։</small></p></div><div><span class="info-bullet"></span><p><b>Առանձին սերվեր պետք չէ</b><small>Ադմին պանելը աշխատում է ձեր կայքի նույն հոսթինգից։</small></p></div></div></article>
-        </div>
-        <div class="content-card recent-card"><div class="card-heading"><div><h3>Վերջին տվյալները</h3><p>Կայքի ընթացիկ բովանդակության ամփոփում</p></div></div><div id="recentSummary" class="recent-summary"></div></div>
-      </section>
-
-      <section class="panel" data-panel="channels">
-        <div class="section-toolbar"><div><div class="eyebrow">ԲՈՎԱՆԴԱԿՈՒԹՅՈՒՆ</div><h2>Հեռուստաալիքներ</h2><p class="muted">Ավելացրեք, խմբագրեք կամ հեռացրեք հեռուստաալիքներ և դրանց հեռարձակման հղումները։</p></div><button id="addChannelBtn" class="btn btn-primary" type="button">＋ Ավելացնել ալիք</button></div>
-        <div class="content-card table-card"><div class="table-toolbar"><input id="channelSearch" class="search-input" type="search" placeholder="Որոնել ալիքի անունով…"><span id="channelCountLabel" class="muted small-text"></span></div><div class="table-wrap"><table><thead><tr><th>ԱԼԻՔ</th><th>ԿԱՏԵԳՈՐԻԱ</th><th>ՈՐԱԿ</th><th>ՀՈՍՔ</th><th></th></tr></thead><tbody id="channelsTable"></tbody></table></div></div>
-      </section>
-
-      <section class="panel" data-panel="series">
-        <div class="section-toolbar"><div><div class="eyebrow">ԲՈՎԱՆԴԱԿՈՒԹՅՈՒՆ</div><h2>Սերիալներ</h2><p class="muted">Կառավարեք սերիալների անվանումները, նկարները և Telegram վերահղումները։</p></div><button id="addSeriesBtn" class="btn btn-primary" type="button">＋ Ավելացնել սերիալ</button></div>
-        <div class="content-card table-card"><div class="table-toolbar"><input id="seriesSearch" class="search-input" type="search" placeholder="Որոնել սերիալի անունով…"><span id="seriesCountLabel" class="muted small-text"></span></div><div class="table-wrap"><table><thead><tr><th>ՍԵՐԻԱԼ</th><th>ՏԱՐԻ</th><th>ՍԵՐԻԱՆԵՐ</th><th>TELEGRAM</th><th></th></tr></thead><tbody id="seriesTable"></tbody></table></div></div>
-      </section>
-      <section id="tab-movies" class="panel" data-panel="movies">
-          <div class="section-toolbar"><div><div class="eyebrow">Կատալոգ</div><h2>Ֆիլմեր և Մուլտֆիլմեր</h2></div><button id="addMovieBtn" class="btn btn-primary" type="button">+ Ավելացնել ֆիլմ / մուլտֆիլմ</button></div>
-        <div class="content-card"><div id="moviesList"></div></div>
-      </section>
-      
-      <section class="panel" data-panel="schedule">
-        <div class="section-toolbar"><div><div class="eyebrow">ՏՎՅԱԼՆԵՐ</div><h2>Ժամանակացույց</h2><p class="muted">Խմբագրեք data/schedule.js ֆայլի գրառումները JSON ձևաչափով։</p></div><button id="saveScheduleBtn" class="btn btn-primary" type="button">Պահպանել փոփոխությունները</button></div>
-        <div class="content-card"><div class="field-block"><label for="scheduleJson">Ժամանակացույցի տվյալներ (JSON զանգված)</label><textarea id="scheduleJson" class="code-input" spellcheck="false" rows="14" placeholder="[]"></textarea><small>Օգտագործեք միայն հաստատված ժամերն ու իրական հաղորդումների տվյալները։ Դատարկ զանգվածը նույնպես վավեր է։</small></div></div>
-      </section>
-
-      <section class="panel" data-panel="donations">
-        <div class="section-toolbar"><div><div class="eyebrow">ԿԱՅՔԻ ԱՋԱԿՑՈՒԹՅՈՒՆ</div><h2>Նվիրատվություններ</h2><p class="muted">Կառավարեք նվիրատվության պատուհանի տեքստերը և դրամապանակների հասցեները։</p></div><button id="saveDonationBtn" class="btn btn-primary" type="button">Պահպանել</button></div>
-        <div class="content-card form-card">
-          <label class="switch-row"><span><b>Նվիրատվության կոճակ</b><small>Միացնել կամ անջատել կայքի լողացող աջակցության կոճակը</small></span><input id="donationEnabled" type="checkbox" class="switch-input"><i></i></label>
-          <div class="form-grid"><div class="field-block"><label for="donationButton">Կոճակի անվանում</label><input id="donationButton" class="text-input"></div><div class="field-block"><label for="donationTitle">Պատուհանի վերնագիր</label><input id="donationTitle" class="text-input"></div><div class="field-block full-field"><label for="donationDescription">Նկարագրություն</label><textarea id="donationDescription" class="text-input" rows="3"></textarea></div><div class="field-block full-field"><label for="donationFooter">Ստորին նշում</label><input id="donationFooter" class="text-input"></div></div>
-          <div class="divider-line"></div><div class="card-heading"><div><h3>Դրամապանակներ</h3><p>Ավելացրեք կամ խմբագրեք փոխանցման եղանակները</p></div><button id="addWalletBtn" class="btn btn-secondary btn-sm" type="button">＋ Ավելացնել</button></div><div id="walletList" class="wallet-list"></div>
-        </div>
-      </section>
-
-      <section class="panel" data-panel="settings">
-        <div class="section-toolbar"><div><div class="eyebrow">ԿԱՅՔԻ ԿԱՌԱՎԱՐՈՒՄ</div><h2>Հիմնական կարգավորումներ</h2><p class="muted">Կարգավորեք կայքի անվանումը, լեզուն, ռեժիմը և կապի հղումները։</p></div><button id="saveSettingsBtn" class="btn btn-primary" type="button">Պահպանել</button></div>
-        <div class="content-card form-card"><div class="form-grid"><div class="field-block"><label for="siteName">Կայքի անվանում</label><input id="siteName" class="text-input"></div><div class="field-block"><label for="defaultLang">Լռելյայն լեզու</label><select id="defaultLang" class="text-input"><option value="hy">Հայերեն (hy)</option><option value="ru">Ռուսերեն (ru)</option><option value="en">Անգլերեն (en)</option></select></div><div class="field-block"><label for="redirectDelay">Telegram վերահղման ուշացում (մվ)</label><input id="redirectDelay" class="text-input" type="number" min="0" step="100"></div><div class="field-block"><label for="dayStart">Ցերեկային ռեժիմի սկիզբ (ժամ)</label><input id="dayStart" class="text-input" type="number" min="0" max="23"></div><div class="field-block"><label for="nightStart">Գիշերային ռեժիմի սկիզբ (ժամ)</label><input id="nightStart" class="text-input" type="number" min="0" max="23"></div></div><div class="divider-line"></div><div class="card-heading"><div><h3>Կապի հղումներ</h3><p>Հղումները պահվում են կոդավորված տեսքով</p></div><span class="tag">BASE64</span></div><div class="form-grid"><div class="field-block"><label for="linkTelegram">Telegram ալիք</label><input id="linkTelegram" class="text-input" placeholder="https://t.me/..."></div><div class="field-block"><label for="linkSupport">Աջակցության բոտ</label><input id="linkSupport" class="text-input" placeholder="https://t.me/..."></div><div class="field-block"><label for="linkAds">Գովազդի բոտ</label><input id="linkAds" class="text-input" placeholder="https://t.me/..."></div><div class="field-block"><label for="linkEmail">Էլ. փոստ</label><input id="linkEmail" class="text-input" placeholder="name@example.com"></div></div></div>
-      
-        <div class="content-card form-card" style="margin-top:18px">
-          <div class="card-heading"><div><h3>Գովազդային JavaScript</h3><p>Տեղադրեք գովազդային հարթակի ամբողջական script կոդը։ Այն կգործի կայքի բոլոր հանրային էջերում։</p></div><button id="saveAdScriptBtn" class="btn btn-primary" type="button">Պահպանել գովազդը</button></div>
-          <div class="field-block"><label for="adScriptCode">Գովազդի script կոդը</label><textarea id="adScriptCode" class="code-input" spellcheck="false" rows="6" placeholder="&lt;script src=&quot;https://...&quot; async&gt;&lt;/script&gt;"></textarea><small>Տեղադրեք ամբողջական script թեգը՝ src հղումով և անհրաժեշտ data-ատրիբուտներով։ Դատարկ դաշտը կանջատի գովազդը։</small></div>
-          <div class="hint">Կոդը պահվում է config/ads.json ֆայլում և ավտոմատ բեռնվում է կայքի բոլոր հրապարակային էջերում։</div>
-        </div>
-</section>
-
-      <section class="panel" data-panel="seo">
-        <div class="section-toolbar"><div><div class="eyebrow">ՈՐՈՆՈՂԱԿԱՆ ՀԱՄԱԿԱՐԳԵՐ</div><h2>SEO կարգավորումներ</h2><p class="muted">Փոփոխությունները կկիրառվեն գլխավոր էջի metadata-ում։</p></div><button id="saveSeoBtn" class="btn btn-primary" type="button">Պահպանել</button></div>
-        <div class="content-card form-card"><div class="field-block"><label for="seoTitle">Էջի վերնագիր (Title)</label><input id="seoTitle" class="text-input"></div><div class="field-block"><label for="seoDescription">Նկարագրություն (Meta Description)</label><textarea id="seoDescription" class="text-input" rows="3"></textarea></div><div class="field-block"><label for="seoKeywords">Բանալի բառեր (Keywords)</label><textarea id="seoKeywords" class="text-input" rows="3"></textarea></div><div class="field-block"><label for="seoOgTitle">Սոցիալական ցանցերի վերնագիր</label><input id="seoOgTitle" class="text-input"></div><div class="field-block"><label for="seoOgDescription">Սոցիալական ցանցերի նկարագրություն</label><textarea id="seoOgDescription" class="text-input" rows="3"></textarea></div><div class="hint">Այս բաժինը խմբագրում է միայն գլխավոր էջի <code>index.html</code> SEO դաշտերը։ Մնացած էջերի metadata-ն չի փոխվում։</div></div>
-      </section>
-      <section id="tab-watchpages" class="panel" data-panel="watchpages">
-        <div class="section-toolbar"><div><div class="eyebrow">ՏԵԼԵԳՐԱՄ / ԳԱՂՏՆԻ ԷՋԵՐ</div><h2>Տելեգրամ / Գաղտնի էջեր</h2><p class="muted">Կառավարեք գաղտնի փլեյերի գովազդը և /watch/?id=... էջերը։</p></div></div>
-        <div class="content-card form-card">
-          <div class="card-heading"><div><h3>Գաղտնի փլեյերի գովազդ — Telegram</h3><p>Կարգավորեք գովազդային սկրիպտը /watch/ էջերի համար։</p></div><button id="saveWatchAdsBtn" class="btn btn-primary" type="button">Պահպանել գովազդը</button></div>
-          <label class="switch-row"><span><b>Միացնել գովազդը /watch/ էջերում</b><small>Ակտիվացնել գովազդային սկրիպտը գաղտնի էջերում</small></span><input id="watchAdsEnabled" type="checkbox" class="switch-input"><i></i></label>
-          <label class="switch-row"><span><b>Գովազդ փլեյերի վրա առաջին սեղմումով</b><small>Ցուցադրել գովազդը փլեյերի վրա առաջին սեղմման ժամանակ</small></span><input id="watchAdsOverlay" type="checkbox" class="switch-input"><i></i></label>
-          <div class="field-block"><label for="watchAdsScript">Գովազդային JS սկրիպտ</label><textarea id="watchAdsScript" class="code-input" spellcheck="false" rows="6" placeholder="&lt;script ...&gt;&lt;/script&gt;"></textarea></div>
-        </div>
-        <div class="content-card" style="margin-top:18px">
-          <div class="card-heading"><div><h3>Գաղտնի հղումներ և էջեր (/watch/?id=...)</h3><p>Ստեղծեք և կառավարեք գաղտնի դիտման էջերը</p></div><button id="addWatchPageBtn" class="btn btn-primary" type="button">+ Ստեղծել գաղտնի էջ</button></div>
-          <div id="watchPagesList"></div>
-        </div>
-      </section>
-    </main>
-  </div>
-
-  <div id="modalOverlay" class="modal-overlay" hidden><div class="edit-modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-head"><div><div class="eyebrow">ԲՈՎԱՆԴԱԿՈՒԹՅԱՆ ԽՄԲԱԳՐՈՒՄ</div><h2 id="modalTitle">Խմբագրել</h2></div><button id="modalClose" class="modal-close" type="button" aria-label="Փակել">×</button></div><div id="modalBody" class="modal-body"></div><div class="modal-actions"><button id="modalCancel" class="btn btn-secondary" type="button">Չեղարկել</button><button id="modalSave" class="btn btn-primary" type="button">Պահպանել</button></div></div></div>
-  <input id="assetFileInput" type="file" accept="image/png,image/jpeg,image/webp" hidden>
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <div id="appMount"></div>
 </body>
 </html>
