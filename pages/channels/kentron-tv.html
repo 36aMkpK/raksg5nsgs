@@ -209,7 +209,7 @@
         core.bindShareCopyButtons(shareMount);
       }
       const renderChannelIframe = (url) => {
-        mount.innerHTML = '<div style="position:relative;width:100%;padding-top:56.25%;background:#000;border-radius:14px;overflow:hidden;"><iframe src="https://hayerovtv.online/embed/kentron.html' + url.replace(/"/g, '&quot;') + '" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen webkitallowfullscreen mozallowfullscreen referrerpolicy="no-referrer-when-downgrade" style="position:absolute;inset:0;width:100%;height:100%;border:0;"></iframe></div>';
+        mount.innerHTML = '<div style="position:relative;width:100%;padding-top:56.25%;background:#000;border-radius:14px;overflow:hidden;"><iframe src="' + url.replace(/"/g, '&quot;') + '" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen webkitallowfullscreen mozallowfullscreen referrerpolicy="no-referrer-when-downgrade" style="position:absolute;inset:0;width:100%;height:100%;border:0;"></iframe></div>';
       };
       const decodeStreamUrl = () => {
         try {
