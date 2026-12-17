@@ -30,11 +30,11 @@
   ])
     .then(function () {
       assemble();
-      return loadScript("assets/js/workspace.js?v=20261224b");
+      return loadScript("assets/js/workspace.js?v=20261224c");
     })
     .catch(function (err) {
       var errEl = document.getElementById("loginError");
       if (errEl) errEl.textContent = "Մուտքի մոդուլները չբեռնվեցին։ Թարմացրեք էջը։";
       console.error(err);
     });
-})();(
+})();
