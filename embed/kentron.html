@@ -19,7 +19,6 @@
       height: 100%;
       overflow: hidden;
       background-color: #000;
-      font-family: Arial, sans-serif;
     }
 
     #playerContainer {
@@ -69,35 +68,17 @@
       height: 45px;
     }
 
-    /* Հստակ և միշտ տեսանելի մեծացնելու/փոքրացնելու կոճակ */
-    #fsToggleBtn {
+    /* 4. Մեր անտեսանելի Fullscreen կոճակը՝ ուղիղ Twitch-ի [ ] կոճակի վրա */
+    #customFsBtn {
       position: absolute;
-      z-index: 1001;
-      right: 18px;
-      bottom: 58px;
-      width: 46px;
-      height: 46px;
-      border-radius: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      background: rgba(15, 15, 20, 0.85);
-      color: #ffffff;
-      font-size: 22px;
-      line-height: 1;
+      z-index: 1000;
+      bottom: 0;
+      right: 72px;
+      width: 36px;
+      height: 45px;
+      background: transparent;
+      border: none;
       cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.55);
-      transition: transform 0.15s ease, background 0.15s ease;
-    }
-
-    #fsToggleBtn:hover {
-      background: rgba(145, 71, 255, 0.9);
-      transform: scale(1.05);
-    }
-
-    #fsToggleBtn:active {
-      transform: scale(0.96);
     }
   </style>
 </head>
@@ -116,8 +97,8 @@
     <div class="blocker block-twitch-logo"></div>
     <div class="blocker block-settings-btn"></div>
 
-    <!-- Միշտ երևացող մեծացնելու (⛶) / փոքրացնելու (✕) կոճակ -->
-    <button id="fsToggleBtn" type="button" title="Մեծացնել / Փոքրացնել" aria-label="Մեծացնել / Փոքրացնել">⛶</button>
+    <!-- Սեղմում է հենց Twitch-ի մեծացնելու տեղը, բայց մեծացնում է ամբողջ կոնտեյները -->
+    <button id="customFsBtn" title="Ամբողջ էկրանով"></button>
   </div>
 
   <script>
@@ -125,28 +106,12 @@
     const channel = 'kentronaceq';
     const player = document.getElementById('twitchPlayer');
     const container = document.getElementById('playerContainer');
-    const fsBtn = document.getElementById('fsToggleBtn');
+    const fsBtn = document.getElementById('customFsBtn');
 
     player.src = `https://player.twitch.tv/?channel=${channel}&parent=${domain}&autoplay=true&muted=false`;
 
-    function updateFsIcon() {
-      const isFs = Boolean(
-        document.fullscreenElement ||
-        document.webkitFullscreenElement ||
-        document.msFullscreenElement
-      );
-      fsBtn.textContent = isFs ? '✕' : '⛶';
-      fsBtn.title = isFs ? 'Փոքրացնել' : 'Մեծացնել ամբողջ էկրանով';
-    }
-
     fsBtn.addEventListener('click', () => {
-      const isFs = Boolean(
-        document.fullscreenElement ||
-        document.webkitFullscreenElement ||
-        document.msFullscreenElement
-      );
-
-      if (!isFs) {
+      if (!document.fullscreenElement) {
         if (container.requestFullscreen) {
           container.requestFullscreen();
         } else if (container.webkitRequestFullscreen) {
@@ -164,10 +129,6 @@
         }
       }
     });
-
-    document.addEventListener('fullscreenchange', updateFsIcon);
-    document.addEventListener('webkitfullscreenchange', updateFsIcon);
-    document.addEventListener('msfullscreenchange', updateFsIcon);
   </script>
 
 </body>
