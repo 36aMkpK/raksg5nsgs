@@ -1,0 +1,232 @@
+html, body {
+  min-height: 100vh;
+  user-select: none;
+  -webkit-user-select: none;
+  overflow-x: hidden;
+}
+body {
+  display: flex;
+  flex-direction: column;
+}
+input, select, textarea {
+  user-select: auto;
+  -webkit-user-select: auto;
+}
+.watch-wrap {
+  position: relative;
+  z-index: 2;
+  flex: 1 0 auto;
+  width: 100%;
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 20px 16px 36px;
+}
+.watch-card {
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(186, 230, 253, 0.16);
+  border-radius: 20px;
+  padding: 20px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+.watch-title {
+  font-size: 1.35rem;
+  font-weight: 700;
+  margin-bottom: 14px;
+  color: #f8fafc;
+  letter-spacing: -0.01em;
+}
+.player-box {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #000000;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid rgba(186, 230, 253, 0.16);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
+}
+.player-box iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+#playerAdShield {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  background: transparent;
+  cursor: pointer;
+  display: none;
+}
+.episodes-bar {
+  margin-top: 16px;
+  display: none;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.episodes-bar.visible {
+  display: flex;
+}
+.episodes-label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #bae6fd;
+  white-space: nowrap;
+}
+.episodes-select {
+  appearance: none;
+  -webkit-appearance: none;
+  background-color: rgba(15, 23, 42, 0.9);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23bae6fd' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  color: #f8fafc;
+  border: 1px solid rgba(186, 230, 253, 0.24);
+  border-radius: 10px;
+  padding: 8px 36px 8px 14px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  min-width: 180px;
+  max-width: 280px;
+  outline: none;
+  cursor: pointer;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.episodes-select:hover {
+  border-color: rgba(125, 211, 252, 0.5);
+}
+.episodes-select:focus {
+  border-color: #7dd3fc;
+  box-shadow: 0 0 0 3px rgba(125, 211, 252, 0.18);
+}
+.watch-meta {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(186, 230, 253, 0.12);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.watch-desc-wrap {
+  cursor: pointer;
+}
+.watch-desc-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #f8fafc;
+  margin-bottom: 6px;
+}
+.watch-description {
+  font-size: 0.95rem;
+  color: #cbd5e1;
+  line-height: 1.6;
+}
+.watch-description.is-clamped {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.watch-actors {
+  font-size: 0.875rem;
+  color: #94a3b8;
+}
+.watch-actors strong {
+  color: #e2e8f0;
+}
+.watch-status {
+  padding: 64px 16px;
+  text-align: center;
+  color: #bae6fd;
+  font-size: 0.95rem;
+}
+.footer-social-links {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+}
+.footer-social-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+  color: inherit;
+  text-decoration: none;
+  transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+.footer-social-btn:hover {
+  transform: translateY(-2px);
+  border-color: var(--orange, #ff6900);
+  background: rgba(255, 105, 0, 0.14);
+}
+.footer-social-btn svg {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+}
+
+body.light .watch-card {
+  background: rgba(255, 255, 255, 0.9);
+  border-color: rgba(15, 23, 42, 0.1);
+  box-shadow: 0 18px 44px rgba(15, 23, 42, 0.08);
+}
+body.light .watch-title,
+body.light .watch-desc-title {
+  color: #0f172a;
+}
+body.light .watch-meta {
+  border-top-color: rgba(15, 23, 42, 0.1);
+}
+body.light .watch-description {
+  color: #334155;
+}
+body.light .watch-actors {
+  color: #475569;
+}
+body.light .watch-actors strong {
+  color: #0f172a;
+}
+body.light .watch-status {
+  color: #0284c7;
+}
+body.light .episodes-label {
+  color: #0f172a;
+}
+body.light .episodes-select {
+  background-color: #ffffff;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%230f172a' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  color: #0f172a;
+  border-color: rgba(15, 23, 42, 0.18);
+}
+body.light .episodes-select:hover {
+  border-color: rgba(2, 132, 199, 0.55);
+}
+body.light .episodes-select:focus {
+  border-color: #0284c7;
+  box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+}
+body.light .footer-social-btn {
+  border-color: rgba(15, 23, 42, 0.14);
+  background: rgba(15, 23, 42, 0.05);
+  color: #0f172a;
+}
+
+@media (max-width: 600px) {
+  .watch-card {
+    padding: 14px;
+    border-radius: 16px;
+  }
+  .watch-title {
+    font-size: 1.15rem;
+  }
+}
