@@ -27,6 +27,7 @@
     channels: [],
     series: [],
     movies: [],
+watchpages: [],
     genres: [],
     settings: {},
     donation: {},
@@ -341,7 +342,8 @@
     return encodeListFile("HAYEROV_SERIES", items, "HAYEROV_SERIES");
   }
 
-  function encodeJsObject(variableName, value) {
+  function encodeWatchPages() { const items = (state.watchpages || []).map((item) => { const output = Object.assign({}, item); if (output._iframeUrl !== undefined) { const iframeUrl = String(output._iframeUrl || "").trim(); delete output._iframeUrl; if (iframeUrl) output.iframeB64 = encodeB64(iframeUrl); else delete output.iframeB64; } if (output._telegramUrl !== undefined) { const tgUrl = String(output._telegramUrl || "").trim(); delete output._telegramUrl; if (tgUrl) output.telegramB64 = encodeB64(tgUrl); else delete output.telegramB64; } output.showOnHome = false; output.secretOnly = true; return output; }); return "window.HAYEROV_WATCHPAGES = " + JSON.stringify(items, null, 2) + ";
+"; }  function encodeJsObject(variableName, value) {
     return "window." + variableName + " = " + JSON.stringify(value, null, 2) + ";\n";
   }
 
@@ -584,7 +586,7 @@
         }
       }
     }
-    const genresFile = await readFile("data/genres.js", true);
+    const wpFile = await readFile("data/watchpages.js", true); state.watchpages = []; if (wpFile && wpFile.text && /window\.HAYEROV_WATCHPAGES\s*=\s*\[/.test(wpFile.text)) { const sIdx = wpFile.text.indexOf("["); const eIdx = wpFile.text.lastIndexOf("]"); if (sIdx !== -1 && eIdx > sIdx) { try { const parsedWp = JSON.parse(wpFile.text.slice(sIdx, eIdx + 1)); state.watchpages = Array.isArray(parsedWp) ? parsedWp : []; } catch (e) { state.watchpages = []; } } }  const genresFile = await readFile("data/genres.js", true);
     let parsedGenres = [];
     if (genresFile && genresFile.text && /window\.HAYEROV_GENRES\s*=\s*\[/.test(genresFile.text)) {
       const startIdx = genresFile.text.indexOf("[");
@@ -768,85 +770,13 @@
     showToast("Գաղտնի էջերի գովազդը պահպանվեց։");
   }
 
-  function renderWatchPages() {
-    const listEl = document.getElementById("watchPagesList");
-    if (!listEl) return;
-    const entries = [];
-    (state.movies || []).forEach((item, index) => {
-      if (!item) return;
-      const token = item.pageToken || item.id;
-      if (!token) return;
-      const title = (item.title && typeof item.title === "object") ? (item.title.hy || item.title.en || item.title.ru || item.slug) : (item.title || item.slug);
-      entries.push({
-        kind: "movie",
-        index: index,
-        title: title || "Անանուն",
-        typeLabel: item.type === "cartoon" ? "Մուլտֆիլմ" : "Ֆիլմ",
-        showOnHome: item.showOnHome !== false,
-        poster: item.remotePoster || item.poster || "",
-        watchUrl: window.location.origin + "/watch/?id=" + token
-      });
-    });
-    (state.series || []).forEach((item, index) => {
-      if (!item) return;
-      const token = item.pageToken || item.id;
-      if (!token) return;
-      entries.push({
-        kind: "series",
-        index: index,
-        title: item.title || item.originalTitle || item.slug || "Անանուն",
-        typeLabel: "Սերիալ",
-        showOnHome: item.showOnHome !== false,
-        poster: item.remotePoster || item.poster || "",
-        watchUrl: window.location.origin + "/watch/?id=" + token
-      });
-    });
-    if (!entries.length) {
-      listEl.innerHTML = '<div class="empty-row">Գաղտնի /watch/ էջեր դեռ չկան։</div>';
-      return;
-    }
-    listEl.innerHTML = entries.map((entry) => {
-      const thumb = entry.poster
-        ? '<img class="table-thumb" src="' + escapeHtml(imageSrc(entry.poster)) + '" alt="" onerror="this.style.visibility=\'hidden\'">'
-        : '<div class="table-thumb"></div>';
-      const visBadge = entry.showOnHome
-        ? '<span class="tag tag-green">Գլխավոր էջում</span>'
-        : '<span class="tag">Միայն գաղտնի հղում</span>';
-      return '<div class="table-item" style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.08);flex-wrap:wrap;">' +
-        '<div class="table-main" style="display:flex;align-items:center;gap:12px;">' +
-          thumb +
-          '<div>' +
-            '<strong>' + escapeHtml(entry.title) + '</strong>' +
-            '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;font-size:12px;opacity:.85;">' +
-              '<span class="tag">' + escapeHtml(entry.typeLabel) + '</span>' +
-              visBadge +
-            '</div>' +
-            '<div style="margin-top:6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;">' +
-              '<code style="opacity:.85;word-break:break-all;">' + escapeHtml(entry.watchUrl) + '</code>' +
-            '</div>' +
-          '</div>' +
-        '</div>' +
-        '<div class="table-actions" style="display:flex;gap:8px;flex-wrap:wrap;">' +
-          '<button class="btn btn-secondary btn-sm" type="button" data-copy-link="' + escapeHtml(entry.watchUrl) + '">Պատճենել</button>' +
-          '<a class="btn btn-secondary btn-sm" href="' + escapeHtml(entry.watchUrl) + '" target="_blank" rel="noopener">Բացել</a>' +
-          '<button class="btn btn-secondary btn-sm" type="button" data-edit-watch-kind="' + entry.kind + '" data-edit-watch-index="' + entry.index + '">Խմբագրել</button>' +
-        '</div>' +
-      '</div>';
-    }).join("");
-  }
+  function renderWatchPages() { const listEl = document.getElementById("watchPagesList"); if (!listEl) return; const entries = (state.watchpages || []).map((item, index) => { if (!item) return null; const token = item.pageToken || item.id || ""; const title = (item.title && typeof item.title === "object") ? (item.title.hy || item.title.en || item.title.ru || item.slug) : (item.title || item.slug); const typeLabel = item.type === "cartoon" ? "Մուլտֆիլմ" : (item.type === "series" ? "Սերիալ" : "Ֆիլմ"); return { index: index, title: title || "Անանուն", typeLabel: typeLabel, poster: item.remotePoster || item.poster || "", watchUrl: token ? (window.location.origin + "/watch/?id=" + token) : "" }; }).filter(Boolean); if (!entries.length) { listEl.innerHTML = '<div class="empty-row">Տելեգրամ / Գաղտնի էջեր դեռ չկան։</div>'; return; } listEl.innerHTML = entries.map((entry) => { const thumb = entry.poster ? '<img class="table-thumb" src="' + escapeHtml(imageSrc(entry.poster)) + '" alt="" onerror="this.style.opacity=0">' : '<div class="table-thumb"></div>'; return '<div class="table-item" style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.08);flex-wrap:wrap;"><div class="table-main" style="display:flex;align-items:center;gap:12px;">' + thumb + '<div><strong>' + escapeHtml(entry.title) + '</strong><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;font-size:12px;opacity:.85;"><span class="tag">' + escapeHtml(entry.typeLabel) + '</span><span class="tag">Միայն գաղտնի հղում</span></div>' + (entry.watchUrl ? '<div style="margin-top:6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;"><code style="opacity:.85;word-break:break-all;">' + escapeHtml(entry.watchUrl) + '</code></div>' : '') + '</div></div><div class="table-actions" style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn btn-secondary btn-sm" type="button" data-copy-link="' + escapeHtml(entry.watchUrl) + '">Պատճենել հղումը</button><a class="btn btn-secondary btn-sm" href="' + escapeHtml(entry.watchUrl) + '" target="_blank" rel="noopener">Բացել</a><button class="btn btn-secondary btn-sm" type="button" data-edit-wp-index="' + entry.index + '">Խմբագրել</button><button class="btn btn-danger btn-sm" type="button" data-delete-wp-index="' + entry.index + '">Ջնջել</button></div></div>'; }).join(""); }
 
-  function openWatchPageCreator() {
-    const body = '<div class="form-grid">' +
-      '<div class="field-block full-field">' +
-        '<p class="muted" style="margin:0 0 12px;">Ընտրեք գաղտնի էջի տեսակը։ Լռելյայն անջատված կլինի «Ցուցադրել գլխավոր էջում» նշումը, որպեսզի էջը հասանելի լինի միայն գաղտնի հղումով։</p>' +
-        '<div style="display:flex;gap:12px;flex-wrap:wrap;">' +
-          '<button type="button" class="btn btn-primary" id="createWatchMovieBtn">+ Նոր գաղտնի Ֆիլմ / Մուլտֆիլմ</button>' +
-          '<button type="button" class="btn btn-primary" id="createWatchSeriesBtn">+ Նոր գաղտնի Սերիալ</button>' +
-        '</div>' +
-      '</div>' +
-    '</div>';
-    openModal("Ստեղծել գաղտնի էջ (/watch/?id=...)", body, null, "watchpage", null);
-  }
+  function openWatchPageCreator() { openWatchPageEditor(null); }
+
+  function openWatchPageEditor(index) { const isNew = index == null; const old = isNew ? {} : (state.watchpages[index] || {}); const titleVal = (old.title && typeof old.title === "object") ? (old.title.hy || old.title.en || old.title.ru || "") : (old.title || ""); const genreVal = (old.genre && typeof old.genre === "object") ? (old.genre.hy || old.genre.en || old.genre.ru || "") : (old.genre || ""); const descVal = (old.description && typeof old.description === "object") ? (old.description.hy || old.description.en || old.description.ru || "") : (old.description || ""); const iframeVal = old._iframeUrl !== undefined ? old._iframeUrl : (old.iframeB64 ? decodeB64(old.iframeB64) : (old.iframeUrl || "")); const tgVal = old._telegramUrl !== undefined ? old._telegramUrl : (old.telegramB64 ? decodeB64(old.telegramB64) : (old.telegramUrl || "")); const body = '<div class="form-grid">' + [ makeField("Անվանում", "f-title", titleVal), makeSelect("Տեսակ", "f-wp-type", old.type || "movie", [{ value: "movie", label: "Ֆիլմ" }, { value: "cartoon", label: "Մուլտֆիլմ" }, { value: "series", label: "Սերիալ" }]), makeField("Տարի", "f-year", old.year || "", "օր.՝ 2024"), makeField("Ժանր", "f-genre-hy", genreVal), makeTextArea("Նկարագրություն", "f-desc-hy", descVal), makeField("Շապիկի հղում / Poster", "f-remote-poster", old.remotePoster || old.poster || "", "https://..."), makeField("Iframe հղում", "f-iframeUrl", iframeVal, "https://..."), makeField("Telegram հղում", "f-telegram", tgVal, "Telegram...") ].join("") + '</div>'; openModal(isNew ? "Նոր գաղտնի էջ (/watch/?id=...)" : "Խմբագրել գաղտնի էջը", body, saveWatchPageFromModal, "watchpage", index); }
+
+  async function saveWatchPageFromModal() { const index = state.editor ? state.editor.index : null; const old = index == null ? {} : (state.watchpages[index] || {}); const titleEl = document.getElementById("f-title"); const title = (titleEl ? titleEl.value : "").trim(); if (!title) throw new Error("Մուտքագրեք անվանումը"); const typeEl = document.getElementById("f-wp-type"); const wpType = typeEl ? typeEl.value : "movie"; const yearEl = document.getElementById("f-year"); const yearRaw = (yearEl ? yearEl.value : "").trim(); const year = (yearRaw.length === 4 && !Number.isNaN(Number(yearRaw))) ? Number(yearRaw) : yearRaw; const genreEl = document.getElementById("f-genre-hy"); const genreHy = (genreEl ? genreEl.value : "").trim(); const descEl = document.getElementById("f-desc-hy"); const descHy = (descEl ? descEl.value : "").trim(); const posterEl = document.getElementById("f-remote-poster"); const poster = (posterEl ? posterEl.value : "").trim(); const iframeEl = document.getElementById("f-iframeUrl"); const iframeRaw = (iframeEl ? iframeEl.value : "").trim(); const iframeUrl = typeof extractIframeSrc === "function" ? extractIframeSrc(iframeRaw) : iframeRaw; const tgEl = document.getElementById("f-telegram"); const tgUrl = (tgEl ? tgEl.value : "").trim(); const pageToken = old.pageToken || generatePageToken(); const wpItem = Object.assign({}, old, { id: old.id || pageToken, pageToken: pageToken, type: wpType, title: { hy: title, ru: (old.title && old.title.ru) || "", en: (old.title && old.title.en) || "" }, year: year, genre: { hy: genreHy, ru: (old.genre && old.genre.ru) || "", en: (old.genre && old.genre.en) || "" }, description: { hy: descHy, ru: (old.description && old.description.ru) || "", en: (old.description && old.description.en) || "" }, poster: poster, remotePoster: poster, _iframeUrl: iframeUrl, _telegramUrl: tgUrl, showOnHome: false, secretOnly: true }); if (index == null) state.watchpages.unshift(wpItem); else state.watchpages[index] = wpItem; await saveText("data/watchpages.js", encodeWatchPages(), "Update Telegram secret watch pages"); closeModal(); renderWatchPages(); showToast("Գաղտնի էջը պահպանվեց։"); }
 
   function renderAll() {
     renderDashboard();
@@ -2095,27 +2025,7 @@ async function updateSitemapXmlWithUrl(pageUrl) {
     if (document.getElementById("addWatchPageBtn")) {
       document.getElementById("addWatchPageBtn").addEventListener("click", openWatchPageCreator);
     }
-    if (document.getElementById("watchPagesList")) {
-      document.getElementById("watchPagesList").addEventListener("click", (event) => {
-        const copyBtn = event.target.closest("[data-copy-link]");
-        if (copyBtn) {
-          const url = copyBtn.dataset.copyLink || "";
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(url).then(() => showToast("Հղումը պատճենվեց")).catch(() => {});
-          } else {
-            showToast(url);
-          }
-          return;
-        }
-        const editWatch = event.target.closest("[data-edit-watch-kind]");
-        if (editWatch) {
-          const kind = editWatch.dataset.editWatchKind;
-          const idx = Number(editWatch.dataset.editWatchIndex);
-          if (kind === "movie") openMovieEditor(idx);
-          else if (kind === "series") openSeriesEditor(idx);
-        }
-      });
-    }
+    if (document.getElementById("watchPagesList")) { document.getElementById("watchPagesList").addEventListener("click", (event) => { const copyBtn = event.target.closest("[data-copy-link]"); if (copyBtn) { const url = copyBtn.dataset.copyLink || ""; if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(url).then(() => showToast("Հղումը պատճենվեց")).catch(() => {}); } else { showToast(url); } return; } const editBtn = event.target.closest("[data-edit-wp-index]"); if (editBtn) { const idx = Number(editBtn.dataset.editWpIndex); if (!Number.isNaN(idx)) openWatchPageEditor(idx); return; } const delBtn = event.target.closest("[data-delete-wp-index]"); if (delBtn) { const idx = Number(delBtn.dataset.deleteWpIndex); if (!Number.isNaN(idx) && state.watchpages[idx]) { runSave(delBtn, async () => { state.watchpages.splice(idx, 1); await saveText("data/watchpages.js", encodeWatchPages(), "Update Telegram secret watch pages"); renderWatchPages(); showToast("Գաղտնի էջը ջնջվեց։"); }); } } }); }
     if ($("addMovieBtn")) $("addMovieBtn").addEventListener("click", () => openMovieEditor(null));
     if ($("moviesList")) {
       $("moviesList").addEventListener("click", (event) => {
