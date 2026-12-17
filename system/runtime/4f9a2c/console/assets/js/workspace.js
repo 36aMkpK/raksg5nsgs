@@ -835,6 +835,43 @@ watchpages: [],
     return '<div class="field-block"><label for="' + id + '">' + escapeHtml(label) + '</label><select class="text-input" id="' + id + '">' + html + '</select></div>';
   }
 
+  function makeSearchableSelect(label, id, value, options, placeholder) {
+    const html = options.map((option) =>
+      '<option value="' + escapeHtml(option.value) + '" data-label="' + escapeHtml(option.label) + '"' + (String(value) === String(option.value) ? " selected" : "") + '>' +
+      escapeHtml(option.label) + '</option>'
+    ).join("");
+    return '<div class="field-block"><label for="' + id + '">' + escapeHtml(label) + '</label>' +
+      '<input type="search" class="text-input" id="' + id + '-search" data-select-filter="' + id + '" placeholder="' + escapeHtml(placeholder || "Որոնել...") + '" autocomplete="off">' +
+      '<select class="text-input" id="' + id + '">' + html + '</select></div>';
+  }
+
+  document.addEventListener("input", (e) => {
+    if (!e.target || !e.target.matches || !e.target.matches("[data-select-filter]")) return;
+    const selectId = e.target.getAttribute("data-select-filter");
+    const select = document.getElementById(selectId);
+    if (!select) return;
+    if (!select.__allOptions) {
+      select.__allOptions = Array.from(select.options).map((opt) => ({
+        value: opt.value,
+        label: opt.getAttribute("data-label") || opt.textContent
+      }));
+    }
+    const q = e.target.value.trim().toLowerCase();
+    const prevValue = select.value;
+    const filtered = q
+      ? select.__allOptions.filter((opt) => opt.label.toLowerCase().includes(q) || opt.value.toLowerCase().includes(q))
+      : select.__allOptions;
+    select.innerHTML = "";
+    filtered.forEach((opt, idx) => {
+      const optionEl = document.createElement("option");
+      optionEl.value = opt.value;
+      optionEl.textContent = opt.label;
+      optionEl.setAttribute("data-label", opt.label);
+      if (q ? idx === 0 : opt.value === prevValue) optionEl.selected = true;
+      select.appendChild(optionEl);
+    });
+  });
+
   function makeCheckbox(label, id, checked, help) {
     return '<div class="field-block full-field"><label class="checkbox-label" style="display:flex;align-items:center;gap:10px;cursor:pointer;">' +
       '<input type="checkbox" id="' + id + '"' + (checked ? " checked" : "") + ' style="width:18px;height:18px;accent-color:#ff4d1c;">' +
@@ -1089,7 +1126,7 @@ watchpages: [],
     const body = '<div class="form-grid">' +
       makeField("Ալիքի անվանում", "f-title", old && old.title, "Օրինակ՝ Հ1 (Առաջին ալիք)") +
       makeField("Ֆայլի անուն / URL slug", "f-slug", old && old.slug, "օրինակ՝ news-tv", "Օգտագործվում է pages/channels/<slug>.html հասցեում։") +
-      makeSelect("Կատեգորիա", "f-category", old && old.category || "general", [
+      makeSearchableSelect("Կատեգորիա", "f-category", old && old.category || "general", [
         { value: "general", label: "Ընդհանուր" },
         { value: "entertainment", label: "Ժամանցային" },
         { value: "sports", label: "Սպորտային" },
@@ -1108,9 +1145,8 @@ watchpages: [],
         { value: "lifestyle", label: "Կենսակերպ / Առողջություն" },
         { value: "humor", label: "Հումորային" },
         { value: "other", label: "Այլ" }
-      ]) +
-      makeField("Կատեգորիայի անվանում", "f-category-name", old && old.categoryName, "Օրինակ՝ Ընդհանուր հեռուստաալիք") +
-      makeSelect("Երկիր", "f-country", old && old.country || "AM", CHANNEL_COUNTRIES) +
+      ], "Որոնել կատեգորիա...") +
+      makeSearchableSelect("Երկիր", "f-country", old && old.country || "AM", CHANNEL_COUNTRIES, "Որոնել երկիր...") +
       makeSelect("Որակ", "f-quality", old && old.quality || "HD", [
         { value: "HD", label: "HD" }, { value: "FHD", label: "FHD" }, { value: "4K", label: "4K" }
       ]) +
@@ -1245,7 +1281,7 @@ watchpages: [],
       slug: slug,
       title: title,
       category: $("f-category").value,
-      categoryName: $("f-category-name").value.trim() || $("f-category").selectedOptions[0].textContent,
+      categoryName: ($("f-category") && $("f-category").selectedOptions && $("f-category").selectedOptions[0]) ? $("f-category").selectedOptions[0].textContent : (old.categoryName || "Ընդհանուր"),
       country: $("f-country") ? $("f-country").value : (old.country || "AM"),
       countryName: ($("f-country") && $("f-country").selectedOptions && $("f-country").selectedOptions[0]) ? $("f-country").selectedOptions[0].textContent : (old.countryName || "Հայաստան"),
       quality: $("f-quality").value,
