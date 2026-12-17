@@ -596,11 +596,13 @@
           applyTheme(localStorage.getItem("hayerov_theme_mode") || "auto");
           return Promise.all([
             loadScript("/data/series.js", cacheBust),
-            loadScript("/data/movies.js", cacheBust)
+            loadScript("/data/movies.js", cacheBust),
+            loadScript("/data/watchpages.js", cacheBust).catch(function () {})
           ]);
         })
         .then(function () {
           var allItems = [].concat(
+            Array.isArray(window.HAYEROV_WATCHPAGES) ? window.HAYEROV_WATCHPAGES : [],
             Array.isArray(window.HAYEROV_MOVIES) ? window.HAYEROV_MOVIES : [],
             Array.isArray(window.HAYEROV_SERIES) ? window.HAYEROV_SERIES : []
           );
