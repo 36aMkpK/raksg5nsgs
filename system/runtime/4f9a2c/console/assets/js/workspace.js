@@ -342,8 +342,7 @@ watchpages: [],
     return encodeListFile("HAYEROV_SERIES", items, "HAYEROV_SERIES");
   }
 
-  function encodeWatchPages() { const items = (state.watchpages || []).map((item) => { const output = Object.assign({}, item); if (output._iframeUrl !== undefined) { const iframeUrl = String(output._iframeUrl || "").trim(); delete output._iframeUrl; if (iframeUrl) output.iframeB64 = encodeB64(iframeUrl); else delete output.iframeB64; } if (output._telegramUrl !== undefined) { const tgUrl = String(output._telegramUrl || "").trim(); delete output._telegramUrl; if (tgUrl) output.telegramB64 = encodeB64(tgUrl); else delete output.telegramB64; } output.showOnHome = false; output.secretOnly = true; return output; }); return "window.HAYEROV_WATCHPAGES = " + JSON.stringify(items, null, 2) + ";
-"; }  function encodeJsObject(variableName, value) {
+  function encodeWatchPages() { const items = (state.watchpages || []).map((item) => { const output = Object.assign({}, item); if (output._iframeUrl !== undefined) { const iframeUrl = String(output._iframeUrl || "").trim(); delete output._iframeUrl; if (iframeUrl) output.iframeB64 = encodeB64(iframeUrl); else delete output.iframeB64; } if (output._telegramUrl !== undefined) { const tgUrl = String(output._telegramUrl || "").trim(); delete output._telegramUrl; if (tgUrl) output.telegramB64 = encodeB64(tgUrl); else delete output.telegramB64; } output.showOnHome = false; output.secretOnly = true; return output; }); return "window.HAYEROV_WATCHPAGES = " + JSON.stringify(items, null, 2) + ";\n"; }  function encodeJsObject(variableName, value) {
     return "window." + variableName + " = " + JSON.stringify(value, null, 2) + ";\n";
   }
 
