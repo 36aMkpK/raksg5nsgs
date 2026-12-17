@@ -19,8 +19,8 @@ window.HAYEROV_WATCHPAGES = [
       "ru": "",
       "en": ""
     },
-    "poster": "",
-    "remotePoster": "",
+    "poster": "https://imgsharehub.com/i/hcuyrypb.webp",
+    "remotePoster": "https://imgsharehub.com/i/hcuyrypb.webp",
     "showOnHome": false,
     "secretOnly": true,
     "iframeB64": "aHR0cHM6Ly9mc3N0Lm9ubGluZS9lbWJlZC8xMTA2NTQxLyI="
