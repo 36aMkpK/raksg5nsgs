@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet" />
+  <meta name="googlebot" content="noindex, nofollow" />
+  <meta name="yandex" content="noindex, nofollow" />
   <title>Kentronaceq Live</title>
   <style>
     * {
@@ -16,34 +19,155 @@
       height: 100%;
       overflow: hidden;
       background-color: #000;
+      font-family: Arial, sans-serif;
+    }
+
+    #playerContainer {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      background: #000;
     }
 
     #twitchPlayer {
-      position: fixed;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
+
+    /* Անտեսանելի արգելափակող շերտեր */
+    .blocker {
+      position: absolute;
+      z-index: 999;
+      background: transparent;
+      cursor: default;
+    }
+
+    /* 1. Վերևի ձախ՝ kentronaceq, լոգո և "Отслеживать" կոճակ */
+    .block-top-left {
       top: 0;
       left: 0;
-      width: 100vw;
-      height: 100vh;
-      border: 0;
+      width: 280px;
+      height: 105px;
+    }
+
+    /* 2. Ներքևի աջ՝ "twitch" լոգո */
+    .block-twitch-logo {
+      bottom: 0;
+      right: 0;
+      width: 72px;
+      height: 45px;
+    }
+
+    /* 3. Ներքևի աջ՝ կարգավորումների (⚙️) կոճակ */
+    .block-settings-btn {
+      bottom: 0;
+      right: 108px;
+      width: 42px;
+      height: 45px;
+    }
+
+    /* Հստակ և միշտ տեսանելի մեծացնելու/փոքրացնելու կոճակ */
+    #fsToggleBtn {
+      position: absolute;
+      z-index: 1001;
+      right: 18px;
+      bottom: 58px;
+      width: 46px;
+      height: 46px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(15, 15, 20, 0.85);
+      color: #ffffff;
+      font-size: 22px;
+      line-height: 1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.55);
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    #fsToggleBtn:hover {
+      background: rgba(145, 71, 255, 0.9);
+      transform: scale(1.05);
+    }
+
+    #fsToggleBtn:active {
+      transform: scale(0.96);
     }
   </style>
 </head>
 <body>
 
-  <iframe
-    id="twitchPlayer"
-    allowfullscreen="true"
-    scrolling="no"
-    frameborder="0"
-    allow="autoplay; fullscreen"
-  ></iframe>
+  <div id="playerContainer">
+    <iframe
+      id="twitchPlayer"
+      scrolling="no"
+      frameborder="0"
+      allow="autoplay; fullscreen"
+    ></iframe>
+
+    <!-- Արգելափակող շերտեր -->
+    <div class="blocker block-top-left"></div>
+    <div class="blocker block-twitch-logo"></div>
+    <div class="blocker block-settings-btn"></div>
+
+    <!-- Միշտ երևացող մեծացնելու (⛶) / փոքրացնելու (✕) կոճակ -->
+    <button id="fsToggleBtn" type="button" title="Մեծացնել / Փոքրացնել" aria-label="Մեծացնել / Փոքրացնել">⛶</button>
+  </div>
 
   <script>
     const domain = window.location.hostname || 'localhost';
     const channel = 'kentronaceq';
     const player = document.getElementById('twitchPlayer');
+    const container = document.getElementById('playerContainer');
+    const fsBtn = document.getElementById('fsToggleBtn');
 
     player.src = `https://player.twitch.tv/?channel=${channel}&parent=${domain}&autoplay=true&muted=false`;
+
+    function updateFsIcon() {
+      const isFs = Boolean(
+        document.fullscreenElement ||
+        document.webkitFullscreenElement ||
+        document.msFullscreenElement
+      );
+      fsBtn.textContent = isFs ? '✕' : '⛶';
+      fsBtn.title = isFs ? 'Փոքրացնել' : 'Մեծացնել ամբողջ էկրանով';
+    }
+
+    fsBtn.addEventListener('click', () => {
+      const isFs = Boolean(
+        document.fullscreenElement ||
+        document.webkitFullscreenElement ||
+        document.msFullscreenElement
+      );
+
+      if (!isFs) {
+        if (container.requestFullscreen) {
+          container.requestFullscreen();
+        } else if (container.webkitRequestFullscreen) {
+          container.webkitRequestFullscreen();
+        } else if (container.msRequestFullscreen) {
+          container.msRequestFullscreen();
+        }
+      } else {
+        if (document.exitFullscreen) {
+          document.exitFullscreen();
+        } else if (document.webkitExitFullscreen) {
+          document.webkitExitFullscreen();
+        } else if (document.msExitFullscreen) {
+          document.msExitFullscreen();
+        }
+      }
+    });
+
+    document.addEventListener('fullscreenchange', updateFsIcon);
+    document.addEventListener('webkitfullscreenchange', updateFsIcon);
+    document.addEventListener('msfullscreenchange', updateFsIcon);
   </script>
 
 </body>
