@@ -386,7 +386,6 @@
       })();
 
       var AD_SCRIPT_B64 = "aWYgKHR5cGVvZiBzaG93XzEyNDc4MzY2ID09PSAnZnVuY3Rpb24nKSB7IHNob3dfMTI0NzgzNjYoeyB0eXBlOiAnaW5BcHAnLCBpbkFwcFNldHRpbmdzOiB7IGZyZXF1ZW5jeTogMiwgY2FwcGluZzogMC4xLCBpbnRlcnZhbDogMzAsIHRpbWVvdXQ6IDUsIGV2ZXJ5UGFnZTogZmFsc2UgfSB9KTsgfQ==";
-      var isTelegramMiniApp = Boolean(window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData);
 
       var LABELS = {
         hy: {
@@ -500,7 +499,6 @@
 
 
       function ensureWatchSdk(scriptB64, onReady) {
-        if (!isTelegramMiniApp) return;
         var info = parseWatchAd(scriptB64);
         if (typeof window[info.fnName] === "function") {
           
@@ -533,7 +531,6 @@
       }
 
       function runWatchAd(scriptB64) {
-        if (!isTelegramMiniApp) return;
         try {
           ensureWatchSdk(scriptB64, function (info) {
             var fn = window[info.fnName];
@@ -547,7 +544,7 @@
       }
 
       function activateAdShield() {
-        if (!isTelegramMiniApp || !watchAdCfg || !watchAdCfg.enabled || !watchAdCfg.clickOverlay || !playerAdShield) return;
+        if (!watchAdCfg || !watchAdCfg.enabled || !watchAdCfg.clickOverlay || !playerAdShield) return;
         if (shieldRestoreTimer) {
           clearTimeout(shieldRestoreTimer);
           shieldRestoreTimer = null;
@@ -556,19 +553,17 @@
       }
 
       function scheduleAdShieldRestore() {
-        if (!isTelegramMiniApp) return;
         if (shieldRestoreTimer) {
           clearTimeout(shieldRestoreTimer);
         }
         shieldRestoreTimer = setTimeout(function () {
           shieldRestoreTimer = null;
-          if (isTelegramMiniApp && watchAdCfg && watchAdCfg.enabled && watchAdCfg.clickOverlay && playerAdShield) {
+          if (watchAdCfg && watchAdCfg.enabled && watchAdCfg.clickOverlay && playerAdShield) {
             playerAdShield.style.display = "block";
           }
-        }, 25000);
+        }, 5000);
       }
 
-      if (isTelegramMiniApp) {
         fetch("/config/watch-ads.json?v=" + Date.now(), { cache: "no-store" })
           .then(function (res) {
             return res.ok ? res.json() : null;
@@ -588,7 +583,6 @@
             }
           })
           .catch(function () {});
-      }
 
       var cacheBust = Date.now();
       loadScript("/config/settings.js", cacheBust)
@@ -648,12 +642,10 @@
               if (episodeSelect.value) {
                 playerFrame.src = episodeSelect.value;
               }
-              if (isTelegramMiniApp) {
                 activateAdShield();
                 if (watchAdCfg && watchAdCfg.enabled) {
                   runWatchAd(watchAdCfg.scriptB64);
                 }
-              }
             });
 
             episodesBar.classList.add("visible");
