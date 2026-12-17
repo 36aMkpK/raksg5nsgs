@@ -4,7 +4,7 @@
 (function () {
   const HLS_CDN = "https://cdn.jsdelivr.net/npm/hls.js@1.5.15/dist/hls.min.js";
   const P2P_CDN = "https://cdn.jsdelivr.net/npm/p2p-media-loader-hlsjs@4.0.0/dist/p2p-media-loader-hlsjs.iife.min.js";
-  const MAX_RETRIES = 3;
+  const MAX_RETRIES = 5;
 
   class HayerovPlayer {
     constructor(mountEl) {
@@ -296,7 +296,9 @@
       }
       if (this.hls) { this.hls.destroy(); this.hls = null; }
 
-      const isHls = /\.m3u8(?:$|[?#])/i.test(url);
+      const isDirectVideo = /\.(?:mp4|webm|ogg|mov)(?:$|[?#])/i.test(url);
+      const isProxyUrl = /\/proxy\b|\/api\/|[?&](?:token|url|stream|src|proxy|link)=/i.test(url);
+      const isHls = !isDirectVideo && (/\.m3u8(?:$|[?#])/i.test(url) || isProxyUrl || (this.format && String(this.format).toLowerCase() === "hls"));
       if (!isHls) {
         this.video.src = url;
         if (!this.userPaused) this.video.play().catch(() => {});
@@ -318,17 +320,25 @@
 
           const hlsConfig = {
             enableWorker: true,
-            lowLatencyMode: true,
-            manifestLoadingMaxRetry: 2,
-            manifestLoadingRetryDelay: 1000,
-            levelLoadingMaxRetry: 2,
-            fragLoadingMaxRetry: 2
+lowLatencyMode: false,
+maxBufferLength: 60,
+maxMaxBufferLength: 120,
+backBufferLength: 30,
+manifestLoadingTimeOut: 20000,
+manifestLoadingMaxRetry: 6,
+manifestLoadingRetryDelay: 1500,
+levelLoadingTimeOut: 20000,
+levelLoadingMaxRetry: 6,
+levelLoadingRetryDelay: 1500,
+fragLoadingTimeOut: 25000,
+fragLoadingMaxRetry: 6,
+fragLoadingRetryDelay: 1500
           };
           let HlsConstructor = window.Hls;
           let p2pEnabled = false;
 
           // P2P requires HTTPS and WebRTC. Otherwise use normal HLS.
-          if (window.isSecureContext && typeof window.RTCPeerConnection === "function") {
+          if (!isProxyUrl && window.isSecureContext && typeof window.RTCPeerConnection === "function") {
             try {
               await this.ensureP2PLib();
               const P2PEngine = window.p2pml &&
@@ -353,14 +363,7 @@
           } catch (p2pInitError) {
             if (!p2pEnabled) throw p2pInitError;
             console.warn("Hayerov TV: P2P initialization failed; falling back to HLS.", p2pInitError);
-            this.hls = new window.Hls({
-              enableWorker: true,
-              lowLatencyMode: true,
-              manifestLoadingMaxRetry: 2,
-              manifestLoadingRetryDelay: 1000,
-              levelLoadingMaxRetry: 2,
-              fragLoadingMaxRetry: 2
-            });
+            this.hls = new window.Hls(hlsConfig);
           }
 
           this.hls.loadSource(url);
@@ -370,10 +373,22 @@
             this.hideOverlay();
             if (!this.userPaused) this.video.play().catch(() => {});
           });
+          this.networkRecoveryCount = 0;
+          this.hls.on(window.Hls.Events.FRAG_LOADED, () => {
+            this.retryCount = 0;
+            this.networkRecoveryCount = 0;
+          });
           this.hls.on(window.Hls.Events.ERROR, (_evt, data) => {
             if (data.fatal && !this.userPaused) {
               if (data.type === window.Hls.ErrorTypes.MEDIA_ERROR) {
                 this.hls.recoverMediaError();
+              } else if (data.type === window.Hls.ErrorTypes.NETWORK_ERROR && this.networkRecoveryCount < 3) {
+                this.networkRecoveryCount++;
+                setTimeout(() => {
+                  if (this.hls && !this.destroyed && !this.userPaused) {
+                    this.hls.startLoad();
+                  }
+                }, 1200);
               } else {
                 this.handleChannelFailure();
               }
