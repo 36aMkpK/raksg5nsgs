@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kentronaceq Live</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #000;
+    }
+
+    #twitchPlayer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      border: 0;
+    }
+  </style>
+</head>
+<body>
+
+  <iframe
+    id="twitchPlayer"
+    allowfullscreen="true"
+    scrolling="no"
+    frameborder="0"
+    allow="autoplay; fullscreen"
+  ></iframe>
+
+  <script>
+    const domain = window.location.hostname || 'localhost';
+    const channel = 'kentronaceq';
+    const player = document.getElementById('twitchPlayer');
+
+    player.src = `https://player.twitch.tv/?channel=${channel}&parent=${domain}&autoplay=true&muted=false`;
+  </script>
+
+</body>
+</html>
